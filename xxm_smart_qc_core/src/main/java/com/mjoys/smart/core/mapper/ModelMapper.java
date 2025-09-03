@@ -1,6 +1,6 @@
-package generator.mapper;
+package com.mjoys.smart.core.mapper;
 
-import com.mjoys.smart.core.entity.QcModelEntity;
+import com.mjoys.smart.core.entity.ModelEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 /**
@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 * @createDate 2025-09-03 17:34:44
 * @Entity com.mjoys.smart.core.entity.QcModelEntity
 */
-public interface QcModelEntityMapper extends BaseMapper<QcModelEntity> {
+public interface ModelMapper extends BaseMapper<ModelEntity> {
 
 }
 

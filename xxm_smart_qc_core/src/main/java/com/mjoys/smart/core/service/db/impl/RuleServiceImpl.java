@@ -1,9 +1,9 @@
 package com.mjoys.smart.core.service.db.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.mjoys.smart.core.entity.QcRuleEntity;
-import com.mjoys.smart.core.service.db.QcRuleEntityService;
-import generator.mapper.QcRuleEntityMapper;
+import com.mjoys.smart.core.entity.RuleEntity;
+import com.mjoys.smart.core.mapper.RuleMapper;
+import com.mjoys.smart.core.service.db.RuleService;
 import org.springframework.stereotype.Service;
 
 /**
@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 * @createDate 2025-09-03 17:35:02
 */
 @Service
-public class QcRuleEntityServiceImpl extends ServiceImpl<QcRuleEntityMapper, QcRuleEntity>
-    implements QcRuleEntityService{
+public class RuleServiceImpl extends ServiceImpl<RuleMapper, RuleEntity>
+    implements RuleService {
 
 }
 

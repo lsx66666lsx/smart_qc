@@ -1,7 +1,7 @@
-package generator.mapper;
+package com.mjoys.smart.core.mapper;
 
-import com.mjoys.smart.core.entity.QcRuleEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.mjoys.smart.core.entity.RuleEntity;
 
 /**
 * @author EDY
@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 * @createDate 2025-09-03 17:35:02
 * @Entity com.mjoys.smart.core.entity.QcRuleEntity
 */
-public interface QcRuleEntityMapper extends BaseMapper<QcRuleEntity> {
+public interface RuleMapper extends BaseMapper<RuleEntity> {
 
 }
 

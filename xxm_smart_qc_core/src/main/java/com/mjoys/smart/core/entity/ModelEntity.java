@@ -6,19 +6,19 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
 import java.time.LocalDateTime;
-import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
 
 /**
- * 质检规则表
- * @TableName t_qc_rule
+ * 质检模型表
+ * @TableName t_qc_model
  */
-@TableName(value ="t_qc_rule")
 @Data
-public class QcRuleEntity {
+@Accessors(chain = true)
+@TableName(value ="t_qc_model")
+public class ModelEntity {
     /**
      * 主键ID
      */
@@ -26,34 +26,34 @@ public class QcRuleEntity {
     private Integer id;
 
     /**
-     * 关联 质检模型表 的主键ID
+     * 模型ID(创建时间+当天数量)
      */
-    @TableField(value = "model_id")
-    private Integer modelId;
+    @TableField(value = "model_code")
+    private String modelCode;
 
     /**
-     * 质检规则编号(例如A1,A2)
+     * 模型名称
      */
-    @TableField(value = "rule_code")
-    private String ruleCode;
+    @TableField(value = "model_name")
+    private String modelName;
 
     /**
-     * 质检规则名称
+     * 模型说明
      */
-    @TableField(value = "rule_name")
-    private String ruleName;
+    @TableField(value = "model_desc")
+    private String modelDesc;
 
     /**
-     * 质检规则说明
+     * 模型类型 0-AI质检，1-人工质检
      */
-    @TableField(value = "rule_desc")
-    private String ruleDesc;
+    @TableField(value = "model_type")
+    private Integer modelType;
 
     /**
-     * 质检规则标签（存储多个标签，可用逗号分隔等方式）
+     * 质检API Key
      */
-    @TableField(value = "rule_tags")
-    private String ruleTags;
+    @TableField(value = "api_key")
+    private String apiKey;
 
     /**
      * 是否删除，当值为0时，表示未删除，当值为非0时，表示已经删除
@@ -82,7 +82,7 @@ public class QcRuleEntity {
     private String updateBy;
 
     /**
-     * 记录更新时间
+     * 更新时间
      */
     @TableField(value = "update_time")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")

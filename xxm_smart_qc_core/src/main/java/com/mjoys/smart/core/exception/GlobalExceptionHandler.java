@@ -2,6 +2,7 @@ package com.mjoys.smart.core.exception;
 
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.common.constants.MessageBeanT;
+import com.mjoys.smart.common.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.FieldError;
