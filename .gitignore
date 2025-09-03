@@ -1,0 +1,30 @@
+# Created by .ignore support plugin (hsz.mobi)
+### Example user template template
+### Example user template
+
+# IntelliJ project files
+.idea
+*.iml
+out
+gen
+/web
+
+idea_bak
+*/target
+
+/lee-admin/mjoys-voice-robot-admin.iml
+/lee-api/lee-api.iml
+/lee-dao/lee-dao.iml
+/lee-robotwoker/lee-robotwoker.iml
+/lee-service/lee-service.iml
+/lee-utils/lee-utils.iml
+/logs/
+
+# eclipse
+.settings
+.classpath
+.project
+
+# vscode
+.vscode
+/.vscode
