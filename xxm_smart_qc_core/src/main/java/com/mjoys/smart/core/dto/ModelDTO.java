@@ -1,0 +1,34 @@
+package com.mjoys.smart.core.dto;
+
+import com.esotericsoftware.kryo.serializers.FieldSerializer;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.Data;
+import lombok.NonNull;
+
+@Data
+public class ModelDTO {
+    /**
+     * 模型名称
+     */
+    @NotBlank(message = "模型名称不能为空")
+    @Size(max = 10, message = "模型名称长度不能超过10")
+    private String modelName;
+    /**
+     * 模型描述
+     */
+    @NotBlank(message = "模型描述不能为空")
+    @Size(max = 500, message = "模型描述长度不能超过500")
+    private String modelDesc;
+    /**
+     * 模型类型
+     */
+    @NotNull(message = "模型类型不能为空")
+    private Integer modelType;
+    /**
+     * 模型API密钥
+     */
+    private String apiKey;
+
+}
