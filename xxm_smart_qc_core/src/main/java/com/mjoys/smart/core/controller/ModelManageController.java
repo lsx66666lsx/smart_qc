@@ -54,10 +54,26 @@ public class ModelManageController {
         }
         return modelManageService.deleteModelById(id)? MessageBeanT.success(CodeEnum.SUCCESS) :MessageBeanT.fail("删除模型失败");
     }
-    @PutMapping("/updateModel")
-    public MessageBeanT updateModelById(){
-        //
-        return MessageBeanT.success(CodeEnum.SUCCESS);
+    @PostMapping("/updateModel")
+    public MessageBeanT updateModel(@Validated @RequestBody ModelDTO modelDTO){
+        log.info("开始更新模型", modelDTO);
+        if(modelDTO.getId() == null){
+            log.error("模型id不能为空");
+            return MessageBeanT.fail("模型id不能为空");
+        }
+        //校验模型是否存在
+        ModelEntity modelEntity = modelManageService.getModelById(modelDTO.getId());
+        if(modelEntity == null){
+            log.error("模型不存在");
+            return MessageBeanT.fail("模型不存在");
+        }
+        //校验修改后模型名称是否已经存在
+        boolean modelNameExist = modelManageService.isModelExists(modelDTO.getModelName());
+        if(modelNameExist){
+            log.error("模型名称已存在");
+            return MessageBeanT.fail("模型名称已存在");
+        }
+        return modelManageService.updateModelById(modelDTO) ? MessageBeanT.success(CodeEnum.SUCCESS) : MessageBeanT.fail("更新模型失败");
     }
 
 }

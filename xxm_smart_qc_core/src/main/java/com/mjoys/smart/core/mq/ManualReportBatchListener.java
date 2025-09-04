@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Slf4j
-@Component
+//@Component
 @RocketMQMessageListener(
         topic = "testSmart",
         consumerGroup = "test-smart"

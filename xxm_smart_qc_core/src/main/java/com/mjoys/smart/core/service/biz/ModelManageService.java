@@ -3,6 +3,7 @@ package com.mjoys.smart.core.service.biz;
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.mjoys.smart.core.dto.ModelDTO;
 import com.mjoys.smart.core.entity.ModelEntity;
 import com.mjoys.smart.core.service.db.ModelService;
@@ -77,5 +78,19 @@ public class ModelManageService {
 
     public ModelEntity getModelById(Integer id) {
         return modelService.getById(id);
+    }
+
+    public boolean updateModelById(ModelDTO modelDTO) {
+        try {
+            ModelEntity modelEntity = new ModelEntity();
+            BeanUtil.copyProperties(modelDTO, modelEntity);
+            //TODO ：获取当前用户信息
+            modelEntity.setUpdateBy("admin");
+            modelEntity.setUpdateTime(LocalDateTime.now());
+            return modelService.updateById(modelEntity);
+        } catch (Exception e) {
+            // 记录具体异常信息
+            throw new RuntimeException("更新模型失败");
+        }
     }
 }

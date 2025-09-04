@@ -10,6 +10,10 @@ import lombok.NonNull;
 @Data
 public class ModelDTO {
     /**
+     * 主键ID
+     */
+    private Integer id;
+    /**
      * 模型名称
      */
     @NotBlank(message = "模型名称不能为空")
