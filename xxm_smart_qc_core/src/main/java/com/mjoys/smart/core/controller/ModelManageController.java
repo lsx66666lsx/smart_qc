@@ -3,15 +3,13 @@ package com.mjoys.smart.core.controller;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.ModelDTO;
+import com.mjoys.smart.core.entity.ModelEntity;
 import com.mjoys.smart.core.service.biz.ModelManageService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping(("/modelManage"))
@@ -36,4 +34,15 @@ public class ModelManageController {
         Boolean result = modelManageService.addModel(modelDTO);
         return result? MessageBeanT.success(CodeEnum.SUCCESS) :MessageBeanT.fail("添加模型失败");
     }
+    @DeleteMapping("/deleteModel")
+    public MessageBeanT deleteModel(@RequestParam("id") Integer id){
+        log.info("开始删除模型", id);
+        ModelEntity modelEntity = modelManageService.getModelById(id);
+        if(modelEntity == null){
+            log.error("模型不存在");
+            return MessageBeanT.fail("模型不存在");
+        }
+        return modelManageService.deleteModelById(id)? MessageBeanT.success(CodeEnum.SUCCESS) :MessageBeanT.fail("删除模型失败");
+    }
+
 }

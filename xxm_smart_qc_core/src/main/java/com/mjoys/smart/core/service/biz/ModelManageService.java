@@ -20,15 +20,22 @@ public class ModelManageService {
     @Autowired
     private NumberGeneratorUtil numberGeneratorUtil;
 
+    /**
+     * 根据模型名称判断模型是否存在
+     * @param modelName
+     * @return
+     */
     public boolean isModelExists(String modelName) {
-       /* QueryWrapper<ModelEntity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq(ModelEntity.getModelName(), modelName);
-        return modelService.exists(queryWrapper);*/
         LambdaQueryWrapper<ModelEntity> queryWrapper = new QueryWrapper<ModelEntity>().lambda()
                 .eq(modelName != null, ModelEntity::getModelName, modelName);
         return modelService.exists(queryWrapper);
     }
 
+    /*
+     * 添加模型
+     * @param modelDTO
+     * @return
+     */
     public Boolean addModel(ModelDTO modelDTO) {
         try {
             ModelEntity modelEntity = new ModelEntity();
@@ -48,8 +55,26 @@ public class ModelManageService {
             return modelService.save(modelEntity);
         } catch (Exception e) {
             // 记录具体异常信息
-            e.printStackTrace();
             throw new RuntimeException("新增模型失败");
         }
+    }
+
+    /**
+     * 根据id删除模型
+     * @param id
+     * @return
+     */
+    public boolean deleteModelById(Integer id) {
+        try {
+            modelService.removeById(id);
+            return true;
+        } catch (Exception e) {
+            // 记录具体异常信息
+            throw new RuntimeException("删除模型失败");
+        }
+    }
+
+    public ModelEntity getModelById(Integer id) {
+        return modelService.getById(id);
     }
 }
