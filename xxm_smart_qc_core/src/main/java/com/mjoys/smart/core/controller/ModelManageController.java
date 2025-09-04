@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.controller;
 
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.ModelDTO;
@@ -24,8 +25,8 @@ public class ModelManageController {
     @PostMapping("/addModel")
     public MessageBeanT addModel(@Validated @RequestBody ModelDTO modelDTO){
         log.info("开始添加模型", modelDTO);
-        if(modelDTO.getModelType() == 1 && StringUtils.isBlank(modelDTO.getApiKey())){
-            log.error("模型类型为1时，apiKey不能为空");
+        if(modelDTO.getModelType().equals(BusinessConstants.AI_TYPE) && StringUtils.isBlank(modelDTO.getApiKey())){
+            log.error("模型类型为AI质检模型时，apiKey不能为空");
             return MessageBeanT.fail("请填写apiKey");
         }
         //校验模型名称是否已经存在

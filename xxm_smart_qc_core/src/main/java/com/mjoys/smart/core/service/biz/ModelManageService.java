@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.ModelDTO;
 import com.mjoys.smart.core.entity.ModelEntity;
 import com.mjoys.smart.core.service.db.ModelService;
@@ -33,7 +34,7 @@ public class ModelManageService {
     public boolean isModelExists(ModelDTO modelDTO) {
         LambdaQueryWrapper<ModelEntity> queryWrapper = new QueryWrapper<ModelEntity>().lambda()
                 .eq(modelDTO.getModelName() != null, ModelEntity::getModelName, modelDTO.getModelName())
-                .eq(ModelEntity::getIsDeleted, 0)
+                .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS)
                 .ne(modelDTO.getId() != null, ModelEntity::getId, modelDTO.getId());
 
         return modelService.exists(queryWrapper);
@@ -49,11 +50,11 @@ public class ModelManageService {
             ModelEntity modelEntity = new ModelEntity();
             BeanUtil.copyProperties(modelDTO, modelEntity);
             //生成模型编号
-            String modelCode = numberGeneratorUtil.generateSingle("", "model");
+            String modelCode = numberGeneratorUtil.generateSingle("", BusinessConstants.MODEL_CACHE_KEY);
             modelEntity.setModelCode(modelCode);
 
             //填充其它参数
-            modelEntity.setIsDeleted(0);
+            modelEntity.setIsDeleted(BusinessConstants.MODEL_ENABLE_STATUS);
             //TODO：获取当前用户信息
             modelEntity.setCreatedBy("admin");
             modelEntity.setCreateTime(LocalDateTime.now());
@@ -99,7 +100,7 @@ public class ModelManageService {
             modelEntity.setUpdateTime(LocalDateTime.now());
             LambdaUpdateWrapper<ModelEntity> updateWrapper = new LambdaUpdateWrapper<ModelEntity>()
                     .eq(ModelEntity::getId, modelDTO.getId())
-                    .eq(ModelEntity::getIsDeleted, 0)
+                    .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS)
                     .set(ModelEntity::getModelName, modelDTO.getModelName())
                     .set(ModelEntity::getModelDesc, modelDTO.getModelDesc())
                     .set(ModelEntity::getModelType, modelDTO.getModelType())
@@ -113,7 +114,7 @@ public class ModelManageService {
 
     public List<ModelVO> getModels() {
         List<ModelEntity> modelEntities = modelService.list(new LambdaQueryWrapper<ModelEntity>()
-                .eq(ModelEntity::getIsDeleted, 0));
+                .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS));
         List<ModelVO> modelVOList = modelEntities.stream().map(modelEntity -> {
             ModelVO modelVO = new ModelVO();
             BeanUtil.copyProperties(modelEntity, modelVO);
