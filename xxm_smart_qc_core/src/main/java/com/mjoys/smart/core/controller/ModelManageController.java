@@ -28,7 +28,7 @@ public class ModelManageController {
             return MessageBeanT.fail("请填写apiKey");
         }
         //校验模型名称是否已经存在
-        boolean modelNameExist = modelManageService.getModelByName(modelDTO.getModelName());
+        boolean modelNameExist = modelManageService.isModelExists(modelDTO.getModelName());
         if(modelNameExist){
             log.error("模型名称已存在");
             return MessageBeanT.fail("模型名称已存在");

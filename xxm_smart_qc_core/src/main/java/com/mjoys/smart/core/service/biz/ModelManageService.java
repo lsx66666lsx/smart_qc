@@ -1,6 +1,7 @@
 package com.mjoys.smart.core.service.biz;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.mjoys.smart.core.dto.ModelDTO;
 import com.mjoys.smart.core.entity.ModelEntity;
@@ -19,9 +20,12 @@ public class ModelManageService {
     @Autowired
     private NumberGeneratorUtil numberGeneratorUtil;
 
-    public boolean getModelByName(String modelName) {
-        QueryWrapper queryWrapper = new QueryWrapper();
-        queryWrapper.eq("model_name", modelName);
+    public boolean isModelExists(String modelName) {
+       /* QueryWrapper<ModelEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq(ModelEntity.getModelName(), modelName);
+        return modelService.exists(queryWrapper);*/
+        LambdaQueryWrapper<ModelEntity> queryWrapper = new QueryWrapper<ModelEntity>().lambda()
+                .eq(modelName != null, ModelEntity::getModelName, modelName);
         return modelService.exists(queryWrapper);
     }
 
