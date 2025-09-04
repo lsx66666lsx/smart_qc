@@ -27,7 +27,8 @@ public class ModelManageService {
      */
     public boolean isModelExists(String modelName) {
         LambdaQueryWrapper<ModelEntity> queryWrapper = new QueryWrapper<ModelEntity>().lambda()
-                .eq(modelName != null, ModelEntity::getModelName, modelName);
+                .eq(modelName != null, ModelEntity::getModelName, modelName)
+                .eq(ModelEntity::getIsDeleted, 0);
         return modelService.exists(queryWrapper);
     }
 

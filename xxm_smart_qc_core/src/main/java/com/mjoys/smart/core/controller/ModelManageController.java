@@ -34,15 +34,30 @@ public class ModelManageController {
         Boolean result = modelManageService.addModel(modelDTO);
         return result? MessageBeanT.success(CodeEnum.SUCCESS) :MessageBeanT.fail("添加模型失败");
     }
-    @DeleteMapping("/deleteModel")
+    @GetMapping("/deleteModel")
     public MessageBeanT deleteModel(@RequestParam("id") Integer id){
         log.info("开始删除模型", id);
+        if(id == null){
+            log.error("模型id不能为空");
+            return MessageBeanT.fail("模型id不能为空");
+        }
+        //TODO 查询模型中模型下是否有任务在执行
+        boolean taskRunning = false;
+        if(taskRunning){
+            log.error("模型下有任务在执行，不能删除");
+            return MessageBeanT.fail("模型下有任务在执行，不能删除");
+        }
         ModelEntity modelEntity = modelManageService.getModelById(id);
         if(modelEntity == null){
             log.error("模型不存在");
             return MessageBeanT.fail("模型不存在");
         }
         return modelManageService.deleteModelById(id)? MessageBeanT.success(CodeEnum.SUCCESS) :MessageBeanT.fail("删除模型失败");
+    }
+    @PutMapping("/updateModel")
+    public MessageBeanT updateModelById(){
+        //
+        return MessageBeanT.success(CodeEnum.SUCCESS);
     }
 
 }
