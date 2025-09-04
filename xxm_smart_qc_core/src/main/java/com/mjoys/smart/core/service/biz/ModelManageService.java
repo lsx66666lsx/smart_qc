@@ -4,15 +4,19 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.mjoys.smart.core.dto.ModelDTO;
 import com.mjoys.smart.core.entity.ModelEntity;
 import com.mjoys.smart.core.service.db.ModelService;
+import com.mjoys.smart.core.vo.ModelVO;
 import com.mjoys.smart.utils.NumberGeneratorUtil;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ModelManageService {
@@ -70,8 +74,12 @@ public class ModelManageService {
      */
     public boolean deleteModelById(Integer id) {
         try {
-            modelService.removeById(id);
-            return true;
+            LambdaUpdateWrapper<ModelEntity> updateWrapper = new LambdaUpdateWrapper<ModelEntity>().eq(ModelEntity::getId, id)
+                    .set(ModelEntity::getIsDeleted, id)
+                    //TODO ：获取当前用户信息
+                    .set(ModelEntity::getUpdateBy, "admin")
+                    .set(ModelEntity::getUpdateTime, LocalDateTime.now());
+            return modelService.update(updateWrapper);
         } catch (Exception e) {
             // 记录具体异常信息
             throw new RuntimeException("删除模型失败");
@@ -89,10 +97,28 @@ public class ModelManageService {
             //TODO ：获取当前用户信息
             modelEntity.setUpdateBy("admin");
             modelEntity.setUpdateTime(LocalDateTime.now());
-            return modelService.updateById(modelEntity);
+            LambdaUpdateWrapper<ModelEntity> updateWrapper = new LambdaUpdateWrapper<ModelEntity>()
+                    .eq(ModelEntity::getId, modelDTO.getId())
+                    .eq(ModelEntity::getIsDeleted, 0)
+                    .set(ModelEntity::getModelName, modelDTO.getModelName())
+                    .set(ModelEntity::getModelDesc, modelDTO.getModelDesc())
+                    .set(ModelEntity::getModelType, modelDTO.getModelType())
+                    .set(modelDTO.getApiKey() != null, ModelEntity::getApiKey, modelDTO.getApiKey());
+            return modelService.update(updateWrapper);
         } catch (Exception e) {
             // 记录具体异常信息
             throw new RuntimeException("更新模型失败");
         }
+    }
+
+    public List<ModelVO> getModels() {
+        List<ModelEntity> modelEntities = modelService.list(new LambdaQueryWrapper<ModelEntity>()
+                .eq(ModelEntity::getIsDeleted, 0));
+        List<ModelVO> modelVOList = modelEntities.stream().map(modelEntity -> {
+            ModelVO modelVO = new ModelVO();
+            BeanUtil.copyProperties(modelEntity, modelVO);
+            return modelVO;
+        }).toList();
+        return modelVOList;
     }
 }

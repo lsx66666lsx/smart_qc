@@ -81,8 +81,13 @@ public class ModelManageController {
     @GetMapping("/getModels")
     public MessageBeanT getModel(){
         log.info("开始获取模型列表");
-        //List<ModelVO> modelVOList = modelManageService.getModels();
-        return MessageBeanT.success();
+        List<ModelVO> modelVOList = modelManageService.getModels();
+        if(modelVOList == null){
+            log.error("模型列表为空");
+            return MessageBeanT.noData();
+        }
+        log.info("模型列表获取成功", modelVOList);
+        return new MessageBeanT(CodeEnum.SUCCESS.getCode(),"获取模型列表成功",modelVOList,Long.valueOf(modelVOList.size()));
     }
 
 }
