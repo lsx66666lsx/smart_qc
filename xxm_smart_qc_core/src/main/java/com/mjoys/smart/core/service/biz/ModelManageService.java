@@ -23,13 +23,15 @@ public class ModelManageService {
 
     /**
      * 根据模型名称判断模型是否存在
-     * @param modelName
+     * @param modelDTO
      * @return
      */
-    public boolean isModelExists(String modelName) {
+    public boolean isModelExists(ModelDTO modelDTO) {
         LambdaQueryWrapper<ModelEntity> queryWrapper = new QueryWrapper<ModelEntity>().lambda()
-                .eq(modelName != null, ModelEntity::getModelName, modelName)
-                .eq(ModelEntity::getIsDeleted, 0);
+                .eq(modelDTO.getModelName() != null, ModelEntity::getModelName, modelDTO.getModelName())
+                .eq(ModelEntity::getIsDeleted, 0)
+                .ne(modelDTO.getId() != null, ModelEntity::getId, modelDTO.getId());
+
         return modelService.exists(queryWrapper);
     }
 

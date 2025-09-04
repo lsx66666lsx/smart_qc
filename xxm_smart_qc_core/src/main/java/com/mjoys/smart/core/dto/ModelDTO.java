@@ -1,9 +1,7 @@
 package com.mjoys.smart.core.dto;
 
 import com.esotericsoftware.kryo.serializers.FieldSerializer;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 import lombok.NonNull;
 
@@ -29,6 +27,9 @@ public class ModelDTO {
      * 模型类型
      */
     @NotNull(message = "模型类型不能为空")
+    //只能为0，1
+    @Min(value = 0, message = "模型类型只能为0或1")
+    @Max(value = 1, message = "模型类型只能为0或1")
     private Integer modelType;
     /**
      * 模型API密钥

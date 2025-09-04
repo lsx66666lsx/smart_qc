@@ -5,11 +5,14 @@ import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.ModelDTO;
 import com.mjoys.smart.core.entity.ModelEntity;
 import com.mjoys.smart.core.service.biz.ModelManageService;
+import com.mjoys.smart.core.vo.ModelVO;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping(("/modelManage"))
@@ -26,7 +29,7 @@ public class ModelManageController {
             return MessageBeanT.fail("请填写apiKey");
         }
         //校验模型名称是否已经存在
-        boolean modelNameExist = modelManageService.isModelExists(modelDTO.getModelName());
+        boolean modelNameExist = modelManageService.isModelExists(modelDTO);
         if(modelNameExist){
             log.error("模型名称已存在");
             return MessageBeanT.fail("模型名称已存在");
@@ -67,13 +70,19 @@ public class ModelManageController {
             log.error("模型不存在");
             return MessageBeanT.fail("模型不存在");
         }
-        //校验修改后模型名称是否已经存在
-        boolean modelNameExist = modelManageService.isModelExists(modelDTO.getModelName());
+        //校验修改后模型名称是否已经存在（排除自身）
+        boolean modelNameExist = modelManageService.isModelExists(modelDTO);
         if(modelNameExist){
             log.error("模型名称已存在");
             return MessageBeanT.fail("模型名称已存在");
         }
         return modelManageService.updateModelById(modelDTO) ? MessageBeanT.success(CodeEnum.SUCCESS) : MessageBeanT.fail("更新模型失败");
+    }
+    @GetMapping("/getModels")
+    public MessageBeanT getModel(){
+        log.info("开始获取模型列表");
+        //List<ModelVO> modelVOList = modelManageService.getModels();
+        return MessageBeanT.success();
     }
 
 }
