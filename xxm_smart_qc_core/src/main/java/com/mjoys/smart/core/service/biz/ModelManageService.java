@@ -20,9 +20,9 @@ public class ModelManageService {
     private NumberGeneratorUtil numberGeneratorUtil;
 
     public boolean getModelByName(String modelName) {
-        QueryWrapper queryMrapper = new QueryWrapper();
-        queryMrapper.eq("model_name", modelName);
-        return modelService.exists(queryMrapper);
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("model_name", modelName);
+        return modelService.exists(queryWrapper);
     }
 
     public Boolean addModel(ModelDTO modelDTO) {
@@ -45,7 +45,7 @@ public class ModelManageService {
         } catch (Exception e) {
             // 记录具体异常信息
             e.printStackTrace();
-            throw e;
+            throw new RuntimeException("新增模型失败");
         }
     }
 }
