@@ -9,10 +9,6 @@ public class ModelVO {
      */
     private Integer id;
     /**
-     *  模型编码
-     */
-    private String modelCode;
-    /**
      *  模型名称
      */
     private String modelName;

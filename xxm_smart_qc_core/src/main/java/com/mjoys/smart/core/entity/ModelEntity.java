@@ -26,12 +26,6 @@ public class ModelEntity {
     private Integer id;
 
     /**
-     * 模型ID(创建时间+当天数量)
-     */
-    @TableField(value = "model_code")
-    private String modelCode;
-
-    /**
      * 模型名称
      */
     @TableField(value = "model_name")

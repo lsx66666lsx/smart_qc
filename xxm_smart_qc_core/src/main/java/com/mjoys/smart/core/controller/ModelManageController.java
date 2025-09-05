@@ -52,7 +52,7 @@ public class ModelManageController {
             return MessageBeanT.fail("模型下有任务在执行，不能删除");
         }
         ModelEntity modelEntity = modelManageService.getModelById(id);
-        if(modelEntity == null){
+        if(modelEntity == null ){
             log.error("模型不存在");
             return MessageBeanT.fail("模型不存在");
         }

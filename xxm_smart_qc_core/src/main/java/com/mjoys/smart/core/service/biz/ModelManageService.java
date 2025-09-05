@@ -20,9 +20,6 @@ import java.util.List;
 public class ModelManageService {
     @Autowired
     private ModelService modelService;
-    @Autowired
-    private NumberGeneratorUtil numberGeneratorUtil;
-
     /**
      * 根据模型名称判断模型是否存在
      * @param modelDTO
@@ -46,10 +43,6 @@ public class ModelManageService {
         try {
             ModelEntity modelEntity = new ModelEntity();
             BeanUtil.copyProperties(modelDTO, modelEntity);
-            //生成模型编号
-            String modelCode = numberGeneratorUtil.generateSingle("", BusinessConstants.MODEL_CACHE_KEY);
-            modelEntity.setModelCode(modelCode);
-
             //填充其它参数
             modelEntity.setIsDeleted(BusinessConstants.MODEL_ENABLE_STATUS);
             //TODO：获取当前用户信息
@@ -72,7 +65,8 @@ public class ModelManageService {
      */
     public boolean deleteModelById(Integer id) {
         try {
-            LambdaUpdateWrapper<ModelEntity> updateWrapper = new LambdaUpdateWrapper<ModelEntity>().eq(ModelEntity::getId, id)
+            LambdaUpdateWrapper<ModelEntity> updateWrapper = new LambdaUpdateWrapper<ModelEntity>()
+                    .eq(ModelEntity::getId, id)
                     .set(ModelEntity::getIsDeleted, id)
                     //TODO ：获取当前用户信息
                     .set(ModelEntity::getUpdateBy, "admin")
@@ -85,22 +79,23 @@ public class ModelManageService {
     }
 
     public ModelEntity getModelById(Integer id) {
-        return modelService.getById(id);
+        LambdaQueryWrapper<ModelEntity> queryWrapper = new LambdaQueryWrapper<ModelEntity>()
+                .eq(ModelEntity::getId, id)
+                .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS);
+        return modelService.getOne(queryWrapper);
     }
 
     public boolean updateModelById(ModelDTO modelDTO) {
         try {
-            ModelEntity modelEntity = new ModelEntity();
-            BeanUtil.copyProperties(modelDTO, modelEntity);
-            //TODO ：获取当前用户信息
-            modelEntity.setUpdateBy("admin");
-            modelEntity.setUpdateTime(LocalDateTime.now());
             LambdaUpdateWrapper<ModelEntity> updateWrapper = new LambdaUpdateWrapper<ModelEntity>()
                     .eq(ModelEntity::getId, modelDTO.getId())
                     .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS)
                     .set(ModelEntity::getModelName, modelDTO.getModelName())
                     .set(ModelEntity::getModelDesc, modelDTO.getModelDesc())
                     .set(ModelEntity::getModelType, modelDTO.getModelType())
+                    //TODO ：获取当前用户信息
+                    .set(ModelEntity::getUpdateBy, "admin")
+                    .set(ModelEntity::getUpdateTime, LocalDateTime.now())
                     .set(modelDTO.getApiKey() != null, ModelEntity::getApiKey, modelDTO.getApiKey());
             return modelService.update(updateWrapper);
         } catch (Exception e) {
