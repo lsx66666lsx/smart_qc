@@ -1,15 +1,17 @@
 package com.mjoys.smart.core.controller;
 
 
-import cn.hutool.core.bean.BeanUtil;
 import com.mjoys.smart.common.constants.MessageBeanT;
-import com.mjoys.smart.core.dto.ModelDTO;
+import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.RuleDTO;
 import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.RuleManageService;
+import com.mjoys.smart.core.vo.RuleVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping ("/ruleManage")
@@ -94,5 +96,26 @@ public class RuleManageController {
             return MessageBeanT.fail("规则编号已存在");
         }
         return ruleManageService.updateRule(ruleDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新质检规则失败");
+    }
+    /**
+     * 查询某模型下的质检规则
+     */
+    @GetMapping("/getRules")
+    public MessageBeanT getRules(@RequestParam("modelId") Integer modelId){
+        log.info("查询模型id:{}的质检规则", modelId);
+        if(modelId == null){
+            log.error("模型id不能为空");
+            return MessageBeanT.fail("模型id不能为空");
+        }
+        if(!modelManageService.getModelById(modelId)){
+            log.error("模型不存在");
+            return MessageBeanT.fail("模型不存在");
+        }
+        List<RuleVO> ruleVOList = ruleManageService.getRulesByModelId(modelId);
+        if(ruleVOList.isEmpty()){
+            log.error("该模型下没有质检规则");
+            return MessageBeanT.fail("该模型下没有质检规则");
+        }
+        return new MessageBeanT(CodeEnum.SUCCESS.getCode(), "查询成功", ruleVOList, Long.valueOf(ruleVOList.size()));
     }
 }

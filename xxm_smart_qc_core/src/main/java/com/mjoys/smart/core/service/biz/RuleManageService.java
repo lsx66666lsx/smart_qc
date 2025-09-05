@@ -2,14 +2,17 @@ package com.mjoys.smart.core.service.biz;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.mjoys.smart.core.dto.RuleDTO;
 import com.mjoys.smart.core.entity.RuleEntity;
 import com.mjoys.smart.core.service.db.RuleService;
+import com.mjoys.smart.core.vo.RuleVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class RuleManageService{
@@ -74,5 +77,16 @@ public class RuleManageService{
                 .set(RuleEntity::getUpdateBy, "admin")
                 .set(RuleEntity::getUpdateTime, LocalDateTime.now());
         return ruleService.update(updateWrapper);
+    }
+
+    public List<RuleVO> getRulesByModelId(Integer modelId) {
+        List<RuleEntity> list = ruleService.list(new LambdaQueryWrapper<RuleEntity>()
+                .eq(RuleEntity::getModelId, modelId)
+                .eq(RuleEntity::getIsDeleted, 0));
+        return list.stream().map(ruleEntity -> {
+            RuleVO ruleVO = new RuleVO();
+            BeanUtil.copyProperties(ruleEntity, ruleVO);
+            return ruleVO;
+        }).toList();
     }
 }
