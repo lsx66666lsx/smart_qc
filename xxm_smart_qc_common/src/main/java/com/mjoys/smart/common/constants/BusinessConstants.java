@@ -14,6 +14,10 @@ public class BusinessConstants {
      * 模型未删除
      */
     public static final Integer MODEL_ENABLE_STATUS = 0;
+    /**
+     * 规则未删除
+     */
+    public static final Integer RULE_ENABLE_STATUS = 0;
 
     /**
      * 模型redis缓存key

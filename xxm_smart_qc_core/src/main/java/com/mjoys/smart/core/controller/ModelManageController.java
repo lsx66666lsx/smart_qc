@@ -4,7 +4,6 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.ModelDTO;
-import com.mjoys.smart.core.entity.ModelEntity;
 import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.vo.ModelVO;
 import lombok.extern.slf4j.Slf4j;
@@ -81,7 +80,7 @@ public class ModelManageController {
     public MessageBeanT getModel(){
         log.info("开始获取模型列表");
         List<ModelVO> modelVOList = modelManageService.getModels();
-        if(modelVOList == null){
+        if(modelVOList.isEmpty()){
             log.error("模型列表为空");
             return MessageBeanT.noData();
         }

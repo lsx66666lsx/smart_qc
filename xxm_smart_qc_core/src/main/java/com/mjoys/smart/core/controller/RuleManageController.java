@@ -23,7 +23,7 @@ public class RuleManageController {
     private ModelManageService modelManageService;
     /**
      * 添加质检规则
-     *
+     * @param ruleDTO
      */
     @PostMapping("/addRule")
     public MessageBeanT addRule(@RequestBody RuleDTO ruleDTO){
@@ -50,6 +50,7 @@ public class RuleManageController {
     }
     /**
      * 删除质检规则
+     * @param id
      */
     @GetMapping("/deleteRule")
     public MessageBeanT deleteRule(@RequestParam("id") Integer id){
@@ -67,6 +68,7 @@ public class RuleManageController {
     }
     /**
      * 编辑质检规则
+     * @param ruleDTO
      */
     @PostMapping("/updateRule")
     public MessageBeanT updateRule(@RequestBody RuleDTO ruleDTO){
@@ -99,6 +101,7 @@ public class RuleManageController {
     }
     /**
      * 查询某模型下的质检规则
+     * @param modelId
      */
     @GetMapping("/getRules")
     public MessageBeanT getRules(@RequestParam("modelId") Integer modelId){
@@ -114,8 +117,8 @@ public class RuleManageController {
         List<RuleVO> ruleVOList = ruleManageService.getRulesByModelId(modelId);
         if(ruleVOList.isEmpty()){
             log.error("该模型下没有质检规则");
-            return MessageBeanT.fail("该模型下没有质检规则");
+            return MessageBeanT.noData();
         }
-        return new MessageBeanT(CodeEnum.SUCCESS.getCode(), "查询成功", ruleVOList, Long.valueOf(ruleVOList.size()));
+        return new MessageBeanT(CodeEnum.SUCCESS.getCode(), "查询规则列表成功", ruleVOList, Long.valueOf(ruleVOList.size()));
     }
 }

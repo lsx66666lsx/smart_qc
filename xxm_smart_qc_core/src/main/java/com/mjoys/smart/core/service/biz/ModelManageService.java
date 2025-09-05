@@ -2,17 +2,14 @@ package com.mjoys.smart.core.service.biz;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.ModelDTO;
 import com.mjoys.smart.core.entity.ModelEntity;
 import com.mjoys.smart.core.service.db.ModelService;
 import com.mjoys.smart.core.vo.ModelVO;
-import com.mjoys.smart.utils.NumberGeneratorUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -78,6 +75,11 @@ public class ModelManageService {
         }
     }
 
+    /**
+     * 根据id查询模型
+     * @param id
+     * @return
+     */
     public boolean getModelById(Integer id) {
         LambdaQueryWrapper<ModelEntity> queryWrapper = new LambdaQueryWrapper<ModelEntity>()
                 .eq(ModelEntity::getId, id)
@@ -104,6 +106,10 @@ public class ModelManageService {
         }
     }
 
+    /**
+     * 查询所有模型
+     * @return
+     */
     public List<ModelVO> getModels() {
         List<ModelEntity> modelEntities = modelService.list(new LambdaQueryWrapper<ModelEntity>()
                 .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS));
