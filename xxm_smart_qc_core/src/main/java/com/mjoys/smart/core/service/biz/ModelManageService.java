@@ -4,20 +4,17 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.ModelDTO;
 import com.mjoys.smart.core.entity.ModelEntity;
 import com.mjoys.smart.core.service.db.ModelService;
 import com.mjoys.smart.core.vo.ModelVO;
 import com.mjoys.smart.utils.NumberGeneratorUtil;
-import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class ModelManageService {
@@ -32,7 +29,7 @@ public class ModelManageService {
      * @return
      */
     public boolean isModelExists(ModelDTO modelDTO) {
-        LambdaQueryWrapper<ModelEntity> queryWrapper = new QueryWrapper<ModelEntity>().lambda()
+        LambdaQueryWrapper<ModelEntity> queryWrapper = new LambdaQueryWrapper<ModelEntity>()
                 .eq(modelDTO.getModelName() != null, ModelEntity::getModelName, modelDTO.getModelName())
                 .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS)
                 .ne(modelDTO.getId() != null, ModelEntity::getId, modelDTO.getId());

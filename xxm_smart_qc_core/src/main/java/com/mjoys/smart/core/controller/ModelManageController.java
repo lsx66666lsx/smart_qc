@@ -36,7 +36,7 @@ public class ModelManageController {
             return MessageBeanT.fail("模型名称已存在");
         }
         Boolean result = modelManageService.addModel(modelDTO);
-        return result? MessageBeanT.success(CodeEnum.SUCCESS) :MessageBeanT.fail("添加模型失败");
+        return result? MessageBeanT.success() :MessageBeanT.fail("添加模型失败");
     }
     @GetMapping("/deleteModel")
     public MessageBeanT deleteModel(@RequestParam("id") Integer id){
@@ -56,7 +56,7 @@ public class ModelManageController {
             log.error("模型不存在");
             return MessageBeanT.fail("模型不存在");
         }
-        return modelManageService.deleteModelById(id)? MessageBeanT.success(CodeEnum.SUCCESS) :MessageBeanT.fail("删除模型失败");
+        return modelManageService.deleteModelById(id)? MessageBeanT.success() :MessageBeanT.fail("删除模型失败");
     }
     @PostMapping("/updateModel")
     public MessageBeanT updateModel(@Validated @RequestBody ModelDTO modelDTO){
@@ -77,7 +77,7 @@ public class ModelManageController {
             log.error("模型名称已存在");
             return MessageBeanT.fail("模型名称已存在");
         }
-        return modelManageService.updateModelById(modelDTO) ? MessageBeanT.success(CodeEnum.SUCCESS) : MessageBeanT.fail("更新模型失败");
+        return modelManageService.updateModelById(modelDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新模型失败");
     }
     @GetMapping("/getModels")
     public MessageBeanT getModel(){
