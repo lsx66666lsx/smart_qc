@@ -10,14 +10,16 @@ import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
 
 /**
  * 质检任务详情表
  * @TableName t_qc_task_detail
  */
-@TableName(value ="t_qc_task_detail")
 @Data
+@Accessors(chain = true)
+@TableName(value ="t_qc_task_detail")
 public class TaskDetailEntity {
     /**
      * 主键ID

@@ -10,14 +10,16 @@ import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
 
 /**
  * 字段表
  * @TableName t_qc_field_metadata
  */
-@TableName(value ="t_qc_field_metadata")
 @Data
+@Accessors(chain = true)
+@TableName(value ="t_qc_field_metadata")
 public class FieldMetadataEntity {
     /**
      * 字段ID

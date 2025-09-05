@@ -10,14 +10,16 @@ import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
 
 /**
  * 质检规则表
  * @TableName t_qc_rule
  */
-@TableName(value ="t_qc_rule")
 @Data
+@Accessors(chain = true)
+@TableName(value ="t_qc_rule")
 public class RuleEntity {
     /**
      * 主键ID
