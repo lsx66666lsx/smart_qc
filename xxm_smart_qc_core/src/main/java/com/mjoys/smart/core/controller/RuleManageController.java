@@ -5,12 +5,10 @@ import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.RuleDTO;
 import com.mjoys.smart.core.service.biz.RuleManageService;
+import jakarta.ws.rs.GET;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping ("/ruleManage")
@@ -41,5 +39,23 @@ public class RuleManageController {
         Boolean result = ruleManageService.addRule(ruleDTO);
         return result ? MessageBeanT.success() : MessageBeanT.fail("添加规则失败");
     }
+    /**
+     * 删除质检规则
+     */
+    @GetMapping("/deleteRule")
+    public MessageBeanT deleteRule(@RequestParam("id") Integer id){
+        log.info("删除质检规则" + id);
+        if(id == null){
+            log.error("规则id不能为空");
+            return MessageBeanT.fail("规则id不能为空");
+        }
+
+        if(!ruleManageService.isRuleExist(id)){
+            log.error("规则不存在");
+            return MessageBeanT.fail("规则不存在");
+        }
+        return ruleManageService.deleteRuleById(id)? MessageBeanT.success() : MessageBeanT.fail("删除规则失败");
+    }
+
 
 }

@@ -78,11 +78,11 @@ public class ModelManageService {
         }
     }
 
-    public ModelEntity getModelById(Integer id) {
+    public Boolean getModelById(Integer id) {
         LambdaQueryWrapper<ModelEntity> queryWrapper = new LambdaQueryWrapper<ModelEntity>()
                 .eq(ModelEntity::getId, id)
                 .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS);
-        return modelService.getOne(queryWrapper);
+        return modelService.exists(queryWrapper);
     }
 
     public boolean updateModelById(ModelDTO modelDTO) {

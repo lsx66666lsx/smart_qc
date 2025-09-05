@@ -51,8 +51,7 @@ public class ModelManageController {
             log.error("模型下有任务在执行，不能删除");
             return MessageBeanT.fail("模型下有任务在执行，不能删除");
         }
-        ModelEntity modelEntity = modelManageService.getModelById(id);
-        if(modelEntity == null ){
+        if(!modelManageService.getModelById(id)){
             log.error("模型不存在");
             return MessageBeanT.fail("模型不存在");
         }
@@ -66,8 +65,7 @@ public class ModelManageController {
             return MessageBeanT.fail("模型id不能为空");
         }
         //校验模型是否存在
-        ModelEntity modelEntity = modelManageService.getModelById(modelDTO.getId());
-        if(modelEntity == null){
+        if(!modelManageService.getModelById(modelDTO.getId())){
             log.error("模型不存在");
             return MessageBeanT.fail("模型不存在");
         }
