@@ -1,0 +1,103 @@
+package com.mjoys.smart.core.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
+import java.time.LocalDateTime;
+import java.util.Date;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
+
+/**
+ * 质检任务表
+ * @TableName qc_task
+ */
+@TableName(value ="t_qc_task")
+@Data
+public class TaskEntity {
+    /**
+     * 主键ID
+     */
+    @TableId(value = "id", type = IdType.AUTO)
+    private Integer id;
+
+    /**
+     * 质检任务名称
+     */
+    @TableField(value = "task_name")
+    private String taskName;
+
+    /**
+     * 关联 质检模型表 的主键ID
+     */
+    @TableField(value = "model_id")
+    private Integer modelId;
+
+    /**
+     * 任务说明
+     */
+    @TableField(value = "task_des")
+    private String taskDes;
+
+    /**
+     * 质检类型0-AI质检,1-人工质检
+     */
+    @TableField(value = "qc_type")
+    private Integer qcType;
+
+    /**
+     * 质检对象0-人机协同录音,1-人工外呼录音,2-手动上传录音
+     */
+    @TableField(value = "qc_object")
+    private Integer qcObject;
+
+    /**
+     * 质检状态0-未开始,1-进行中,2-已暂停,3-已完成
+     */
+    @TableField(value = "qc_status")
+    private Integer qcStatus;
+
+    /**
+     * 是否追加数据
+     */
+    @TableField(value = "is_additional")
+    private Integer isAdditional;
+
+    /**
+     * 已接通通话范围
+     */
+    @TableField(value = "call_range")
+    private String callRange;
+
+    /**
+     * 用户id(审核员)
+     */
+    @TableField(value = "user_id")
+    private Integer userId;
+
+    /**
+     * 创建人
+     */
+    @TableField(value = "created_by")
+    private String createdBy;
+
+    /**
+     * 创建时间
+     */
+    @TableField(value = "create_time")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime createTime;
+
+    /**
+     * 更新时间
+     */
+    @TableField(value = "update_time")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime updateTime;
+}

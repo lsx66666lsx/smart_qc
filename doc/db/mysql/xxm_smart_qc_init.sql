@@ -41,8 +41,8 @@ CREATE TABLE t_qc_rule
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='质检规则表';
 
 -- 质检任务表
-DROP TABLE IF EXISTS `qc_task`;
-CREATE TABLE qc_task
+DROP TABLE IF EXISTS `t_qc_task`;
+CREATE TABLE t_qc_task
 (
     `id`            INT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
     `task_name`     VARCHAR(50) NOT NULL COMMENT '质检任务名称',
