@@ -24,7 +24,7 @@ public class RuleManageService{
 
     }
 
-    public Boolean isRuleNameExist(RuleDTO ruleDTO) {
+    public boolean isRuleNameExist(RuleDTO ruleDTO) {
         LambdaQueryWrapper<RuleEntity> queryWrapper = new LambdaQueryWrapper<RuleEntity>()
                 .eq(RuleEntity::getRuleName, ruleDTO.getRuleName())
                 .eq(RuleEntity::getModelId, ruleDTO.getModelId())
@@ -32,16 +32,16 @@ public class RuleManageService{
         return ruleService.exists(queryWrapper);
     }
 
-    public Boolean addRule(RuleDTO ruleDTO) {
-        RuleEntity ruleENtity = new RuleEntity();
-        BeanUtil.copyProperties(ruleDTO, ruleENtity);
-        ruleENtity.setIsDeleted(0);
+    public boolean addRule(RuleDTO ruleDTO) {
+        RuleEntity ruleEntity = new RuleEntity();
+        BeanUtil.copyProperties(ruleDTO, ruleEntity);
+        ruleEntity.setIsDeleted(0);
         //TODO ：获取当前用户信息
-        ruleENtity.setCreatedBy("admin");
-        ruleENtity.setCreateTime(LocalDateTime.now());
-        ruleENtity.setUpdateBy("admin");
-        ruleENtity.setUpdateTime(LocalDateTime.now());
-        return ruleService.save(ruleENtity);
+        ruleEntity.setCreatedBy("admin");
+        ruleEntity.setCreateTime(LocalDateTime.now());
+        ruleEntity.setUpdateBy("admin");
+        ruleEntity.setUpdateTime(LocalDateTime.now());
+        return ruleService.save(ruleEntity);
     }
 
     public boolean deleteRuleById(Integer id) {
@@ -60,5 +60,19 @@ public class RuleManageService{
                 .eq(RuleEntity::getId, id)
                 .eq(RuleEntity::getIsDeleted, 0);
         return ruleService.exists(queryWrapper);
+    }
+
+    public boolean updateRule(RuleDTO ruleDTO) {
+        LambdaUpdateWrapper<RuleEntity> updateWrapper = new LambdaUpdateWrapper<RuleEntity>()
+                .eq(RuleEntity::getId, ruleDTO.getId())
+                .eq(RuleEntity::getModelId, ruleDTO.getModelId())
+                .set(RuleEntity::getRuleCode, ruleDTO.getRuleCode())
+                .set(RuleEntity::getRuleName, ruleDTO.getRuleName())
+                .set(RuleEntity::getRuleDesc, ruleDTO.getRuleDesc())
+                .set(!ruleDTO.getRuleTags().isBlank(),RuleEntity::getRuleTags, ruleDTO.getRuleTags())
+                //TODO ：获取当前用户信息
+                .set(RuleEntity::getUpdateBy, "admin")
+                .set(RuleEntity::getUpdateTime, LocalDateTime.now());
+        return ruleService.update(updateWrapper);
     }
 }

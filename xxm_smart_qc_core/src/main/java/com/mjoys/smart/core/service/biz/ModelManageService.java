@@ -25,7 +25,7 @@ public class ModelManageService {
      * @param modelDTO
      * @return
      */
-    public boolean isModelExists(ModelDTO modelDTO) {
+    public boolean isModelNameExists(ModelDTO modelDTO) {
         LambdaQueryWrapper<ModelEntity> queryWrapper = new LambdaQueryWrapper<ModelEntity>()
                 .eq(modelDTO.getModelName() != null, ModelEntity::getModelName, modelDTO.getModelName())
                 .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS)
@@ -39,7 +39,7 @@ public class ModelManageService {
      * @param modelDTO
      * @return
      */
-    public Boolean addModel(ModelDTO modelDTO) {
+    public boolean addModel(ModelDTO modelDTO) {
         try {
             ModelEntity modelEntity = new ModelEntity();
             BeanUtil.copyProperties(modelDTO, modelEntity);
@@ -78,14 +78,14 @@ public class ModelManageService {
         }
     }
 
-    public Boolean getModelById(Integer id) {
+    public boolean getModelById(Integer id) {
         LambdaQueryWrapper<ModelEntity> queryWrapper = new LambdaQueryWrapper<ModelEntity>()
                 .eq(ModelEntity::getId, id)
                 .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS);
         return modelService.exists(queryWrapper);
     }
 
-    public boolean updateModelById(ModelDTO modelDTO) {
+    public boolean updateModel(ModelDTO modelDTO) {
         try {
             LambdaUpdateWrapper<ModelEntity> updateWrapper = new LambdaUpdateWrapper<ModelEntity>()
                     .eq(ModelEntity::getId, modelDTO.getId())

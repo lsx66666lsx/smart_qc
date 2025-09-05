@@ -30,12 +30,12 @@ public class ModelManageController {
             return MessageBeanT.fail("请填写apiKey");
         }
         //校验模型名称是否已经存在
-        boolean modelNameExist = modelManageService.isModelExists(modelDTO);
+        boolean modelNameExist = modelManageService.isModelNameExists(modelDTO);
         if(modelNameExist){
             log.error("模型名称已存在");
             return MessageBeanT.fail("模型名称已存在");
         }
-        Boolean result = modelManageService.addModel(modelDTO);
+        boolean result = modelManageService.addModel(modelDTO);
         return result? MessageBeanT.success() :MessageBeanT.fail("添加模型失败");
     }
     @GetMapping("/deleteModel")
@@ -70,12 +70,12 @@ public class ModelManageController {
             return MessageBeanT.fail("模型不存在");
         }
         //校验修改后模型名称是否已经存在（排除自身）
-        boolean modelNameExist = modelManageService.isModelExists(modelDTO);
+        boolean modelNameExist = modelManageService.isModelNameExists(modelDTO);
         if(modelNameExist){
             log.error("模型名称已存在");
             return MessageBeanT.fail("模型名称已存在");
         }
-        return modelManageService.updateModelById(modelDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新模型失败");
+        return modelManageService.updateModel(modelDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新模型失败");
     }
     @GetMapping("/getModels")
     public MessageBeanT getModel(){
