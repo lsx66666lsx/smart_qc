@@ -3,9 +3,6 @@ package com.mjoys.smart.core.controller;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
-import com.mjoys.smart.feign.entity.BankOrg;
-import com.mjoys.smart.feign.entity.CompanyBusinessSmartVo;
-import com.mjoys.smart.feign.entity.DataSourceBatch;
 import com.mjoys.smart.feign.entity.UacUserSmartVo;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,45 +31,14 @@ public class FeignController {
         List<UacUserSmartVo> uacUserVos = fieldMetadataFeignClient.queryAllUsers(request.getHeader(BusinessConstants.SecurityConstants.FROM));
         return MessageBeanT.success(uacUserVos);
     }
-    /**
-     * 查询所有场景
-     * @return
-     */
-    @GetMapping("/getBusinessList")
-    public MessageBeanT queryAllBusiness(HttpServletRequest request){
-        List<CompanyBusinessSmartVo> companyBusinessList = fieldMetadataFeignClient.queryAllBusiness(request.getHeader(BusinessConstants.SecurityConstants.FROM));
-        return MessageBeanT.success(companyBusinessList);
-    }
-
-
 
     /**
-     * 获取所有批次
+     * 查询所有的坐席
      * @return
      */
-    @GetMapping("/queryAllBatch")
-    public MessageBeanT queryAllBatch(@RequestHeader("from") String form){
-        List<DataSourceBatch> dataSourceBatches = fieldMetadataFeignClient.queryAllBatch(form);
-        return MessageBeanT.success(dataSourceBatches);
+    @GetMapping("/queryAllSeat")
+    public MessageBeanT queryAllSeat(@RequestHeader("from") String form){
+        List<UacUserSmartVo> uacUsers = fieldMetadataFeignClient.queryAllSeat(form);
+        return MessageBeanT.success(uacUsers);
     }
-
-    /**
-     * 查询所有的机构
-     * @return
-     */
-    @GetMapping("/queryAllOrg")
-    public MessageBeanT queryAllOrg(@RequestHeader("from") String form){
-        List<BankOrg> bankOrgs = fieldMetadataFeignClient.queryAllOrg(form);
-        return MessageBeanT.success(bankOrgs);
-    }
-
-//    /**
-//     * 查询所有的坐席
-//     * @return
-//     */
-//    @GetMapping("/queryAllSeat")
-//    public MessageBeanT queryAllSeat(@RequestHeader("from") String form){
-//        List<UacUser> uacUsers = fieldMetadataFeignClient.queryAllSeat(form);
-//        return MessageBeanT.success(uacUsers);
-//    }
 }
