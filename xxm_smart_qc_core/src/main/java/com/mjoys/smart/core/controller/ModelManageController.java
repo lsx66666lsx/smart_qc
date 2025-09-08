@@ -28,6 +28,10 @@ public class ModelManageController {
             log.error("模型类型为AI质检模型时，apiKey不能为空");
             return MessageBeanT.fail("请填写apiKey");
         }
+        if(modelDTO.getModelType().equals(BusinessConstants.MANUAL_TYPE) && StringUtils.isNotBlank(modelDTO.getApiKey())){
+            log.error("模型类型为人工质检模型时，apiKey不能填写");
+            return MessageBeanT.fail("模型类型为人工质检模型时，apiKey不能填写");
+        }
         //校验模型名称是否已经存在
         boolean modelNameExist = modelManageService.isModelNameExists(modelDTO);
         if(modelNameExist){
@@ -73,6 +77,14 @@ public class ModelManageController {
         if(modelNameExist){
             log.error("模型名称已存在");
             return MessageBeanT.fail("模型名称已存在");
+        }
+        if(modelDTO.getModelType().equals(BusinessConstants.AI_TYPE) && StringUtils.isBlank(modelDTO.getApiKey())){
+            log.error("模型类型为AI质检模型时，apiKey不能为空");
+            return MessageBeanT.fail("请填写apiKey");
+        }
+        if(modelDTO.getModelType().equals(BusinessConstants.MANUAL_TYPE) && StringUtils.isNotBlank(modelDTO.getApiKey())){
+            log.error("模型类型为人工质检模型时，apiKey不能填写");
+            return MessageBeanT.fail("模型类型为人工质检模型时，apiKey不能填写");
         }
         return modelManageService.updateModel(modelDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新模型失败");
     }

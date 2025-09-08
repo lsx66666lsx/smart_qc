@@ -98,7 +98,8 @@ public class ModelManageService {
                     //TODO ：获取当前用户信息
                     .set(ModelEntity::getUpdateBy, "admin")
                     .set(ModelEntity::getUpdateTime, LocalDateTime.now())
-                    .set(modelDTO.getApiKey() != null, ModelEntity::getApiKey, modelDTO.getApiKey());
+                    .set(modelDTO.getApiKey() != null, ModelEntity::getApiKey, modelDTO.getApiKey())
+                    .set(modelDTO.getApiKey() == null, ModelEntity::getApiKey, null);
             return modelService.update(updateWrapper);
         } catch (Exception e) {
             // 记录具体异常信息
