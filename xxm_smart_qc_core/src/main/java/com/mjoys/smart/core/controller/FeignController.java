@@ -4,7 +4,7 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.feign.entity.BankOrg;
-import com.mjoys.smart.feign.entity.CompanyBusiness;
+import com.mjoys.smart.feign.entity.CompanyBusinessSmartVo;
 import com.mjoys.smart.feign.entity.DataSourceBatch;
 import com.mjoys.smart.feign.entity.UacUserSmartVo;
 import jakarta.annotation.Resource;
@@ -40,7 +40,7 @@ public class FeignController {
      */
     @GetMapping("/getBusinessList")
     public MessageBeanT queryAllBusiness(HttpServletRequest request){
-        List<CompanyBusiness> companyBusinessList = fieldMetadataFeignClient.queryAllBusiness(request.getHeader(BusinessConstants.SecurityConstants.FROM));
+        List<CompanyBusinessSmartVo> companyBusinessList = fieldMetadataFeignClient.queryAllBusiness(request.getHeader(BusinessConstants.SecurityConstants.FROM));
         return MessageBeanT.success(companyBusinessList);
     }
 

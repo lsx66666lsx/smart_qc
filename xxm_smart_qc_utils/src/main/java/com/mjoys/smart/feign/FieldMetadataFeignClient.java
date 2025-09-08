@@ -2,7 +2,7 @@ package com.mjoys.smart.feign;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.feign.entity.BankOrg;
-import com.mjoys.smart.feign.entity.CompanyBusiness;
+import com.mjoys.smart.feign.entity.CompanyBusinessSmartVo;
 import com.mjoys.smart.feign.entity.DataSourceBatch;
 import com.mjoys.smart.feign.entity.UacUserSmartVo;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -26,7 +26,7 @@ public interface FieldMetadataFeignClient {
      * @return
      */
     @GetMapping("/v1/qcSmart/queryAllBusiness")
-    List<CompanyBusiness> queryAllBusiness(@RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
+    List<CompanyBusinessSmartVo> queryAllBusiness(@RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 
     /**
      * 获取所有批次
