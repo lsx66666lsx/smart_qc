@@ -23,4 +23,9 @@ public class BusinessConstants {
      * 模型redis缓存key
      */
     public static final String MODEL_CACHE_KEY = "model";
+
+    public final class SecurityConstants {
+        public static final String FROM = "from";
+        public static final String FROM_IN = "in";
+    }
 }
