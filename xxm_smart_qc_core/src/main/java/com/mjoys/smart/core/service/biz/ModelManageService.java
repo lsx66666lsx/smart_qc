@@ -7,6 +7,7 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.ModelDTO;
 import com.mjoys.smart.core.entity.ModelEntity;
 import com.mjoys.smart.core.service.db.ModelService;
+import com.mjoys.smart.core.vo.ModelIdAndNameVO;
 import com.mjoys.smart.core.vo.ModelVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -120,5 +121,22 @@ public class ModelManageService {
             return modelVO;
         }).toList();
         return modelVOList;
+    }
+    /**
+     * 查询所有模型id和名称
+     * @return
+     */
+
+    public List<ModelIdAndNameVO> getModelIdAndName() {
+        LambdaQueryWrapper<ModelEntity> queryWrapper = new LambdaQueryWrapper<ModelEntity>()
+                .select(ModelEntity::getId, ModelEntity::getModelName)
+                .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS);
+        List<ModelIdAndNameVO> modelIdAndNameVOList = modelService.list(queryWrapper).stream().map(modelEntity -> {
+            ModelIdAndNameVO modelIdAndNameVO = new ModelIdAndNameVO();
+            modelIdAndNameVO.setId(modelEntity.getId());
+            modelIdAndNameVO.setModelName(modelEntity.getModelName());
+            return modelIdAndNameVO;
+        }).toList();
+        return modelIdAndNameVOList;
     }
 }

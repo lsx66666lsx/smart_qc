@@ -5,6 +5,7 @@ import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.ModelDTO;
 import com.mjoys.smart.core.service.biz.ModelManageService;
+import com.mjoys.smart.core.vo.ModelIdAndNameVO;
 import com.mjoys.smart.core.vo.ModelVO;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -21,6 +22,12 @@ import java.util.List;
 public class ModelManageController {
     @Autowired
     private ModelManageService modelManageService;
+
+    /**
+     * 添加模型
+     * @param modelDTO
+     * @return
+     */
     @PostMapping("/addModel")
     public MessageBeanT addModel(@Validated @RequestBody ModelDTO modelDTO){
         log.info("开始添加模型", modelDTO);
@@ -41,6 +48,11 @@ public class ModelManageController {
         boolean result = modelManageService.addModel(modelDTO);
         return result? MessageBeanT.success() :MessageBeanT.fail("添加模型失败");
     }
+    /**
+     * 删除模型
+     * @param id
+     * @return
+     */
     @GetMapping("/deleteModel")
     public MessageBeanT deleteModel(@RequestParam("id") Integer id){
         log.info("开始删除模型", id);
@@ -60,6 +72,11 @@ public class ModelManageController {
         }
         return modelManageService.deleteModelById(id)? MessageBeanT.success() :MessageBeanT.fail("删除模型失败");
     }
+    /**
+     * 更新模型
+     * @param modelDTO
+     * @return
+     */
     @PostMapping("/updateModel")
     public MessageBeanT updateModel(@Validated @RequestBody ModelDTO modelDTO){
         log.info("开始更新模型", modelDTO);
@@ -88,6 +105,10 @@ public class ModelManageController {
         }
         return modelManageService.updateModel(modelDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新模型失败");
     }
+    /**
+     * 获取模型列表
+     * @return
+     */
     @GetMapping("/getModels")
     public MessageBeanT getModel(){
         log.info("开始获取模型列表");
@@ -98,6 +119,16 @@ public class ModelManageController {
         }
         log.info("模型列表获取成功", modelVOList);
         return new MessageBeanT(CodeEnum.SUCCESS.getCode(),"获取模型列表成功",modelVOList,Long.valueOf(modelVOList.size()));
+    }
+    /**
+     * 获取模型id和名称列表
+     * @return
+     */
+    @GetMapping("/getModelIdAndName")
+    public MessageBeanT getModelIdAndName(){
+        log.info("开始获取模型id和名称列表");
+        List<ModelIdAndNameVO> list = modelManageService.getModelIdAndName();
+        return new MessageBeanT(CodeEnum.SUCCESS.getCode(),"获取模型id和名称列表成功",list,Long.valueOf(list.size()));
     }
 
 }
