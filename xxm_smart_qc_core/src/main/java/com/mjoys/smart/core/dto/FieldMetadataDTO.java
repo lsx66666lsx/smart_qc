@@ -24,6 +24,11 @@ public class FieldMetadataDTO {
     private Integer id;
 
     /**
+     * 质检对象
+     */
+    private Integer qcObject;
+
+    /**
      * 字段英文标识 (如 scene_id)
      */
     private String fieldCode;

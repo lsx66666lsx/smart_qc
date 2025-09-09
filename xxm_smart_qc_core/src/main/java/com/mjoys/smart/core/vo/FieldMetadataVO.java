@@ -20,6 +20,11 @@ public class FieldMetadataVO {
     private Integer id;
 
     /**
+     * 质检对象
+     */
+    private Integer qcObject;
+
+    /**
      * 字段英文标识 (如 scene_id)
      */
     private String fieldCode;
@@ -32,12 +37,12 @@ public class FieldMetadataVO {
     /**
      * 字段数据类型(STRING, NUMBER, DATE)
      */
-    private Integer fieldType;
+    //private Integer fieldType;
 
     /**
      * 是否允许操作 0-不允许 1-允许
      */
-    private Integer isOperable;
+    //private Integer isOperable;
 
     /**
      * 允许的操作符 (逗号分隔，如 equals,not_equals,equals,greater_than,less_than,not_contains,contains)
@@ -47,19 +52,21 @@ public class FieldMetadataVO {
     /**
      * 字段描述
      */
-    private String description;
+    //private String description;
 
     /**
      * 创建时间
      */
+/*
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
+*/
 
     /**
      * 更新时间
-     */
+     *//*
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime updateTime;
+    private LocalDateTime updateTime;*/
 }

@@ -29,7 +29,7 @@ public class FieldMetadataManageService {
      */
     public List<FieldMetadataVO> getFileMetadata() {
         LambdaQueryWrapper<FieldMetadataEntity> queryWrapper = new LambdaQueryWrapper<FieldMetadataEntity>()
-                .select(FieldMetadataEntity::getId, FieldMetadataEntity::getFieldCode, FieldMetadataEntity::getFieldLabelCn,FieldMetadataEntity::getAllowedOperators, FieldMetadataEntity::getDescription);
+                .select(FieldMetadataEntity::getId, FieldMetadataEntity::getQcObject,FieldMetadataEntity::getFieldCode, FieldMetadataEntity::getFieldLabelCn,FieldMetadataEntity::getAllowedOperators);
 
         return fieldMetadataService.list(queryWrapper).stream().map(FieldMetadata -> {
             FieldMetadataVO fieldMetadataVO = new FieldMetadataVO();

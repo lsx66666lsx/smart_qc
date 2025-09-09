@@ -28,6 +28,12 @@ public class FieldMetadataEntity {
     private Integer id;
 
     /**
+     * 质检对象
+     */
+    @TableField(value = "qc_object")
+    private Integer qcObject;
+
+    /**
      * 字段英文标识 (如 scene_id)
      */
     @TableField(value = "field_code")
