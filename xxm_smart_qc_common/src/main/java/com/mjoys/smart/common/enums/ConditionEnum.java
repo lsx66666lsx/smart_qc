@@ -130,6 +130,4 @@ public class ConditionEnum {
             return null;
         }
     }
-
-
 }

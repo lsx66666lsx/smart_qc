@@ -52,9 +52,6 @@ public class FieldMetadataManageService {
     public String generateWhereSql(List<ConditionGroup> conditionGroups,Integer qcObject) {
         // 初始条件，确保WHERE子句始终有效
         StringBuilder whereSql = new StringBuilder("WHERE 1 = 1 AND t1.call_status=1");
-        if (qcObject == BusinessConstants.TaskConstants.AI_QC_Object){
-            whereSql.append(" AND t1.call_type IN (2,3)");
-        }
 
         // 处理条件组列表
         if (conditionGroups != null && !conditionGroups.isEmpty()) {

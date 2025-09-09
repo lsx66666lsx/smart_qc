@@ -124,6 +124,7 @@ DROP TABLE IF EXISTS `t_qc_field_metadata`;
 CREATE TABLE `t_qc_field_metadata`
 (
     `id`                int PRIMARY KEY AUTO_INCREMENT COMMENT '字段ID',
+    `qc_object`         tinyint      NOT NULL     COMMENT '质检对象：0-AI转人工，1-人工外呼',
     `field_code`        varchar(50)  DEFAULT NULL COMMENT '字段英文标识 (如 scene_id)',
     `field_label_cn`    varchar(50)  DEFAULT NULL COMMENT '字段中文名称 (如 场景编号)',
     `field_type`        int          DEFAULT NULL COMMENT '字段数据类型(STRING, NUMBER, DATE)',
@@ -135,6 +136,8 @@ CREATE TABLE `t_qc_field_metadata`
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci COMMENT ='字段表';
+
+
 
 -- 质检任务规则组表
 DROP TABLE IF EXISTS `t_qc_rule_condition_group`;
