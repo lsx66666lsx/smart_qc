@@ -51,6 +51,9 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
     @Override
     public String getRecordFile(Long id) {
         RecordAnalyEntity recordAnalyEntity = recordAnalyMapper.getRecordAnalyByTaskDetailId(id);
+        if(recordAnalyEntity == null){
+            return null;
+        }
         return recordAnalyEntity.getFilePath();
     }
 }

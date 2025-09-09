@@ -4,12 +4,10 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.db.TaskService;
-import com.mjoys.smart.core.vo.TaskVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.beans.Transient;
+import java.time.LocalDateTime;
 
 @Service
 public class TaskManageService {
@@ -21,7 +19,7 @@ public class TaskManageService {
                 .set(TaskEntity::getTaskDes, taskDTO.getTaskDes())
                 .set(TaskEntity::getUserId, taskDTO.getUserId())
                 .set(TaskEntity::getIsAdditional, taskDTO.getIsAdditional())
-                .set(TaskEntity::getUpdateTime, taskDTO.getUpdateTime())
+                .set(TaskEntity::getUpdateTime, LocalDateTime.now())
                 .eq(TaskEntity::getId, taskDTO.getId());
 
         return taskService.update(updateWrapper);
@@ -51,9 +49,9 @@ public class TaskManageService {
         return taskService.getById(id);
     }
 
-    public void stopTask(Integer id) {
-        taskService.update().lambda()
+    public boolean stopTask(Integer id) {
+        return taskService.lambdaUpdate()
                 .set(TaskEntity::getQcStatus, 2)
-                .eq(TaskEntity::getId, id);
+                .eq(TaskEntity::getId, id).update();
     }
 }

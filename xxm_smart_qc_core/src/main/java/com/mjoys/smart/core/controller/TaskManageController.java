@@ -79,8 +79,7 @@ public class TaskManageController {
             log.error("任务不存在");
             return MessageBeanT.fail("任务不存在");
         }
-        taskManageService.stopTask(id);
-        return MessageBeanT.success("暂停任务成功");
+        return taskManageService.stopTask(id) ? MessageBeanT.success() : MessageBeanT.success("暂停任务成功");
     }
     /**
      *根据id查询任务信息
