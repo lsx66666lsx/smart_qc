@@ -5,11 +5,12 @@ import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.TaskManageService;
-import com.mjoys.smart.core.service.db.TaskService;
 import com.mjoys.smart.core.vo.TaskVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
 
 @RestController
 @RequestMapping("/taskManage")
@@ -51,13 +52,12 @@ public class TaskManageController {
      * 删除质检任务
      */
     @GetMapping("/delTask")
-    public MessageBeanT delTask(@RequestParam("id") Integer id){
+    public MessageBeanT delTask(@RequestParam("id") Integer id) throws IOException {
         log.info("删除id为{}的任务", id);
         if(id == null){
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
         }
-        //TODO 判断质检任务状态
         if(taskManageService.getTaskById(id).getQcStatus() == 1){
             log.error("任务正在执行中,请先将任务暂停");
             return MessageBeanT.fail("任务正在执行中，请先将任务暂停");

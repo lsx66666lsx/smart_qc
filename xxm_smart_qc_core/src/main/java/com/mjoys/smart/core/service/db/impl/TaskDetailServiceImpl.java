@@ -50,7 +50,7 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
     }
     @Override
     public String getRecordFile(Long id) {
-        RecordAnalyEntity recordAnalyEntity = recordAnalyMapper.getRecordAnalyByTaskDetailId(id);
+        RecordAnalyEntity recordAnalyEntity = recordAnalyMapper.selectOne(new LambdaQueryWrapper<RecordAnalyEntity>().eq(RecordAnalyEntity::getTaskDetailId, id));
         if(recordAnalyEntity == null){
             return null;
         }

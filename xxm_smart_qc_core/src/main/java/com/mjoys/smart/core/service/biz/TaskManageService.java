@@ -3,16 +3,25 @@ package com.mjoys.smart.core.service.biz;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.entity.TaskEntity;
+import com.mjoys.smart.core.mapper.RecordAnalyMapper;
 import com.mjoys.smart.core.service.db.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.mjoys.smart.core.entity.RecordAnalyEntity;
+import java.io.File;
+import java.io.IOException;
 import java.time.LocalDateTime;
+import org.apache.commons.io.FileUtils;
 
 @Service
 public class TaskManageService {
     @Autowired
     private TaskService taskService;
+    @Autowired
+    private TaskDetailManageService taskDetailManageService;
+    @Autowired
+    private RecordAnalyMapper recordAnalyMapper;
     public boolean updateTask(TaskDTO taskDTO) {
         LambdaUpdateWrapper<TaskEntity> updateWrapper = new LambdaUpdateWrapper<TaskEntity>()
                 .set(TaskEntity::getTaskName, taskDTO.getTaskName())
@@ -26,20 +35,26 @@ public class TaskManageService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public boolean delTask(Integer id) {
+    public boolean delTask(Integer id) throws IOException {
         //TODO 根据任务id删除任务详情结果表中的数据
 
         //TODO 根据任务id删除任务详情表中的数据
+        taskDetailManageService.delTaskDetailsByTaskId(id);
 
         //TODO 根据任务id获取对应任务规则组表的id集合
+
 
         //TODO 根据id集合批量删除任务规则
 
         //TODO 根据任务id删除任务规则组
         if(taskService.getById(id).getQcObject() == 2){
             //TODO 根据任务id获取录音分析表中文件路径
+            String recordFile = taskDetailManageService.getRecordFile(Long.valueOf(id));
             //TODO 根据文件路径删除文件
+            deleteRecordFile(recordFile);
             //TODO 根据任务id删除录音分析表中的数据
+            recordAnalyMapper.delete(new LambdaUpdateWrapper<RecordAnalyEntity>().eq(RecordAnalyEntity::getTaskId, id));
+
         }
         return taskService.removeById(id);
 
@@ -53,5 +68,10 @@ public class TaskManageService {
         return taskService.lambdaUpdate()
                 .set(TaskEntity::getQcStatus, 2)
                 .eq(TaskEntity::getId, id).update();
+    }
+    public void deleteRecordFile(String filePath) throws IOException {
+            File recordFile = new File(filePath);
+            FileUtils.delete(recordFile);
+            // 或者使用 FileUtils.forceDelete(recordFile); // 这个方法更强大，可以删除非空目录
     }
 }

@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.service.db.TaskDetailService;
@@ -24,5 +25,11 @@ public class TaskDetailManageService {
 
     public String getRecordFile(Long id) {
         return taskDetailService.getRecordFile(id);
+    }
+
+    public void delTaskDetailsByTaskId(Integer id) {
+        LambdaQueryWrapper<TaskDetailEntity> queryWrapper = new LambdaQueryWrapper<TaskDetailEntity>()
+                .eq(TaskDetailEntity::getTaskId, id);
+        taskDetailService.remove(queryWrapper);
     }
 }
