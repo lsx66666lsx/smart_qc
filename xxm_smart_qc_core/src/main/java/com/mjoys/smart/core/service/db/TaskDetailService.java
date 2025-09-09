@@ -11,4 +11,6 @@ import java.util.List;
 public interface TaskDetailService extends IService<TaskDetailEntity> {
 
     List<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO);
+
+    String getRecordFile(Long id);
 }

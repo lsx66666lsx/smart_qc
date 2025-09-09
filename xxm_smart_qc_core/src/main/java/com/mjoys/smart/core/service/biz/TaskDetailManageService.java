@@ -1,6 +1,7 @@
 package com.mjoys.smart.core.service.biz;
 
 import com.mjoys.smart.core.dto.TaskDetailDTO;
+import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,5 +16,13 @@ public class TaskDetailManageService {
     public List<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
         List<TaskDetailVO> taskDetailVOList = taskDetailService.getTaskDetailList(taskDetailDTO);
         return taskDetailVOList;
+    }
+
+    public TaskDetailEntity getTaskDetailById(Long id) {
+        return taskDetailService.getById(id);
+    }
+
+    public String getRecordFile(Long id) {
+        return taskDetailService.getRecordFile(id);
     }
 }

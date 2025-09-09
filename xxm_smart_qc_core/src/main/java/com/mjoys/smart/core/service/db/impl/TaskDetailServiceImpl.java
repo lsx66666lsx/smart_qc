@@ -6,7 +6,9 @@ import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
+import com.mjoys.smart.core.entity.RecordAnalyEntity;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
+import com.mjoys.smart.core.mapper.RecordAnalyMapper;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.mapper.TaskDetailMapper;
 import com.mjoys.smart.core.vo.TaskDetailVO;
@@ -23,6 +25,9 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
     implements TaskDetailService {
     @Autowired
     private TaskDetailMapper taskDetailMapper;
+    @Autowired
+    private RecordAnalyMapper recordAnalyMapper;
+
 
     @Override
     public List<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
@@ -42,6 +47,11 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
             return Collections.emptyList();
         }
         return BeanUtil.copyToList(records, TaskDetailVO.class);
+    }
+    @Override
+    public String getRecordFile(Long id) {
+        RecordAnalyEntity recordAnalyEntity = recordAnalyMapper.getRecordAnalyByTaskDetailId(id);
+        return recordAnalyEntity.getFilePath();
     }
 }
 
