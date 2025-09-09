@@ -1,8 +1,7 @@
 package com.mjoys.smart.core.controller;
 
 import com.mjoys.smart.common.constants.MessageBeanT;
-import com.mjoys.smart.common.enums.CodeEnum;
-import com.mjoys.smart.core.service.biz.ManageService;
+import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
 import com.mjoys.smart.core.vo.FieldMetadataVO;
 import com.mjoys.smart.core.vo.OperatorsResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -14,11 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/manage")
+@RequestMapping("/fieldMetadata/Manage")
 @Slf4j
-public class ManageController {
+public class FieldMetadataController {
     @Autowired
-    private ManageService manageService;
+    private FieldMetadataManageService manageService;
 
     /**
      * 查询所有条件字段信息

@@ -1,6 +1,7 @@
 package com.mjoys.smart.feign;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
+import com.mjoys.smart.feign.entity.ConditionGroup;
 import com.mjoys.smart.feign.entity.UacUserSmartVo;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
@@ -24,4 +25,8 @@ public interface FieldMetadataFeignClient {
      */
     @GetMapping("/v1/qcSmart/queryAllSeat")
     List<UacUserSmartVo> queryAllSeat(@RequestHeader(BusinessConstants.SecurityConstants.FROM) String form) ;
+
+    @PostMapping("/v1/qcSmart/getAiDialResultCount")
+    Integer getAiDialResultCount(@RequestBody String result,
+                                 @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 }

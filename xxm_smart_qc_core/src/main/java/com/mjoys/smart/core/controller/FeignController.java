@@ -2,15 +2,14 @@ package com.mjoys.smart.core.controller;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
+import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
+import com.mjoys.smart.feign.entity.ConditionGroup;
 import com.mjoys.smart.feign.entity.UacUserSmartVo;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -20,6 +19,9 @@ import java.util.List;
 public class FeignController {
     @Resource
     private FieldMetadataFeignClient fieldMetadataFeignClient;
+
+    @Resource
+    private FieldMetadataManageService fieldMetadataManageService;
 
     /**
      * 获取所有用户
@@ -40,5 +42,13 @@ public class FeignController {
     public MessageBeanT queryAllSeat(@RequestHeader("from") String form){
         List<UacUserSmartVo> uacUsers = fieldMetadataFeignClient.queryAllSeat(form);
         return MessageBeanT.success(uacUsers);
+    }
+
+    @GetMapping("/getAiDialResultCount")
+    public MessageBeanT getAiDialResultCount(@RequestBody List<ConditionGroup> conditionGroups,
+                                             @RequestHeader("from") String form){
+        String result = fieldMetadataManageService.generateWhereSql(conditionGroups);
+        Integer aiDialCount=fieldMetadataFeignClient.getAiDialResultCount(result,form);
+        return MessageBeanT.success(aiDialCount);
     }
 }

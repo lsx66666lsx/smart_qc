@@ -1,7 +1,7 @@
 package com.mjoys.smart.core.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.mjoys.smart.core.entity.ConditionGroup;
+import com.mjoys.smart.feign.entity.ConditionGroup;
 import lombok.Data;
 import lombok.experimental.Accessors;
 

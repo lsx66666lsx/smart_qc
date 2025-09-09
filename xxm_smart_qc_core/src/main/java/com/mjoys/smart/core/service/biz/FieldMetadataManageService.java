@@ -1,0 +1,180 @@
+package com.mjoys.smart.core.service.biz;
+
+import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.mjoys.smart.common.enums.ConditionEnum;
+import com.mjoys.smart.core.entity.FieldMetadataEntity;
+import com.mjoys.smart.core.service.db.FieldMetadataService;
+import com.mjoys.smart.core.vo.FieldMetadataVO;
+import com.mjoys.smart.core.vo.OperatorsResponse;
+import com.mjoys.smart.feign.entity.Condition;
+import com.mjoys.smart.feign.entity.ConditionGroup;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class FieldMetadataManageService {
+    @Autowired
+    private FieldMetadataService fieldMetadataService;
+
+    /**
+     * 查询所有条件字段信息
+     * @return
+     */
+    public List<FieldMetadataVO> getFileMetadata() {
+        LambdaQueryWrapper<FieldMetadataEntity> queryWrapper = new LambdaQueryWrapper<FieldMetadataEntity>()
+                .select(FieldMetadataEntity::getId, FieldMetadataEntity::getFieldCode, FieldMetadataEntity::getFieldLabelCn,FieldMetadataEntity::getAllowedOperators, FieldMetadataEntity::getDescription);
+
+        return fieldMetadataService.list(queryWrapper).stream().map(FieldMetadata -> {
+            FieldMetadataVO fieldMetadataVO = new FieldMetadataVO();
+            BeanUtil.copyProperties(FieldMetadata, fieldMetadataVO);
+            return fieldMetadataVO;
+        }).toList();
+    }
+
+    public List<OperatorsResponse> getOperatorList() {
+        ConditionEnum.Operator operators[] = ConditionEnum.Operator.values();
+        List<OperatorsResponse> operatorList = new ArrayList<>();
+        for (ConditionEnum.Operator operator : operators) {
+            OperatorsResponse operatorsResponse = new OperatorsResponse();
+            operatorsResponse.setCode(operator.getCode());
+            operatorsResponse.setLabel(operator.getLabel());
+            operatorList.add(operatorsResponse);
+        }
+        return operatorList;
+    }
+    public String generateWhereSql(List<ConditionGroup> conditionGroups) {
+        // 初始条件，确保WHERE子句始终有效
+        StringBuilder whereSql = new StringBuilder("WHERE 1 = 1");
+
+        // 处理条件组列表
+        if (conditionGroups != null && !conditionGroups.isEmpty()) {
+            List<String> groupConditions = new ArrayList<>();
+
+            // 遍历每个条件组(组之间用OR连接)
+            for (ConditionGroup group : conditionGroups) {
+                if (group.getConditions() == null || group.getConditions().isEmpty()) {
+                    continue;
+                }
+
+                List<String> singleConditions = new ArrayList<>();
+                // 遍历组内条件(条件之间用AND连接)
+                for (Condition condition : group.getConditions()) {
+                    String conditionSql = buildConditionSql(condition);
+                    if (conditionSql != null && !conditionSql.isEmpty()) {
+                        singleConditions.add(conditionSql);
+                    }
+                }
+
+                // 拼接组内条件
+                if (!singleConditions.isEmpty()) {
+                    groupConditions.add("(" + String.join(" AND ", singleConditions) + ")");
+                }
+            }
+
+            // 拼接所有条件组
+            if (!groupConditions.isEmpty()) {
+                whereSql.append(" AND (").append(String.join(" OR ", groupConditions)).append(")");
+            }
+        }
+
+        return whereSql.toString();
+    }
+
+    /**
+     * 构建单个条件的SQL片段
+     */
+    private String buildConditionSql(Condition condition) {
+        // 基础校验
+        if (condition == null || condition.getFieldCode() == null || condition.getOperator() == null) {
+            return null;
+        }
+
+        String field = "t_spdb_customer." + condition.getFieldCode();
+        String operator = condition.getOperator();
+        Object value = condition.getValue();
+        String fieldType = condition.getFieldType();
+
+        switch (operator) {
+            case "equals":
+                if (value != null) {
+                    return field + " = '" + escapeValue(value) + "'";
+                }
+                break;
+
+            case "not_equals":
+                if (value != null) {
+                    return field + " != '" + escapeValue(value) + "'";
+                }
+                break;
+
+            case "contains":
+                if (value != null && value.toString().trim().length() > 0) {
+                    List<String> items = Arrays.stream(value.toString().split(","))
+                            .map(String::trim)
+                            .filter(item -> !item.isEmpty())
+                            .collect(Collectors.toList());
+
+                    if (!items.isEmpty()) {
+                        String inValues = items.stream()
+                                .map(this::escapeValue)
+                                .map(v -> "'" + v + "'")
+                                .collect(Collectors.joining(","));
+                        return field + " IN (" + inValues + ")";
+                    }
+                }
+                break;
+
+            case "not_contains":
+                if (value != null && value.toString().trim().length() > 0) {
+                    List<String> items = Arrays.stream(value.toString().split(","))
+                            .map(String::trim)
+                            .filter(item -> !item.isEmpty())
+                            .collect(Collectors.toList());
+
+                    if (!items.isEmpty()) {
+                        String inValues = items.stream()
+                                .map(this::escapeValue)
+                                .map(v -> "'" + v + "'")
+                                .collect(Collectors.joining(","));
+                        return "(" + field + " NOT IN (" + inValues + ") OR " + field + " IS NULL)";
+                    }
+                }
+                break;
+
+            case "greater_than":
+                if (value != null && ("NUMBER".equals(fieldType) || "DATE".equals(fieldType))) {
+                    return field + " > '" + escapeValue(value) + "'";
+                } else {
+                    return "1 = 0";
+                }
+
+            case "less_than":
+                if (value != null && ("NUMBER".equals(fieldType) || "DATE".equals(fieldType))) {
+                    return field + " < '" + escapeValue(value) + "'";
+                } else {
+                    return "1 = 0";
+                }
+
+            default:
+                return "1 = 0";
+        }
+
+        return null;
+    }
+
+    /**
+     * 简单的SQL注入防护：转义单引号
+     */
+    private String escapeValue(Object value) {
+        if (value == null) {
+            return "";
+        }
+        return value.toString().replace("'", "''");
+    }
+}

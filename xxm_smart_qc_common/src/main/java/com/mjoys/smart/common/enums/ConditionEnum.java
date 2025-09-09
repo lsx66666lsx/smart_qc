@@ -1,4 +1,4 @@
-package com.mjoys.smart.common.constants;
+package com.mjoys.smart.common.enums;
 
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
@@ -7,7 +7,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class EnumConstants {
+public class ConditionEnum {
     @Getter
     public enum Operator {
         EQUALS("equals", "等于"),
