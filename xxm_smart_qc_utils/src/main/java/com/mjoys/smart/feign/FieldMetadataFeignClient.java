@@ -1,7 +1,6 @@
 package com.mjoys.smart.feign;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.feign.entity.ConditionGroup;
 import com.mjoys.smart.feign.entity.DialResultCountVo;
 import com.mjoys.smart.feign.entity.UacUserSmartVo;
 import org.springframework.cloud.openfeign.FeignClient;

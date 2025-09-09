@@ -9,9 +9,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
+
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.List;
+
 import org.apache.commons.io.FileUtils;
 
 @Service
@@ -22,6 +25,7 @@ public class TaskManageService {
     private TaskDetailManageService taskDetailManageService;
     @Autowired
     private RecordAnalyMapper recordAnalyMapper;
+
     public boolean updateTask(TaskDTO taskDTO) {
         LambdaUpdateWrapper<TaskEntity> updateWrapper = new LambdaUpdateWrapper<TaskEntity>()
                 .set(TaskEntity::getTaskName, taskDTO.getTaskName())
@@ -47,7 +51,7 @@ public class TaskManageService {
         //TODO 根据id集合批量删除任务规则
 
         //TODO 根据任务id删除任务规则组
-        if(taskService.getById(id).getQcObject() == 2){
+        if (taskService.getById(id).getQcObject() == 2) {
             //TODO 根据任务id获取录音分析表中文件路径
             String recordFile = taskDetailManageService.getRecordFile(Long.valueOf(id));
             //TODO 根据文件路径删除文件
@@ -69,9 +73,15 @@ public class TaskManageService {
                 .set(TaskEntity::getQcStatus, 2)
                 .eq(TaskEntity::getId, id).update();
     }
+
     public void deleteRecordFile(String filePath) throws IOException {
-            File recordFile = new File(filePath);
-            FileUtils.delete(recordFile);
-            // 或者使用 FileUtils.forceDelete(recordFile); // 这个方法更强大，可以删除非空目录
+        File recordFile = new File(filePath);
+        FileUtils.delete(recordFile);
+        // 或者使用 FileUtils.forceDelete(recordFile); // 这个方法更强大，可以删除非空目录
+    }
+
+    //查询所有追加并且质检对象是Ai转人工的任务信息
+    public List<TaskEntity> getAdditionalTask(Integer qcObject) {
+        return taskService.getAdditionalTask(qcObject);
     }
 }

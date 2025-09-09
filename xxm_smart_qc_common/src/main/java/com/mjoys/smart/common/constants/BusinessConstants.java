@@ -32,5 +32,7 @@ public class BusinessConstants {
         public static final Integer AI_QC_Object = 0;
         public static final Integer MANUAL_QC_Object = 1;
         public static final Integer UPLOAD_QC_Object = 2;
+        public static final Integer isAdditional = 1;
     }
+
 }

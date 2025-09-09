@@ -1,16 +1,26 @@
 package com.mjoys.smart.core.service.db.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.db.TaskService;
 import com.mjoys.smart.core.mapper.TaskMapper;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 
 @Service
 public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity>
     implements TaskService {
 
+    @Override
+    public List<TaskEntity> getAdditionalTask(Integer qcObject) {
+        QueryWrapper<TaskEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("qc_object", qcObject);
+        queryWrapper.eq("is_additional", 1);
+        return this.list(queryWrapper);
+    }
 }
 
 

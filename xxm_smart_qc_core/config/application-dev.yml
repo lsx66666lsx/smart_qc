@@ -17,7 +17,8 @@ rocketmq:
   name-server: 192.168.191.63:9876
   producer:
     group: xxm_smart_qc
-  retry-times-when-send-async-failed: 6  # 异步发送失败重试次数
+  # 异步发送失败重试次数
+  retry-times-when-send-async-failed: 6
   retry-times-when-send-failed: 6
 #MYSQL
 spring:

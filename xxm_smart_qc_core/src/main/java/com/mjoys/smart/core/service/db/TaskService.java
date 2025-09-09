@@ -3,7 +3,10 @@ package com.mjoys.smart.core.service.db;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
 
+import java.util.List;
+
 
 public interface TaskService extends IService<TaskEntity> {
 
+    List<TaskEntity> getAdditionalTask(Integer qcObject);
 }
