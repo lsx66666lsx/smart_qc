@@ -51,17 +51,24 @@ public class FeignController {
                                                @RequestHeader("from") String form){
         List<ConditionGroup> conditionGroups = request.getConditionGroups();
         Integer qcObject = request.getTaskDTO().getQcObject();
+        log.info("开始拼接条件SQL");
         String result = fieldMetadataManageService.generateWhereSql(conditionGroups, qcObject);
         if (result.trim().isEmpty()) {
+            log.error("生成查询条件失败");
             throw new RuntimeException("生成查询条件失败");
         }
+        log.info("条件SQL拼接完成,拼接结果为：{}",result);
         // 去除WHERE关键字，MP会自动添加
         String conditionSql = result.replaceFirst("(?i)WHERE", "").trim();
         DialResultCountVo dialResultCountVo=null;
         if(qcObject==BusinessConstants.TaskConstants.AI_QC_Object){
+            log.info("远程调用manage接口查询AI转人工的数据总量");
             dialResultCountVo = fieldMetadataFeignClient.queryAiDialResultCount(conditionSql, form);
+            log.info("远程调用manage接口查询AI转人工的数据总量为{}",dialResultCountVo.getCount());
         }else if(qcObject==BusinessConstants.TaskConstants.MANUAL_QC_Object) {
+            log.info("远程调用manage接口查询人工外呼的数据总量");
             dialResultCountVo = fieldMetadataFeignClient.queryCrmDialResultCount(conditionSql, form);
+            log.info("远程调用manage接口查询人工外呼的数据总量为{}",dialResultCountVo.getCount());
         }
         return MessageBeanT.success(dialResultCountVo);
     }
