@@ -51,7 +51,7 @@ public class TaskManageService {
         return taskService.getById(id);
     }
 
-    public void pauseTask(Integer id) {
+    public void stopTask(Integer id) {
         taskService.update().lambda()
                 .set(TaskEntity::getQcStatus, 2)
                 .eq(TaskEntity::getId, id);

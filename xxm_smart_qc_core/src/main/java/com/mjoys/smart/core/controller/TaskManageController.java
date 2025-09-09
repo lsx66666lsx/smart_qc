@@ -1,9 +1,12 @@
 package com.mjoys.smart.core.controller;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.core.dto.TaskDTO;
+import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.core.service.db.TaskService;
+import com.mjoys.smart.core.vo.TaskVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -64,14 +67,33 @@ public class TaskManageController {
     /**
      * 暂停质检任务
      */
-    @GetMapping("/pauseTask")
-    public MessageBeanT pauseTask(@RequestParam("id") Integer id){
+    @GetMapping("/stopTask")
+    public MessageBeanT stopTask(@RequestParam("id") Integer id){
         log.info("暂停id为{}的任务", id);
         if(id == null){
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
         }
-        taskManageService.pauseTask(id);
+        taskManageService.stopTask(id);
         return MessageBeanT.success("暂停任务成功");
+    }
+    /**
+     *根据id查询任务信息
+     */
+    @GetMapping("/getTask")
+    public MessageBeanT getTask(@RequestParam("id") Integer id){
+        log.info("查询id为{}的任务信息", id);
+        if(id == null){
+            log.error("任务id不能为空");
+            return MessageBeanT.fail("任务id不能为空");
+        }
+        TaskEntity task = taskManageService.getTaskById(id);
+        if(task == null){
+            log.error("任务不存在");
+            return MessageBeanT.fail("任务不存在");
+        }
+        TaskVO taskVO = new TaskVO();
+        BeanUtil.copyProperties(task, taskVO);
+        return MessageBeanT.success(taskVO);
     }
 }
