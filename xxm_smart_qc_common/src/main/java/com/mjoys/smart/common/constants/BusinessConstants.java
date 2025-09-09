@@ -28,4 +28,9 @@ public class BusinessConstants {
         public static final String FROM = "from";
         public static final String FROM_IN = "in";
     }
+    public final class TaskConstants {
+        public static final Integer AI_QC_Object = 0;
+        public static final Integer MANUAL_QC_Object = 1;
+        public static final Integer UPLOAD_QC_Object = 2;
+    }
 }

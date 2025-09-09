@@ -5,6 +5,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class ConditionEnum {
@@ -27,13 +28,6 @@ public class ConditionEnum {
             this.label = label;
         }
 
-        public String getCode() {
-            return code;
-        }
-
-        public String getLabel() {
-            return label;
-        }
 
         public static Operator getEnumByKey(String key) {
             if (StringUtils.isEmpty(key)) {
@@ -57,4 +51,85 @@ public class ConditionEnum {
                     .collect(Collectors.toList());
         }
     }
+    @Getter
+    public enum FieldType {
+        STRING(1, "STRING"),
+        NUMBER(2, "NUMBER"),
+        DATE(3, "DATE");
+
+        private final Integer key;
+        private final String desc;
+
+        FieldType(Integer key, String desc) {
+            this.key = key;
+            this.desc = desc;
+        }
+        public static FieldType getEnumByKey(Integer key) {
+            if (Objects.isNull(key)) {
+                return null;
+            }
+            for (FieldType fieldType : FieldType.values()) {
+                if (fieldType.getKey().equals(key)) {
+                    return fieldType;
+                }
+            }
+            return null;
+        }
+    }
+
+    @Getter
+    public enum AiQCObject {
+        CUST_RECEIVER("cust_receiver", "t2");
+
+
+        private final String key;
+        private final String desc;
+
+        AiQCObject(String key, String desc) {
+            this.key = key;
+            this.desc = desc;
+        }
+        public static AiQCObject getEnumByKey(String key) {
+            if (Objects.isNull(key)) {
+                return null;
+            }
+            for (AiQCObject fieldType : AiQCObject.values()) {
+                if (fieldType.getKey().equals(key)) {
+                    return fieldType;
+                }
+            }
+            return null;
+        }
+    }
+
+    @Getter
+    public enum CrmQCObject {
+        BIZ_id("biz_id", "t2"),
+        CUST_DATA_BATCH_ID("cust_data_batch_id", "t2"),
+        CUST_DATA_BATCH("cust_data_batch", "t2"),
+        ORG_CODE("org_code", "t2"),
+        CUST_RECEIVER("cust_receiver", "t2");
+
+
+        private final String key;
+        private final String desc;
+
+        CrmQCObject(String key, String desc) {
+            this.key = key;
+            this.desc = desc;
+        }
+        public static CrmQCObject getEnumByKey(String key) {
+            if (Objects.isNull(key)) {
+                return null;
+            }
+            for (CrmQCObject fieldType : CrmQCObject.values()) {
+                if (fieldType.getKey().equals(key)) {
+                    return fieldType;
+                }
+            }
+            return null;
+        }
+    }
+
+
 }

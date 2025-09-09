@@ -2,6 +2,7 @@ package com.mjoys.smart.core.service.biz;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.enums.ConditionEnum;
 import com.mjoys.smart.core.entity.FieldMetadataEntity;
 import com.mjoys.smart.core.service.db.FieldMetadataService;
@@ -48,9 +49,12 @@ public class FieldMetadataManageService {
         }
         return operatorList;
     }
-    public String generateWhereSql(List<ConditionGroup> conditionGroups) {
+    public String generateWhereSql(List<ConditionGroup> conditionGroups,Integer qcObject) {
         // 初始条件，确保WHERE子句始终有效
-        StringBuilder whereSql = new StringBuilder("WHERE 1 = 1");
+        StringBuilder whereSql = new StringBuilder("WHERE 1 = 1 AND t1.call_status=1");
+        if (qcObject == BusinessConstants.TaskConstants.AI_QC_Object){
+            whereSql.append(" AND t1.call_type IN (2,3)");
+        }
 
         // 处理条件组列表
         if (conditionGroups != null && !conditionGroups.isEmpty()) {
@@ -65,7 +69,7 @@ public class FieldMetadataManageService {
                 List<String> singleConditions = new ArrayList<>();
                 // 遍历组内条件(条件之间用AND连接)
                 for (Condition condition : group.getConditions()) {
-                    String conditionSql = buildConditionSql(condition);
+                    String conditionSql = buildConditionSql(condition,qcObject);
                     if (conditionSql != null && !conditionSql.isEmpty()) {
                         singleConditions.add(conditionSql);
                     }
@@ -89,13 +93,27 @@ public class FieldMetadataManageService {
     /**
      * 构建单个条件的SQL片段
      */
-    private String buildConditionSql(Condition condition) {
+    private String buildConditionSql(Condition condition,Integer qcObject) {
         // 基础校验
         if (condition == null || condition.getFieldCode() == null || condition.getOperator() == null) {
             return null;
         }
-
-        String field = "t_spdb_customer." + condition.getFieldCode();
+        String field="";
+        if (qcObject == BusinessConstants.TaskConstants.AI_QC_Object){
+            ConditionEnum.AiQCObject enumByKey = ConditionEnum.AiQCObject.getEnumByKey(condition.getFieldCode());
+            if (enumByKey != null){
+                field = enumByKey.getDesc() + "." + condition.getFieldCode();
+            }else {
+                field = "t1." + condition.getFieldCode();
+            }
+        }else if (qcObject == BusinessConstants.TaskConstants.MANUAL_QC_Object){
+            ConditionEnum.CrmQCObject enumByKey = ConditionEnum.CrmQCObject.getEnumByKey(condition.getFieldCode());
+            if (enumByKey != null){
+                field = enumByKey.getDesc() + "." + condition.getFieldCode();
+            }else {
+                field = "t1." + condition.getFieldCode();
+            }
+        }
         String operator = condition.getOperator();
         Object value = condition.getValue();
         String fieldType = condition.getFieldType();
@@ -148,14 +166,16 @@ public class FieldMetadataManageService {
                 break;
 
             case "greater_than":
-                if (value != null && ("NUMBER".equals(fieldType) || "DATE".equals(fieldType))) {
+                //&& ("NUMBER".equals(fieldType) || "DATE".equals(fieldType))
+                if (value != null ) {
                     return field + " > '" + escapeValue(value) + "'";
                 } else {
                     return "1 = 0";
                 }
 
             case "less_than":
-                if (value != null && ("NUMBER".equals(fieldType) || "DATE".equals(fieldType))) {
+                //&& ("NUMBER".equals(fieldType) || "DATE".equals(fieldType))
+                if (value != null) {
                     return field + " < '" + escapeValue(value) + "'";
                 } else {
                     return "1 = 0";

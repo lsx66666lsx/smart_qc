@@ -2,9 +2,11 @@ package com.mjoys.smart.core.controller;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
+import com.mjoys.smart.core.dto.request.SaveSmartQCTaskRequest;
 import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.feign.entity.ConditionGroup;
+import com.mjoys.smart.feign.entity.DialResultCountVo;
 import com.mjoys.smart.feign.entity.UacUserSmartVo;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,11 +46,23 @@ public class FeignController {
         return MessageBeanT.success(uacUsers);
     }
 
-    @GetMapping("/getAiDialResultCount")
-    public MessageBeanT getAiDialResultCount(@RequestBody List<ConditionGroup> conditionGroups,
-                                             @RequestHeader("from") String form){
-        String result = fieldMetadataManageService.generateWhereSql(conditionGroups);
-        Integer aiDialCount=fieldMetadataFeignClient.getAiDialResultCount(result,form);
-        return MessageBeanT.success(aiDialCount);
+    @GetMapping("/getDialResultCount")
+    public MessageBeanT getDialResultCount(@RequestBody SaveSmartQCTaskRequest request,
+                                               @RequestHeader("from") String form){
+        List<ConditionGroup> conditionGroups = request.getConditionGroups();
+        Integer qcObject = request.getTaskDTO().getQcObject();
+        String result = fieldMetadataManageService.generateWhereSql(conditionGroups, qcObject);
+        if (result.trim().isEmpty()) {
+            throw new RuntimeException("生成查询条件失败");
+        }
+        // 去除WHERE关键字，MP会自动添加
+        String conditionSql = result.replaceFirst("(?i)WHERE", "").trim();
+        DialResultCountVo dialResultCountVo=null;
+        if(qcObject==BusinessConstants.TaskConstants.AI_QC_Object){
+            dialResultCountVo = fieldMetadataFeignClient.queryAiDialResultCount(conditionSql, form);
+        }else if(qcObject==BusinessConstants.TaskConstants.MANUAL_QC_Object) {
+            dialResultCountVo = fieldMetadataFeignClient.queryCrmDialResultCount(conditionSql, form);
+        }
+        return MessageBeanT.success(dialResultCountVo);
     }
 }
