@@ -30,7 +30,7 @@ public class ModelManageController {
      */
     @PostMapping("/addModel")
     public MessageBeanT addModel(@Validated @RequestBody ModelDTO modelDTO){
-        log.info("开始添加模型", modelDTO);
+        log.info("开始添加模型 名称：{}", modelDTO.getModelName());
         if(modelDTO.getModelType().equals(BusinessConstants.AI_TYPE) && StringUtils.isBlank(modelDTO.getApiKey())){
             log.error("模型类型为AI质检模型时，apiKey不能为空");
             return MessageBeanT.fail("请填写apiKey");
@@ -46,6 +46,8 @@ public class ModelManageController {
             return MessageBeanT.fail("模型名称已存在");
         }
         boolean result = modelManageService.addModel(modelDTO);
+        //TODO 获取当前登录用户
+        log.info("用户：{} 添加模型：{}", "admin", modelDTO.getModelName());
         return result? MessageBeanT.success() :MessageBeanT.fail("添加模型失败");
     }
     /**
@@ -55,7 +57,7 @@ public class ModelManageController {
      */
     @GetMapping("/deleteModel")
     public MessageBeanT deleteModel(@RequestParam("id") Integer id){
-        log.info("开始删除模型", id);
+        log.info("开始删除id为{}的模型", id);
         if(id == null){
             log.error("模型id不能为空");
             return MessageBeanT.fail("模型id不能为空");
@@ -70,6 +72,8 @@ public class ModelManageController {
             log.error("模型不存在");
             return MessageBeanT.fail("模型不存在");
         }
+        //TODO 获取当前登录用户
+        log.info("用户：{} 删除id为{}的模型", "admin", id);
         return modelManageService.deleteModelById(id)? MessageBeanT.success() :MessageBeanT.fail("删除模型失败");
     }
     /**
@@ -79,7 +83,7 @@ public class ModelManageController {
      */
     @PostMapping("/updateModel")
     public MessageBeanT updateModel(@Validated @RequestBody ModelDTO modelDTO){
-        log.info("开始更新模型", modelDTO);
+        log.info("开始更新id为{}的模型", modelDTO.getId());
         if(modelDTO.getId() == null){
             log.error("模型id不能为空");
             return MessageBeanT.fail("模型id不能为空");
@@ -103,6 +107,8 @@ public class ModelManageController {
             log.error("模型类型为人工质检模型时，apiKey不能填写");
             return MessageBeanT.fail("模型类型为人工质检模型时，apiKey不能填写");
         }
+        //TODO 获取当前登录用户
+        log.info("用户：{} 更新模型：{}", "admin", modelDTO.getModelName());
         return modelManageService.updateModel(modelDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新模型失败");
     }
     /**
@@ -117,7 +123,6 @@ public class ModelManageController {
             log.error("模型列表为空");
             return MessageBeanT.noData();
         }
-        log.info("模型列表获取成功", modelVOList);
         return new MessageBeanT(CodeEnum.SUCCESS.getCode(),"获取模型列表成功",modelVOList,Long.valueOf(modelVOList.size()));
     }
     /**

@@ -2,6 +2,7 @@ package com.mjoys.smart.core.controller;
 
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -17,6 +18,7 @@ import java.nio.file.Paths;
 
 @RestController
 @RequestMapping("/file")
+@Slf4j
 public class FileController {
     //允许上传的文件扩展名
     private static final String[] ALLOWED_FILE_EXTENSIONS = {"zip", "mp3", "wav"};
@@ -28,6 +30,7 @@ public class FileController {
      */
     @PostMapping("/uploadFile")
     public MessageBeanT upload(@RequestParam("file") MultipartFile file){
+        log.info("上传文件开始");
         if(file.isEmpty()){
             return MessageBeanT.fail("上传文件不能为空");
         }
@@ -48,6 +51,7 @@ public class FileController {
             try(InputStream inputStream = file.getInputStream()){
                 Files.copy(inputStream, Paths.get(filePath));
             }
+            log.info("上传文件成功,文件路径为:{}",filePath);
             return new MessageBeanT(CodeEnum.SUCCESS.getCode(),"上传文件成功",filePath);
         }
         catch (IOException e){
