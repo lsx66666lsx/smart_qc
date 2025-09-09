@@ -74,6 +74,10 @@ public class TaskManageController {
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
         }
+        if(taskManageService.getTaskById(id) == null){
+            log.error("任务不存在");
+            return MessageBeanT.fail("任务不存在");
+        }
         taskManageService.stopTask(id);
         return MessageBeanT.success("暂停任务成功");
     }

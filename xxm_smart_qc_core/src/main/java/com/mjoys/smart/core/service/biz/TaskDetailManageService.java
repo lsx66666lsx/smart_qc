@@ -1,0 +1,19 @@
+package com.mjoys.smart.core.service.biz;
+
+import com.mjoys.smart.core.dto.TaskDetailDTO;
+import com.mjoys.smart.core.service.db.TaskDetailService;
+import com.mjoys.smart.core.vo.TaskDetailVO;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class TaskDetailManageService {
+    @Autowired
+    private TaskDetailService taskDetailService;
+    public List<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
+        List<TaskDetailVO> taskDetailVOList = taskDetailService.getTaskDetailList(taskDetailDTO);
+        return taskDetailVOList;
+    }
+}

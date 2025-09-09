@@ -1,16 +1,48 @@
 package com.mjoys.smart.core.service.db.impl;
 
+import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.OrderItem;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.mapper.TaskDetailMapper;
+import com.mjoys.smart.core.vo.TaskDetailVO;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.Collections;
+import java.util.List;
 
 
 @Service
 public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDetailEntity>
     implements TaskDetailService {
+    @Autowired
+    private TaskDetailMapper taskDetailMapper;
 
+    @Override
+    public List<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
+        Page<TaskDetailEntity> page = Page.of(taskDetailDTO.getPage(), taskDetailDTO.getPageSize());
+        page.addOrder(new OrderItem().setColumn("update_time").setAsc(false));
+        LambdaQueryWrapper<TaskDetailEntity> queryWrapper = new LambdaQueryWrapper<TaskDetailEntity>()
+                .eq(taskDetailDTO.getId() != null, TaskDetailEntity::getId, taskDetailDTO.getId())
+                .eq(taskDetailDTO.getResId() != null, TaskDetailEntity::getResId, taskDetailDTO.getResId())
+                .like(StringUtils.isNotBlank(taskDetailDTO.getCustReceiver()), TaskDetailEntity::getCustReceiver, taskDetailDTO.getCustReceiver())
+                .eq(taskDetailDTO.getQcAiStatus() != null, TaskDetailEntity::getQcAiStatus, taskDetailDTO.getQcAiStatus())
+                .eq(taskDetailDTO.getQcCrmStatus() != null, TaskDetailEntity::getQcCrmStatus, taskDetailDTO.getQcCrmStatus())
+                .eq(taskDetailDTO.getIsManualModified() != null, TaskDetailEntity::getIsManualModified, taskDetailDTO.getIsManualModified())
+                .like(StringUtils.isNotBlank(taskDetailDTO.getTriggerQualityRule()), TaskDetailEntity::getTriggerQualityRule, taskDetailDTO.getTriggerQualityRule());
+        page(page, queryWrapper);
+        List<TaskDetailEntity> records = page.getRecords();
+        if(records.isEmpty()){
+            return Collections.emptyList();
+        }
+        return BeanUtil.copyToList(records, TaskDetailVO.class);
+    }
 }
 
 
