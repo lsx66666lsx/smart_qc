@@ -44,9 +44,8 @@ public class RuleManageController {
             log.error("模型不存在");
             return MessageBeanT.fail("模型不存在");
         }
-        //保存规则
-        Boolean result = ruleManageService.addRule(ruleDTO);
-        return result ? MessageBeanT.success() : MessageBeanT.fail("添加规则失败");
+        log.info("用户：{}添加质检规则:{}", "admin", ruleDTO.getRuleName());
+        return ruleManageService.addRule(ruleDTO) ? MessageBeanT.success() : MessageBeanT.fail("添加规则失败");
     }
     /**
      * 删除质检规则
@@ -64,6 +63,7 @@ public class RuleManageController {
             log.error("规则不存在");
             return MessageBeanT.fail("规则不存在");
         }
+        log.info("用户：{}删除id为{}的质检规则", "admin", id);
         return ruleManageService.deleteRuleById(id)? MessageBeanT.success() : MessageBeanT.fail("删除规则失败");
     }
     /**
@@ -97,6 +97,7 @@ public class RuleManageController {
             log.error("规则编号已存在");
             return MessageBeanT.fail("规则编号已存在");
         }
+        log.info("用户：{}编辑id为{}的质检规则", "admin", ruleDTO.getId());
         return ruleManageService.updateRule(ruleDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新质检规则失败");
     }
     /**
