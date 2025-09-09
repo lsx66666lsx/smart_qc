@@ -137,7 +137,25 @@ CREATE TABLE `t_qc_field_metadata`
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci COMMENT ='字段表';
 
-
+INSERT INTO `t_qc_field_metadata` (`qc_object`, `field_code`, `field_label_cn`, `field_type`,
+                                   `is_operable`, `allowed_operators`, `description`)
+VALUES
+-- AI转人工(qc_object=0)相关的字段
+(0, 'business_id', '场景id', 2, 1, 'not_contains,contains', '场景'),
+(0, 'data_source_batch', 'AI外呼批次名称', 1, 1, 'equals', 'AI外呼批次'),
+(0, 'bank_org', '机构编号', 2, 1, 'not_contains,contains', '机构编号'),
+(0, 'cust_receiver', '坐席名称', 1, 1, 'not_contains,contains', 'AI转人工的坐席名称'),
+(0, 'call_type', '通话类型', 2, 1, 'not_contains,contains', '通话类型2-AI转人工,3人工外呼'),
+(0, 'call_time', '通话时长', 2, 1, 'greater_than,less_than', '通话时长'),
+(0, 'round_count', '对话轮次', 2, 1, 'greater_than,less_than', '外呼对话轮次'),
+(0, 'dail_time', '拨打时间', 3, 1, 'greater_than,less_than', '拨打时间'),
+-- 人工外呼(qc_object=1)相关的字段
+(1, 'biz_id', '场景id', 2, 1, 'not_contains,contains', '场景'),
+(1, 'cust_data_batch', '人工外呼批次名称', 1, 1, 'equals', '人工外呼批次名称'),
+(1, 'org_code', '机构编号', 2, 1, 'not_contains,contains', '机构编号'),
+(1, 'cust_receiver', '坐席名称', 1, 1, 'not_contains,contains', '坐席名称'),
+(1, 'call_duration', '拨打时长', 2, 1, 'greater_than,less_than', '拨打时长'),
+(1, 'call_time', '拨打时间', 3, 1, 'greater_than,less_than', '拨打时长');
 
 -- 质检任务规则组表
 DROP TABLE IF EXISTS `t_qc_rule_condition_group`;
