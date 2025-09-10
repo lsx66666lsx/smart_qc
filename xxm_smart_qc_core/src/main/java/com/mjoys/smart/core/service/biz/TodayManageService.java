@@ -3,6 +3,7 @@ package com.mjoys.smart.core.service.biz;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.vo.StatisticsVO;
+import com.mjoys.smart.core.vo.TodoVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -59,5 +60,37 @@ public class TodayManageService {
         statisticsVO.setQcCompletionRate(0.0);
         statisticsVO.setTodayQcedCallCount(0);
         statisticsVO.setRemainQcCallCount(0);
+    }
+
+    public List<TodoVO> getTodoList(Integer qcType, Long userId) {
+
+        List<TaskEntity> tasks = taskManageService.getTasksByUserIdAndQcType(userId, qcType);
+        if(tasks == null){
+            tasks = Collections.emptyList();
+        }
+        List<TodoVO> list = new ArrayList<>();
+        //TODO
+             list = tasks.stream().map(task -> {
+                TodoVO todoVO = new TodoVO();
+                int taskId = task.getId();
+                Map<Integer, Long> qcCrmStatusMap = taskDetailManageService.countQcCrmStatusByTaskId(taskId);
+                if(qcCrmStatusMap == null){
+                    qcCrmStatusMap = Collections.emptyMap();
+                }
+                todoVO.setRemainCallCount(qcCrmStatusMap.getOrDefault(0, 0L).intValue());
+                Long callTotalCount = qcCrmStatusMap.getOrDefault(1, 0L) + qcCrmStatusMap.getOrDefault(0, 0L);
+                todoVO.setCallTotalCount(callTotalCount.intValue());
+                if(callTotalCount > 0){
+                    todoVO.setQcRate(qcCrmStatusMap.getOrDefault(1, 0L).doubleValue() / callTotalCount.doubleValue());
+                } else {
+                    todoVO.setQcRate(0.0);
+                }
+                todoVO.setId(taskId);
+                todoVO.setTaskName(task.getTaskName());
+                todoVO.setQcType(task.getQcType());
+                todoVO.setQcStatus(task.getQcStatus());
+                return todoVO;
+            }).toList();
+        return null;
     }
 }

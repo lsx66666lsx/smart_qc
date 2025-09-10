@@ -1,0 +1,35 @@
+package com.mjoys.smart.core.vo;
+
+import lombok.Data;
+
+@Data
+public class TodoVO {
+    /**
+     * 任务ID
+     */
+    private Integer id;
+    /**
+     * 任务名称
+     */
+    private String taskName;
+    /**
+     * 质检类型
+     */
+    private Integer qcType;
+    /**
+     * 质检状态
+     */
+    private Integer qcStatus;
+    /**
+     * 待处理通话数
+     */
+    private Integer remainCallCount;
+    /**
+     * 通话总数
+     */
+    private Integer callTotalCount;
+    /**
+     * 审核进度
+     */
+    private Double qcRate;
+}

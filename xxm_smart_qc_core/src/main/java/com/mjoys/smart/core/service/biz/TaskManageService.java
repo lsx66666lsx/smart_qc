@@ -15,6 +15,7 @@ import com.mjoys.smart.core.entity.RecordAnalyEntity;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -91,10 +92,27 @@ public class TaskManageService {
     }
 
     public List<TaskEntity> getTasksByUserId(Long userId) {
+        LocalDate today = LocalDate.now();
+        LocalDateTime startTime = today.atStartOfDay();
+        LocalDateTime endTime = today.atTime(23, 59, 59);
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
                 .eq(TaskEntity::getUserId, userId)
                 .in(TaskEntity::getQcStatus, 0,1)
-                .between(TaskEntity::getCreateTime, LocalDateTime.now().toLocalDate().atStartOfDay(), LocalDateTime.now().toLocalDate().atTime(23,59,59));
+                .ge(TaskEntity::getCreateTime, startTime)
+                .le(TaskEntity::getCreateTime, endTime);
+        return taskService.list(queryWrapper);
+    }
+
+    public List<TaskEntity> getTasksByUserIdAndQcType(Long userId, Integer qcType) {
+        LocalDate today = LocalDate.now();
+        LocalDateTime startTime = today.atStartOfDay();
+        LocalDateTime endTime = today.atTime(23, 59, 59);
+        LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
+                .eq(TaskEntity::getUserId, userId)
+                .eq(TaskEntity::getQcType, qcType)
+                .in(TaskEntity::getQcStatus, 0,1)
+                .ge(TaskEntity::getCreateTime, startTime)
+                .le(TaskEntity::getCreateTime, endTime);
         return taskService.list(queryWrapper);
     }
 }
