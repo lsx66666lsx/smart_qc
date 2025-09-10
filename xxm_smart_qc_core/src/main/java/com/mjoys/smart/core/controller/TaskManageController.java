@@ -96,8 +96,7 @@ public class TaskManageController {
             log.error("任务不存在");
             return MessageBeanT.fail("任务不存在");
         }
-        TaskVO taskVO = new TaskVO();
-        BeanUtil.copyProperties(task, taskVO);
+        TaskVO taskVO = BeanUtil.toBean(task, TaskVO.class);
         return MessageBeanT.success(taskVO);
     }
 }

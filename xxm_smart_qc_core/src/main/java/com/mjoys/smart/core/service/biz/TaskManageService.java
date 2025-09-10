@@ -58,10 +58,8 @@ public class TaskManageService {
             deleteRecordFile(recordFile);
             //TODO 根据任务id删除录音分析表中的数据
             recordAnalyMapper.delete(new LambdaUpdateWrapper<RecordAnalyEntity>().eq(RecordAnalyEntity::getTaskId, id));
-
         }
         return taskService.removeById(id);
-
     }
 
     public TaskEntity getTaskById(Integer id) {
