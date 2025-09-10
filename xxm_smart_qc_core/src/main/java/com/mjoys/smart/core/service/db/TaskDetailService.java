@@ -13,4 +13,8 @@ public interface TaskDetailService extends IService<TaskDetailEntity> {
     List<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO);
 
     String getRecordFile(Long id);
+
+    String  getRecordFileByResId(Integer resId);
+
+    String getRecordFileByResIdFromLog(Integer resId);
 }

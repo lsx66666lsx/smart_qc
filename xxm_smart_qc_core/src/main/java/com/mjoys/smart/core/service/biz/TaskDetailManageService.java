@@ -32,4 +32,12 @@ public class TaskDetailManageService {
                 .eq(TaskDetailEntity::getTaskId, id);
         taskDetailService.remove(queryWrapper);
     }
+
+    public String getRecordFileByResId(Integer resId) {
+        return taskDetailService.getRecordFileByResId(resId);
+    }
+
+    public String getRecordFileByResIdFromLog(Integer resId) {
+        return taskDetailService.getRecordFileByResIdFromLog(resId);
+    }
 }
