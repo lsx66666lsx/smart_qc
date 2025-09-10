@@ -63,11 +63,11 @@ public class FeignController {
         DialResultCountVo dialResultCountVo=null;
         if(qcObject==BusinessConstants.TaskConstants.AI_QC_Object){
             log.info("远程调用manage接口查询AI转人工的数据总量");
-            dialResultCountVo = fieldMetadataFeignClient.queryAiDialResultCount(conditionSql, form);
+            dialResultCountVo = fieldMetadataFeignClient.queryAiDialCount(conditionSql, form);
             log.info("远程调用manage接口查询AI转人工的数据总量为{}",dialResultCountVo.getCount());
         }else if(qcObject==BusinessConstants.TaskConstants.MANUAL_QC_Object) {
             log.info("远程调用manage接口查询人工外呼的数据总量");
-            dialResultCountVo = fieldMetadataFeignClient.queryCrmDialResultCount(conditionSql, form);
+            dialResultCountVo = fieldMetadataFeignClient.queryCrmDialCount(conditionSql, form);
             log.info("远程调用manage接口查询人工外呼的数据总量为{}",dialResultCountVo.getCount());
         }
         return MessageBeanT.success(dialResultCountVo);

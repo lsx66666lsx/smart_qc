@@ -75,6 +75,17 @@ public class ConditionEnum {
             }
             return null;
         }
+        public static String getDescByKey(Integer key) {
+            if (Objects.isNull(key)) {
+                return null;
+            }
+            for (FieldType fieldType : FieldType.values()) {
+                if (fieldType.getKey().equals(key)) {
+                    return fieldType.getDesc();
+                }
+            }
+            return null;
+        }
     }
 
     @Getter

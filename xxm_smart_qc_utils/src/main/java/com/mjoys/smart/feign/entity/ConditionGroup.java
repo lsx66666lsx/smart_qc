@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 @Accessors(chain = true)
 public class ConditionGroup implements Cloneable {
     // 对应 group_id
-    private Integer group_id;
+    private Integer groupId;
 
     // 分组执行优先级（数字越小优先级越高）
     @NotNull(message = "优先级不能为空")

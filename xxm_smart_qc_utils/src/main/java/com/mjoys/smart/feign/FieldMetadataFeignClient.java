@@ -26,11 +26,43 @@ public interface FieldMetadataFeignClient {
     @GetMapping("/v1/qcSmart/queryAllSeat")
     List<UacUserSmartVo> queryAllSeat(@RequestHeader(BusinessConstants.SecurityConstants.FROM) String form) ;
 
-    @PostMapping("/v1/qcSmart/queryAiDialResultCount")
-    DialResultCountVo queryAiDialResultCount(@RequestBody String result,
+    /**
+     * 查询某任务筛选的AI转人工数据量
+     * @param result
+     * @param form
+     * @return
+     */
+    @PostMapping("/v1/qcSmart/queryAiDialCount")
+    DialResultCountVo queryAiDialCount(@RequestBody String result,
+                                       @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
+
+    /**
+     * 查询某任务筛选的人工外呼数据量
+     * @param result
+     * @param form
+     * @return
+     */
+    @PostMapping("/v1/qcSmart/queryCrmDialCount")
+    DialResultCountVo queryCrmDialCount(@RequestBody String result,
+                                              @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
+
+    /**
+     * 查询某任务筛选的AI转人工数据
+     * @param result
+     * @param form
+     * @return
+     */
+    @PostMapping("/v1/qcSmart/queryAiDialResult")
+    DialResultCountVo queryAiDialResult(@RequestBody String result,
                                              @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 
-    @PostMapping("/v1/qcSmart/queryCrmDialResultCount")
-    DialResultCountVo queryCrmDialResultCount(@RequestBody String result,
+    /**
+     * 查询某任务筛选的人工外呼数据
+     * @param result
+     * @param form
+     * @return
+     */
+    @PostMapping("/v1/qcSmart/queryCrmDialResult")
+    DialResultCountVo queryCrmDialResult(@RequestBody String result,
                                               @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 }
