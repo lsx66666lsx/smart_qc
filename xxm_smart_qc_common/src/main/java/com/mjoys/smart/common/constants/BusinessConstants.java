@@ -34,5 +34,24 @@ public class BusinessConstants {
         public static final Integer UPLOAD_QC_Object = 2;
         public static final Integer isAdditional = 1;
     }
+    public final class TaskDetailConstants {
+        //质检类型（0-AI质检，1-人工质检）
+        public static final Integer AI_QC_TYPE = 0;
+        public static final Integer MANUAL_QC_TYPE = 1;
+        //质检对象（0-人机协同录音，1-人工外呼录音，2-手动上传录音）
+        public static final Integer AI_QC_Object = 0;
+        public static final Integer MANUAL_QC_Object = 1;
+        public static final Integer UPLOAD_QC_Object = 2;
+        //AI质检状态（0-未完成，1-已失败，2-已完成）
+        public static final Integer AI_QC_STATUS_RUNNING = 0;
+        public static final Integer AI_QC_STATUS_FAIL = 1;
+        public static final Integer AI_QC_STATUS_FINISH = 2;
+        //人工质检状态
+        public static final Integer MANUAL_QC_STATUS_RUNNING = 0;
+        public static final Integer MANUAL_QC_STATUS_FINISH = 1;
+        //是否人工修改（0-未修改，1-已修改）
+        public static final Integer MANUAL_QC_STATUS_NOT_MODIFY = 0;
+        public static final Integer MANUAL_QC_STATUS_MODIFY = 1;
+    }
 
 }

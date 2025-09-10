@@ -5,9 +5,7 @@ import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.core.dto.request.SaveSmartQCTaskRequest;
 import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
-import com.mjoys.smart.feign.entity.ConditionGroup;
-import com.mjoys.smart.feign.entity.DialCountVo;
-import com.mjoys.smart.feign.entity.UacUserSmartVo;
+import com.mjoys.smart.feign.entity.*;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -62,12 +60,16 @@ public class FeignController {
         String conditionSql = result.replaceFirst("(?i)WHERE", "").trim();
         DialCountVo dialResultCountVo=null;
         if(qcObject==BusinessConstants.TaskConstants.AI_QC_Object){
-            log.info("远程调用manage接口查询AI转人工的数据总量");
+            log.info("开始远程调用manage接口查询AI转人工的数据总量");
             dialResultCountVo = fieldMetadataFeignClient.queryAiDialCount(conditionSql, form);
+            //测试用例（没有问题）
+//            List<DialResultVo> dialResultVos = fieldMetadataFeignClient.queryAiDialResult(conditionSql, form);
+//            DialContentVo dialContentVo = fieldMetadataFeignClient.queryAiDialContent(dialResultVos.get(0).getId(), form);
             log.info("远程调用manage接口查询AI转人工的数据总量为{}",dialResultCountVo.getCount());
         }else if(qcObject==BusinessConstants.TaskConstants.MANUAL_QC_Object) {
-            log.info("远程调用manage接口查询人工外呼的数据总量");
+            log.info("开始远程调用manage接口查询人工外呼的数据总量");
             dialResultCountVo = fieldMetadataFeignClient.queryCrmDialCount(conditionSql, form);
+            List<DialResultVo> dialResultVos = fieldMetadataFeignClient.queryCrmDialResult(conditionSql, form);
             log.info("远程调用manage接口查询人工外呼的数据总量为{}",dialResultCountVo.getCount());
         }
         return MessageBeanT.success(dialResultCountVo);

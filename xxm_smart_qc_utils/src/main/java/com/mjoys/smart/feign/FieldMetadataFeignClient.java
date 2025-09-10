@@ -1,6 +1,7 @@
 package com.mjoys.smart.feign;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
+import com.mjoys.smart.feign.entity.DialContentVo;
 import com.mjoys.smart.feign.entity.DialCountVo;
 import com.mjoys.smart.feign.entity.DialResultVo;
 import com.mjoys.smart.feign.entity.UacUserSmartVo;
@@ -66,4 +67,8 @@ public interface FieldMetadataFeignClient {
     @PostMapping("/v1/qcSmart/queryCrmDialResult")
     List<DialResultVo> queryCrmDialResult(@RequestBody String result,
                                    @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
+
+    @GetMapping("/v1/qcSmart/queryAiDialContent")
+    DialContentVo queryAiDialContent(@RequestParam("dialId") Integer dialId,
+                                     @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 }

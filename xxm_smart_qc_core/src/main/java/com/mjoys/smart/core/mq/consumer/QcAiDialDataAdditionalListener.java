@@ -3,19 +3,26 @@ package com.mjoys.smart.core.mq.consumer;
 import com.alibaba.fastjson.JSON;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
+import com.mjoys.smart.core.dto.AiSmartQcMsg;
 import com.mjoys.smart.core.dto.DialResultMsg;
+import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
 import com.mjoys.smart.core.service.biz.TaskConditionGroupManageService;
+import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.feign.entity.ConditionGroup;
+import com.mjoys.smart.feign.entity.DialResultVo;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
 import org.apache.rocketmq.spring.core.RocketMQListener;
+import org.apache.rocketmq.spring.core.RocketMQTemplate;
+import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -23,8 +30,8 @@ import java.util.List;
 @Component
 @RocketMQMessageListener(
         topic = RocketmqConstant.AI_DIAL_DATA_ADDITIONAL_TOPIC,
-        consumerGroup = "ai-dial-result-data-additional-consumer-group",
-        consumeThreadMax = 1)
+        consumerGroup = "ai-dial-result-data-additional-consumer-group"
+)
 public class QcAiDialDataAdditionalListener implements RocketMQListener<String> {
 
     @Resource
@@ -38,8 +45,15 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
 
     @Resource
     private FieldMetadataFeignClient fieldMetadataFeignClient;
+
+    @Resource
+    private TaskDetailManageService taskDetailManageService;
+
+    @Resource
+    private RocketMQTemplate rocketMQTemplate;
     @Override
     public void onMessage(String message) {
+        //TODO 待人工外呼数据追加实现后，和这边整合，封装一个方法进行AI外呼和人工外呼一样的逻辑执行
         log.info("qcAiDialDataAdditionalListener收到ai相关外呼msg:{}", message);
         //获取新产生的话单信息
         DialResultMsg dialResultMsg = JSON.parseObject(message, DialResultMsg.class);
@@ -49,6 +63,8 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
         if (taskList.size()==0){
             log.info("没有AI质检任务");
         }
+        List<TaskDetailEntity> taskDetailList = new ArrayList<>();
+        List<Integer> aiQcTaskIdList = new ArrayList<>();
         for (TaskEntity task : taskList) {
             //获取质检任务条件组
             List<ConditionGroup> conditionGroupByTaskId=ruleConditionGroupManageService.getConditionGroupByTaskId(task.getId());
@@ -56,12 +72,51 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
             String result = fieldMetadataManageService.generateWhereSql(conditionGroupByTaskId, BusinessConstants.TaskConstants.AI_QC_Object);
             String whereSql = result+"and t1.id="+dialId;
             //增加话单
-            Integer count = fieldMetadataFeignClient.queryAiDialCount(whereSql, BusinessConstants.SecurityConstants.FROM_IN).getCount();
-            if (count>0){
+            List<DialResultVo> dialResultVos = fieldMetadataFeignClient.queryAiDialResult(whereSql, BusinessConstants.SecurityConstants.FROM_IN);
+
+            if (dialResultVos== null|| dialResultVos.size()==0){
                 log.info("该话单{}不符合质检任务{}的条件要求",dialId,task.getTaskName());
                 continue;
             }
+            TaskDetailEntity taskDetailEntity = new TaskDetailEntity().setTaskId(task.getId())
+                    .setResId(dialId)
+                    .setCustReceiver(dialResultVos.get(0).getCustReceiver())
+                    .setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
+                    .setQcCrmStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
+                    .setIsManualModified(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY)
+                    .setQcType(task.getQcType())
+                    .setQcObject(BusinessConstants.TaskConstants.AI_QC_Object);
+            //如果任务是AI质检任务，则将任务id添加质检任务集合中
+            if (task.getQcType()== BusinessConstants.TaskConstants.AI_QC_Object){
+                aiQcTaskIdList.add(task.getId());
+            }
+            //将符合条件的任务添加进集合
+            taskDetailList.add(taskDetailEntity);
+        }
+        if (taskDetailList.size()==0){
+            log.info("没有符合条件的质检任务");
+            return;
+        }
+        //将符合条件的任务生成对应的任务详情并存储到数据库中
+        Boolean saveBatch =taskDetailManageService.saveBatch(taskDetailList);
+        //需要AI质检的任务详情id
+        List<Long> taskDetailIdList =new ArrayList<>();
+        taskDetailList.stream().forEach(taskDetailEntity -> {
+            if (aiQcTaskIdList.contains(taskDetailEntity.getTaskId())) {
+                // 该任务ID在aiQcTaskIdList集合中
+                taskDetailIdList.add(taskDetailEntity.getId());
+            }
+        });
+        String content = fieldMetadataFeignClient.queryAiDialContent(dialId, BusinessConstants.SecurityConstants.FROM_IN).getContent();
 
+        try {
+            rocketMQTemplate.send(RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
+                    MessageBuilder
+                            .withPayload(new AiSmartQcMsg(taskDetailIdList, content))
+                            .build()
+            );
+        } catch (Exception e) {
+            log.error("发送话单数据录音文本到MQ失败，话单id: {}, 错误: {}", dialId, e.getMessage(), e);
         }
     }
 }

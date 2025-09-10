@@ -7,6 +7,7 @@ import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -39,5 +40,11 @@ public class TaskDetailManageService {
 
     public String getRecordFileByResIdFromLog(Integer resId) {
         return taskDetailService.getRecordFileByResIdFromLog(resId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean saveBatch(List<TaskDetailEntity> taskDetailList) {
+        boolean success = taskDetailService.saveBatch(taskDetailList);
+        return success;
     }
 }
