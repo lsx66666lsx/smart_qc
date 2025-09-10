@@ -12,8 +12,8 @@ import com.mjoys.smart.core.service.biz.TaskConditionGroupManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
-import com.mjoys.smart.feign.entity.ConditionGroup;
-import com.mjoys.smart.feign.entity.DialResultVo;
+import com.mjoys.smart.entity.ConditionGroup;
+import com.mjoys.smart.entity.DialResultVo;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
@@ -25,7 +25,9 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * AI外呼数据追加
+ */
 @Slf4j
 @Component
 @RocketMQMessageListener(
@@ -54,7 +56,7 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
     @Override
     public void onMessage(String message) {
         //TODO 待人工外呼数据追加实现后，和这边整合，封装一个方法进行AI外呼和人工外呼一样的逻辑执行
-        log.info("qcAiDialDataAdditionalListener收到ai相关外呼msg:{}", message);
+        log.info("QcAiDialDataAdditionalListener收到ai相关外呼msg:{}", message);
         //获取新产生的话单信息
         DialResultMsg dialResultMsg = JSON.parseObject(message, DialResultMsg.class);
         Integer dialId = dialResultMsg.getData().get(0).getDialId();

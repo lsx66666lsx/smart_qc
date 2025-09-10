@@ -68,4 +68,4 @@ mybatis-plus:
     banner: false
 dify:
   addr: http://192.168.188.246
-  dialog_agent_api_key: app-Gynt9WmYWBd7e1unmN3QwDyd
+  dialog_agent_api_key: app-NisfmIxJbePpEnu7NrEAcJMp

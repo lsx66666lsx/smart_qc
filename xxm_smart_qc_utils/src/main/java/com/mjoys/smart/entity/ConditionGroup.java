@@ -1,4 +1,4 @@
-package com.mjoys.smart.feign.entity;
+package com.mjoys.smart.entity;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

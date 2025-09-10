@@ -8,8 +8,8 @@ import com.mjoys.smart.core.entity.FieldMetadataEntity;
 import com.mjoys.smart.core.service.db.FieldMetadataService;
 import com.mjoys.smart.core.vo.FieldMetadataVO;
 import com.mjoys.smart.core.vo.OperatorsResponse;
-import com.mjoys.smart.feign.entity.Condition;
-import com.mjoys.smart.feign.entity.ConditionGroup;
+import com.mjoys.smart.entity.Condition;
+import com.mjoys.smart.entity.ConditionGroup;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

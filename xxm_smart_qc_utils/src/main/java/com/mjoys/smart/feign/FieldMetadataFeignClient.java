@@ -1,10 +1,10 @@
 package com.mjoys.smart.feign;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.feign.entity.DialContentVo;
-import com.mjoys.smart.feign.entity.DialCountVo;
-import com.mjoys.smart.feign.entity.DialResultVo;
-import com.mjoys.smart.feign.entity.UacUserSmartVo;
+import com.mjoys.smart.entity.DialContentVo;
+import com.mjoys.smart.entity.DialCountVo;
+import com.mjoys.smart.entity.DialResultVo;
+import com.mjoys.smart.entity.UacUserSmartVo;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;

@@ -1,6 +1,5 @@
 package com.mjoys.smart.core.service.biz;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.mjoys.smart.common.enums.ConditionEnum;
 import com.mjoys.smart.core.entity.FieldMetadataEntity;
 import com.mjoys.smart.core.entity.TaskConditionEntity;
@@ -8,8 +7,8 @@ import com.mjoys.smart.core.entity.TaskConditionGroupEntity;
 import com.mjoys.smart.core.service.db.FieldMetadataService;
 import com.mjoys.smart.core.service.db.TaskConditionGroupService;
 import com.mjoys.smart.core.service.db.TaskConditionService;
-import com.mjoys.smart.feign.entity.Condition;
-import com.mjoys.smart.feign.entity.ConditionGroup;
+import com.mjoys.smart.entity.Condition;
+import com.mjoys.smart.entity.ConditionGroup;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
