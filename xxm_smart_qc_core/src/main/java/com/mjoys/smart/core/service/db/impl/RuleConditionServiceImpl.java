@@ -2,14 +2,14 @@ package com.mjoys.smart.core.service.db.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.smart.core.entity.TaskConditionEntity;
-import com.mjoys.smart.core.service.db.RuleConditionService;
-import com.mjoys.smart.core.mapper.RuleConditionMapper;
+import com.mjoys.smart.core.mapper.TaskConditionMapper;
+import com.mjoys.smart.core.service.db.TaskConditionService;
 import org.springframework.stereotype.Service;
 
 
 @Service
-public class RuleConditionServiceImpl extends ServiceImpl<RuleConditionMapper, TaskConditionEntity>
-    implements RuleConditionService {
+public class RuleConditionServiceImpl extends ServiceImpl<TaskConditionMapper, TaskConditionEntity>
+    implements TaskConditionService {
 
 }
 

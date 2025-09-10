@@ -4,6 +4,6 @@ import com.mjoys.smart.core.entity.TaskConditionEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 
-public interface RuleConditionService extends IService<TaskConditionEntity> {
+public interface TaskConditionService extends IService<TaskConditionEntity> {
 
 }

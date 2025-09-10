@@ -1,10 +1,13 @@
 package com.mjoys.smart.core.service.db.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.smart.core.entity.TaskConditionGroupEntity;
-import com.mjoys.smart.core.service.db.RuleConditionGroupService;
-import com.mjoys.smart.core.mapper.RuleConditionGroupMapper;
+import com.mjoys.smart.core.service.db.TaskConditionGroupService;
+import com.mjoys.smart.core.mapper.TaskConditionGroupMapper;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
 * @author EDY
@@ -12,9 +15,18 @@ import org.springframework.stereotype.Service;
 * @createDate 2025-09-05 10:52:49
 */
 @Service
-public class RuleConditionGroupServiceImpl extends ServiceImpl<RuleConditionGroupMapper, TaskConditionGroupEntity>
-    implements RuleConditionGroupService {
+public class RuleConditionGroupServiceImpl extends ServiceImpl<TaskConditionGroupMapper, TaskConditionGroupEntity>
+    implements TaskConditionGroupService {
 
+    @Override
+    public List<TaskConditionGroupEntity> getConditionGroupInfoByTaskId(Integer taskId) {
+
+        List<TaskConditionGroupEntity> list = this.list(new QueryWrapper<TaskConditionGroupEntity>().eq("task_id", taskId));
+        if (list == null || list.size() == 0) {
+            return List.of();
+        }
+        return list;
+    }
 }
 
 
