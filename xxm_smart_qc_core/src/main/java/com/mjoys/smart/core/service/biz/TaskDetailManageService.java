@@ -9,7 +9,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class TaskDetailManageService {
@@ -46,5 +51,32 @@ public class TaskDetailManageService {
     public Boolean saveBatch(List<TaskDetailEntity> taskDetailList) {
         boolean success = taskDetailService.saveBatch(taskDetailList);
         return success;
+    }
+
+
+    public Map<Integer, Long> countByQcCrmStatus(List<Integer> taskIds) {
+        LocalDate today = LocalDate.now();
+        LocalDateTime startTime = today.atStartOfDay();
+        LocalDateTime endTime = today.atTime(23, 59, 59);
+
+        LambdaQueryWrapper<TaskDetailEntity> queryWrapper = new LambdaQueryWrapper<TaskDetailEntity>()
+                .select(TaskDetailEntity::getQcCrmStatus)
+                .apply("COUNT(*) as count")
+                .in(TaskDetailEntity::getTaskId, taskIds)
+                .ge(TaskDetailEntity::getCreateTime, startTime)
+                .le(TaskDetailEntity::getCreateTime, endTime)
+                .groupBy(TaskDetailEntity::getQcCrmStatus);
+
+        List<Map<String, Object>> results = taskDetailService.listMaps(queryWrapper);
+        if(results == null || results.isEmpty()){
+            return Collections.emptyMap();
+        }
+        // 处理结果转换为 Map<Integer, Long>
+        Map<Integer, Long> resultMap = results.stream()
+                .collect(Collectors.toMap(
+                        map -> (Integer) map.get("qc_crm_status"),
+                        map -> ((Number) map.get("count")).longValue()
+                ));
+        return resultMap;
     }
 }

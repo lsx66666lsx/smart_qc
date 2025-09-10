@@ -1,10 +1,13 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.mapper.RecordAnalyMapper;
 import com.mjoys.smart.core.service.db.TaskService;
+import com.mjoys.smart.core.vo.StatisticsVO;
+import com.mjoys.smart.core.vo.TaskVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,11 +55,11 @@ public class TaskManageService {
 
         //TODO 根据任务id删除任务规则组
         if (taskService.getById(id).getQcObject() == 2) {
-            //TODO 根据任务id获取录音分析表中文件路径
+            //根据任务id获取录音文件路径
             String recordFile = taskDetailManageService.getRecordFile(Long.valueOf(id));
-            //TODO 根据文件路径删除文件
+            //删除录音文件
             deleteRecordFile(recordFile);
-            //TODO 根据任务id删除录音分析表中的数据
+            //删除录音分析表中的数据
             recordAnalyMapper.delete(new LambdaUpdateWrapper<RecordAnalyEntity>().eq(RecordAnalyEntity::getTaskId, id));
         }
         return taskService.removeById(id);
@@ -81,5 +84,17 @@ public class TaskManageService {
     //查询所有追加并且质检对象是Ai转人工的任务信息
     public List<TaskEntity> getAdditionalTask(Integer qcObject) {
         return taskService.getAdditionalTask(qcObject);
+    }
+
+    public List<TaskVO> getTasks(TaskDTO taskDTO) {
+        return  null;
+    }
+
+    public List<TaskEntity> getTasksByUserId(Long userId) {
+        LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
+                .eq(TaskEntity::getUserId, userId)
+                .in(TaskEntity::getQcStatus, 0,1)
+                .between(TaskEntity::getCreateTime, LocalDateTime.now().toLocalDate().atStartOfDay(), LocalDateTime.now().toLocalDate().atTime(23,59,59));
+        return taskService.list(queryWrapper);
     }
 }
