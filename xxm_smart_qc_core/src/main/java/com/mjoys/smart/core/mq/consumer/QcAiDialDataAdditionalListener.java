@@ -23,7 +23,9 @@ import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * AI外呼数据追加
@@ -101,12 +103,12 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
         }
         //将符合条件的任务生成对应的任务详情并存储到数据库中
         Boolean saveBatch =taskDetailManageService.saveBatch(taskDetailList);
-        //需要AI质检的任务详情id
-        List<Long> taskDetailIdList =new ArrayList<>();
+        //需要AI质检的任务id和任务详情id
+        Map<Integer, Long> map = new HashMap<>();
         taskDetailList.stream().forEach(taskDetailEntity -> {
             if (aiQcTaskIdList.contains(taskDetailEntity.getTaskId())) {
-                // 该任务ID在aiQcTaskIdList集合中
-                taskDetailIdList.add(taskDetailEntity.getId());
+                // 该任务ID在aiQcTaskIdList集合中，将任务ID和任务详情ID添加进map中
+                map.put(taskDetailEntity.getTaskId(), taskDetailEntity.getId());
             }
         });
         String content = fieldMetadataFeignClient.queryAiDialContent(dialId, BusinessConstants.SecurityConstants.FROM_IN).getContent();
@@ -114,7 +116,7 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
         try {
             rocketMQTemplate.send(RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
                     MessageBuilder
-                            .withPayload(new AiSmartQcMsg(taskDetailIdList, content))
+                            .withPayload(new AiSmartQcMsg(dialId,map, content))
                             .build()
             );
         } catch (Exception e) {

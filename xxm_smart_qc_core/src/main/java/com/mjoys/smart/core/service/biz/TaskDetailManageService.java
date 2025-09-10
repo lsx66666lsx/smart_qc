@@ -1,6 +1,7 @@
 package com.mjoys.smart.core.service.biz;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.service.db.TaskDetailService;
@@ -102,5 +103,16 @@ public class TaskDetailManageService {
                         map -> ((Number) map.get("count")).longValue()
                 ));
         return resultMap;
+    }
+
+    public Boolean updateBatchTaskDetail(Map<Integer, Long> map) {
+        List<TaskDetailEntity> taskDetailList = map.entrySet().stream()
+                .map(entry -> new TaskDetailEntity()
+                        .setId(entry.getValue())
+                        .setTaskId(entry.getKey())
+                        .setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH))
+                .collect(Collectors.toList());
+        boolean success = taskDetailService.updateBatchById(taskDetailList);
+        return success;
     }
 }

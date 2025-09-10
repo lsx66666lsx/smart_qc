@@ -3,13 +3,17 @@ package com.mjoys.smart.core.dto;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Map;
+
 @Data
 public class AiSmartQcMsg {
+    private Integer dialId;
     private String content;
-    private List<Long> taskDetailIdList;
+    private Map<Integer, Long> map;
 
-    public AiSmartQcMsg(List<Long> taskDetailIdList, String content) {
-        this.taskDetailIdList = taskDetailIdList;
+    public AiSmartQcMsg(Integer dialId, Map<Integer, Long> map, String content) {
+        this.dialId = dialId;
+        this.map = map;
         this.content = content;
     }
 }

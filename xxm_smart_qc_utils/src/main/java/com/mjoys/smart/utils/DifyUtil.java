@@ -31,8 +31,9 @@ public class DifyUtil {
 
     @Autowired
     private ObjectMapper objectMapper;
+    public static final String userInfo = "user";
 
-    public List<RuleCheckResult> dialogAgent(String dialog, String userInfo) {
+    public List<RuleCheckResult> dialogAgent(String dialog) {
         Map<String, Object> inputs  = new HashMap<>();
         inputs.put("dialog", dialog);
         inputs.put("user_info", userInfo);
