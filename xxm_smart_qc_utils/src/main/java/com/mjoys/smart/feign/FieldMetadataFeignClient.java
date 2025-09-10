@@ -1,7 +1,8 @@
 package com.mjoys.smart.feign;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.feign.entity.DialResultCountVo;
+import com.mjoys.smart.feign.entity.DialCountVo;
+import com.mjoys.smart.feign.entity.DialResultVo;
 import com.mjoys.smart.feign.entity.UacUserSmartVo;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
@@ -33,8 +34,8 @@ public interface FieldMetadataFeignClient {
      * @return
      */
     @PostMapping("/v1/qcSmart/queryAiDialCount")
-    DialResultCountVo queryAiDialCount(@RequestBody String result,
-                                       @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
+    DialCountVo queryAiDialCount(@RequestBody String result,
+                                 @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 
     /**
      * 查询某任务筛选的人工外呼数据量
@@ -43,8 +44,8 @@ public interface FieldMetadataFeignClient {
      * @return
      */
     @PostMapping("/v1/qcSmart/queryCrmDialCount")
-    DialResultCountVo queryCrmDialCount(@RequestBody String result,
-                                              @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
+    DialCountVo queryCrmDialCount(@RequestBody String result,
+                                  @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 
     /**
      * 查询某任务筛选的AI转人工数据
@@ -53,8 +54,8 @@ public interface FieldMetadataFeignClient {
      * @return
      */
     @PostMapping("/v1/qcSmart/queryAiDialResult")
-    DialResultCountVo queryAiDialResult(@RequestBody String result,
-                                             @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
+    List<DialResultVo> queryAiDialResult(@RequestBody String result,
+                                         @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 
     /**
      * 查询某任务筛选的人工外呼数据
@@ -63,6 +64,6 @@ public interface FieldMetadataFeignClient {
      * @return
      */
     @PostMapping("/v1/qcSmart/queryCrmDialResult")
-    DialResultCountVo queryCrmDialResult(@RequestBody String result,
-                                              @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
+    List<DialResultVo> queryCrmDialResult(@RequestBody String result,
+                                   @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 }

@@ -6,7 +6,7 @@ import com.mjoys.smart.core.dto.request.SaveSmartQCTaskRequest;
 import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.feign.entity.ConditionGroup;
-import com.mjoys.smart.feign.entity.DialResultCountVo;
+import com.mjoys.smart.feign.entity.DialCountVo;
 import com.mjoys.smart.feign.entity.UacUserSmartVo;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -60,7 +60,7 @@ public class FeignController {
         log.info("条件SQL拼接完成,拼接结果为：{}",result);
         // 去除WHERE关键字，MP会自动添加
         String conditionSql = result.replaceFirst("(?i)WHERE", "").trim();
-        DialResultCountVo dialResultCountVo=null;
+        DialCountVo dialResultCountVo=null;
         if(qcObject==BusinessConstants.TaskConstants.AI_QC_Object){
             log.info("远程调用manage接口查询AI转人工的数据总量");
             dialResultCountVo = fieldMetadataFeignClient.queryAiDialCount(conditionSql, form);
