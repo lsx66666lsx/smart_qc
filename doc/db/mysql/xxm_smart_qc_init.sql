@@ -158,8 +158,8 @@ VALUES
 (1, 'call_time', '拨打时间', 3, 1, 'greater_than,less_than', '拨打时长');
 
 -- 质检任务规则组表
-DROP TABLE IF EXISTS `t_qc_rule_condition_group`;
-CREATE TABLE `t_qc_rule_condition_group`
+DROP TABLE IF EXISTS `t_qc_task_condition_group`;
+CREATE TABLE `t_qc_task_condition_group`
 (
     `id`          int PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
     `task_id`     int NOT NULL COMMENT '关联质检任务表的ID',
@@ -172,8 +172,8 @@ CREATE TABLE `t_qc_rule_condition_group`
   COLLATE = utf8mb4_unicode_ci COMMENT ='质检任务规则组表';
 
 -- 质检任务规则表
-DROP TABLE IF EXISTS `t_qc_rule_condition`;
-CREATE TABLE `t_qc_rule_condition`
+DROP TABLE IF EXISTS `t_qc_task_condition`;
+CREATE TABLE `t_qc_task_condition`
 (
     `id`                 int PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
     `condition_group_id` int         NOT NULL COMMENT '关联质检任务规则组表的主键ID',

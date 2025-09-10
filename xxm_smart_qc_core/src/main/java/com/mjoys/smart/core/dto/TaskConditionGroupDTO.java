@@ -1,4 +1,4 @@
-package com.mjoys.smart.core.vo;
+package com.mjoys.smart.core.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
@@ -9,40 +9,25 @@ import java.time.LocalDateTime;
 
 /**
  * 质检任务规则组表
- * @TableName t_qc_rule_condition
+ * @TableName t_qc_rule_condition_group
  */
 @Data
 @Accessors(chain = true)
-public class RuleConditionVO {
+public class TaskConditionGroupDTO {
     /**
      * 主键ID
      */
     private Integer id;
 
     /**
-     * 关联质检任务规则组表的主键ID
+     * 关联质检任务表的ID
      */
-    private Integer conditionGroupId;
+    private Integer taskId;
 
     /**
      * 组优先级（用于排序）
      */
     private Integer priority;
-
-    /**
-     * 字段ID (关联元数据表)
-     */
-    private Integer fieldId;
-
-    /**
-     * 操作符 (如 equals,not_equals,contains,not_contains)
-     */
-    private String operator;
-
-    /**
-     * 匹配值
-     */
-    private String value;
 
     /**
      * 创建时间

@@ -1,56 +1,47 @@
-package com.mjoys.smart.core.dto;
+package com.mjoys.smart.core.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+
+import java.time.LocalDateTime;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.LocalDateTime;
-
 /**
  * 质检任务规则组表
- * @TableName t_qc_rule_condition
+ * @TableName t_qc_task_condition_group
  */
 @Data
 @Accessors(chain = true)
-public class RuleConditionDTO {
+@TableName(value ="t_qc_task_condition_group")
+public class TaskConditionGroupEntity {
     /**
      * 主键ID
      */
+    @TableId(value = "id", type = IdType.AUTO)
     private Integer id;
 
     /**
-     * 关联质检任务规则组表的主键ID
+     * 关联质检任务表的ID
      */
-    private Integer conditionGroupId;
+    @TableField(value = "task_id")
+    private Integer taskId;
 
     /**
      * 组优先级（用于排序）
      */
+    @TableField(value = "priority")
     private Integer priority;
-
-    /**
-     * 字段ID (关联元数据表)
-     */
-    private Integer fieldId;
-
-    /**
-     * 操作符 (如 equals,not_equals,contains,not_contains)
-     */
-    private String operator;
-
-    /**
-     * 匹配值
-     */
-    private String value;
 
     /**
      * 创建时间
      */
+    @TableField(value = "create_time")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
@@ -58,6 +49,7 @@ public class RuleConditionDTO {
     /**
      * 更新时间
      */
+    @TableField(value = "update_time")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;

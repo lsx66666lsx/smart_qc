@@ -1,7 +1,7 @@
 package com.mjoys.smart.core.service.db.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.mjoys.smart.core.entity.RuleConditionGroupEntity;
+import com.mjoys.smart.core.entity.TaskConditionGroupEntity;
 import com.mjoys.smart.core.service.db.RuleConditionGroupService;
 import com.mjoys.smart.core.mapper.RuleConditionGroupMapper;
 import org.springframework.stereotype.Service;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 * @createDate 2025-09-05 10:52:49
 */
 @Service
-public class RuleConditionGroupServiceImpl extends ServiceImpl<RuleConditionGroupMapper, RuleConditionGroupEntity>
+public class RuleConditionGroupServiceImpl extends ServiceImpl<RuleConditionGroupMapper, TaskConditionGroupEntity>
     implements RuleConditionGroupService {
 
 }

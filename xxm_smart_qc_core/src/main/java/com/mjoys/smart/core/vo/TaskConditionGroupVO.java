@@ -1,9 +1,5 @@
-package com.mjoys.smart.core.dto;
+package com.mjoys.smart.core.vo;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -17,7 +13,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-public class RuleConditionGroupDTO {
+public class TaskConditionGroupVO {
     /**
      * 主键ID
      */

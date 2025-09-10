@@ -1,9 +1,9 @@
 package com.mjoys.smart.core.service.db;
 
-import com.mjoys.smart.core.entity.RuleConditionEntity;
+import com.mjoys.smart.core.entity.TaskConditionEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 
-public interface RuleConditionService extends IService<RuleConditionEntity> {
+public interface RuleConditionService extends IService<TaskConditionEntity> {
 
 }
