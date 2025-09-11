@@ -4,11 +4,13 @@ import cn.hutool.core.bean.BeanUtil;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.core.dto.TaskDTO;
+import com.mjoys.smart.core.dto.TaskQueryDTO;
 import com.mjoys.smart.core.dto.request.SmartQCTaskRequest;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
 import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
+import com.mjoys.smart.core.vo.TaskQueryVO;
 import com.mjoys.smart.core.vo.TaskVO;
 import com.mjoys.smart.entity.ConditionGroup;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
@@ -155,5 +157,18 @@ public class TaskManageController {
         }
         log.error("新建质检任务{}成功",taskDTO.getTaskName());
         return MessageBeanT.success();
+    }
+    /**
+     *分页查询质检任务
+     */
+    @GetMapping("/getTasks")
+    public MessageBeanT getTasks(@RequestBody TaskQueryDTO taskQueryDTO){
+        log.info("分页查询质检任务");
+        if(taskQueryDTO.getQcType() == null){
+            log.error("质检类型不能为空");
+            return MessageBeanT.fail("质检类型不能为空");
+        }
+        List<TaskQueryVO> taskQueryVOList = taskManageService.getTasks(taskQueryDTO);
+        return MessageBeanT.success(taskQueryVOList);
     }
 }

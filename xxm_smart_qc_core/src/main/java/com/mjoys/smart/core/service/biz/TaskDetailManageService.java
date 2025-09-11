@@ -126,4 +126,7 @@ public class TaskDetailManageService {
         Integer count=taskDetailService.countByTaskId(taskId);
         return count;
     }
+    public List<Map<String, Object>> countByQcAiStatus(Integer taskId) {
+        return taskDetailService.countByQcAiStatus(taskId);
+    }
 }

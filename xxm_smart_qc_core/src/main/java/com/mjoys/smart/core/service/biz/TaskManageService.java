@@ -1,10 +1,13 @@
 package com.mjoys.smart.core.service.biz;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.TaskDTO;
+import com.mjoys.smart.core.dto.TaskQueryDTO;
 import com.mjoys.smart.core.dto.TodayQueryDTO;
 import com.mjoys.smart.core.dto.WorkbenchQueryDTO;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
@@ -13,12 +16,14 @@ import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.mapper.RecordAnalyMapper;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.service.db.TaskService;
+import com.mjoys.smart.core.vo.TaskQueryVO;
 import com.mjoys.smart.core.vo.TaskVO;
 import com.mjoys.smart.entity.ConditionGroup;
 import com.mjoys.smart.entity.DialContentVo;
 import com.mjoys.smart.entity.DialResultVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +35,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -53,6 +59,9 @@ public class TaskManageService {
 
     @Autowired
     private TaskDetailService taskDetailService;
+
+    @Autowired
+    private ModelManageService modelManageService;
 
     public boolean updateTask(TaskDTO taskDTO) {
         LambdaUpdateWrapper<TaskEntity> updateWrapper = new LambdaUpdateWrapper<TaskEntity>()
@@ -111,8 +120,43 @@ public class TaskManageService {
         return taskService.getAdditionalTask(qcObject);
     }
 
-    public List<TaskVO> getTasks(TaskDTO taskDTO) {
-        return  null;
+    public List<TaskQueryVO> getTasks(TaskQueryDTO taskQueryDTO) {
+        Page<TaskEntity> page = new Page<>(taskQueryDTO.getPage(), taskQueryDTO.getPageSize());
+        page.addOrder(new OrderItem().setColumn("update_time").setAsc(false));
+        LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
+                .like(taskQueryDTO.getId() != null, TaskEntity::getId, taskQueryDTO.getId())
+                .like(StringUtils.isNotBlank(taskQueryDTO.getTaskDes()), TaskEntity::getTaskDes, taskQueryDTO.getTaskDes())
+                .like(StringUtils.isNotBlank(taskQueryDTO.getTaskName()),TaskEntity::getTaskName, taskQueryDTO.getTaskName())
+                .eq(taskQueryDTO.getQcStatus() != null, TaskEntity::getQcStatus, taskQueryDTO.getQcStatus())
+                .eq(taskQueryDTO.getUserId() != null, TaskEntity::getUserId, taskQueryDTO.getUserId())
+                .eq(TaskEntity::getQcType, taskQueryDTO.getQcType());
+        List<TaskEntity> records = taskService.page(page, queryWrapper).getRecords();
+        if (records.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        return records.stream().map(taskEntity -> {
+            TaskQueryVO taskQueryVO = new TaskQueryVO();
+            String modelNameById = modelManageService.getModelNameById(taskEntity.getModelId());
+            List<Map<String, Object>> results = taskDetailManageService.countByQcAiStatus(taskEntity.getId());
+            if (results == null) {
+                results = Collections.emptyList();
+            }
+            Map<Integer, Long> collect = results.stream().collect(Collectors.toMap(
+                    map -> (Integer)map.get("qc_ai_status"),
+                    map -> ((Number)map.get("count")).longValue())
+            );
+            Integer qcedCount = collect.getOrDefault(1, 0L).intValue();
+            Integer totalCount = collect.getOrDefault(0, 0L).intValue() + qcedCount;
+            taskQueryVO.setQcPercent(totalCount > 0 ? qcedCount.doubleValue() / totalCount.doubleValue() : 0.0);
+            BeanUtil.copyProperties(taskEntity, taskQueryVO);
+            taskQueryVO.setModelName(modelNameById);
+            taskQueryVO.setQcedCount(qcedCount);
+            taskQueryVO.setTotalCount(totalCount);
+            taskQueryVO.setManualStatus(qcedCount.equals(totalCount) && totalCount > 0 ? 1 : 0);
+            return taskQueryVO;
+        }).toList();
+
     }
 
     public List<TaskEntity> getTasksByUserId(Long userId) {

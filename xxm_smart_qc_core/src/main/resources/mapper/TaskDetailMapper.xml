@@ -14,4 +14,10 @@
         AND create_time BETWEEN #{startTime} AND #{endTime}
         GROUP BY qc_crm_status
     </select>
+    <select id="countByQcAiStatus" resultType="java.util.Map">
+        select qc_ai_status, count(*) as count
+        FROM t_qc_task_detail
+        WHERE task_id = #{taskId}
+        GROUP BY qc_ai_status
+    </select>
 </mapper>

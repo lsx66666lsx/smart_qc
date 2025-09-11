@@ -88,6 +88,11 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
         queryWrapper.eq("task_id", taskId);
         return Math.toIntExact(count(queryWrapper));
     }
+
+    @Override
+    public List<Map<String, Object>> countByQcAiStatus(Integer taskId) {
+        return taskDetailMapper.countByQcAiStatus(taskId);
+    }
 }
 
 

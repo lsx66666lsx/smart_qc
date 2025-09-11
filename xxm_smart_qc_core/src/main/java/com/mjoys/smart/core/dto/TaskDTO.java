@@ -1,6 +1,7 @@
 package com.mjoys.smart.core.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mjoys.smart.common.constants.PageInfo;
 import com.mjoys.smart.core.entity.TaskEntity;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-public class TaskDTO {
+public class TaskDTO extends PageInfo {
     /**
      * 主键ID
      */
