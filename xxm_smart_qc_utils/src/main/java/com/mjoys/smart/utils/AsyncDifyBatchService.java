@@ -242,12 +242,12 @@ public class AsyncDifyBatchService {
             })
             .thenAccept(resultMap -> {
                 saveResultsToDatabase(resultMap);
-                shutdown();
+//                shutdown();
             })
             .exceptionally(ex -> {
                 // 处理整个链中的异常
                 log.error("批量处理过程中发生错误: {}", ex.getMessage());
-                this.shutdown();
+//                this.shutdown();
                 return null;
             });
     }

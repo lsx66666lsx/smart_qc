@@ -70,6 +70,11 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
         List<TaskDetailEntity> taskDetailList = new ArrayList<>();
         List<Integer> aiQcTaskIdList = new ArrayList<>();
         for (TaskEntity task : taskList) {
+            //判断该任务中的任务详情数据量是否达到最大值
+            Integer count =taskDetailManageService.countByTaskId(task.getId());
+            if (count>=BusinessConstants.TaskDetailConstants.TASK_DETAIL_Max_DATA_COUNT){
+                log.info("任务{}中的质检任务详情数已满",task.getTaskName());
+            }
             //获取质检任务条件组
             List<ConditionGroup> conditionGroupByTaskId=ruleConditionGroupManageService.getConditionGroupByTaskId(task.getId());
             //根据任务条件组进行拼接SQL语句

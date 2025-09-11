@@ -121,4 +121,9 @@ public class TaskDetailManageService {
                 .collect(Collectors.toList());
         taskDetailService.updateBatchById(taskDetailList);
     }
+
+    public Integer countByTaskId(Integer taskId) {
+        Integer count=taskDetailService.countByTaskId(taskId);
+        return count;
+    }
 }

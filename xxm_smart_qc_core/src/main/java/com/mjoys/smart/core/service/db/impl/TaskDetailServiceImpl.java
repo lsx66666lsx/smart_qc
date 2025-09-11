@@ -2,6 +2,7 @@ package com.mjoys.smart.core.service.db.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -79,6 +80,13 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
     @Override
     public List<Map<String, Object>> listMapsByTaskIds(List<Integer> taskIds, LocalDateTime startTime, LocalDateTime endTime) {
         return taskDetailMapper.listMapsByTaskIds(taskIds, startTime, endTime);
+    }
+
+    @Override
+    public Integer countByTaskId(Integer taskId) {
+        QueryWrapper<TaskDetailEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("task_id", taskId);
+        return Math.toIntExact(count(queryWrapper));
     }
 }
 
