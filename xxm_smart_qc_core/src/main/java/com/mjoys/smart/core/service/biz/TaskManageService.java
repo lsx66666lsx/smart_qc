@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
+import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.TaskQueryDTO;
 import com.mjoys.smart.core.dto.TodayQueryDTO;
@@ -24,7 +25,11 @@ import com.mjoys.smart.entity.DialContentVo;
 import com.mjoys.smart.entity.DialResultVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.rocketmq.client.producer.SendCallback;
+import org.apache.rocketmq.client.producer.SendResult;
+import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,7 +46,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.apache.commons.io.FileUtils;
-
+@Slf4j
 @Service
 public class TaskManageService {
     @Autowired
@@ -62,6 +67,9 @@ public class TaskManageService {
 
     @Autowired
     private ModelManageService modelManageService;
+
+    @Resource
+    private RocketMQTemplate rocketMQTemplate;
 
     public boolean updateTask(TaskDTO taskDTO) {
         LambdaUpdateWrapper<TaskEntity> updateWrapper = new LambdaUpdateWrapper<TaskEntity>()
@@ -241,6 +249,17 @@ public class TaskManageService {
             //TODO根据taskDetailIds批量获取人工外呼录音文本
         }
         //TODO 发送MQ消息进行
+        rocketMQTemplate.asyncSend(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, dialBatchQualityCheckRequests, new SendCallback() {
+            @Override
+            public void onSuccess(SendResult sendResult) {
+                log.info("发送质检任务{}消息成功", taskEntity.getTaskName());
+            }
+
+            @Override
+            public void onException(Throwable throwable) {
+                log.error("发送质检任务{}消息失败",taskEntity.getTaskName());
+            }
+        });
 
         return true;
     }
