@@ -17,13 +17,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 对AI外呼或人工外呼数据进行AI质检(处理数据追加)
- * 重试按钮
+ * 对AI外呼或人工外呼数据进行  AI质检(处理数据追加)
+ * 重试按钮(单个任务详情智能质检)
  */
 @Slf4j
 @Component
 @RocketMQMessageListener(
-        topic = RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
+        topic = RocketmqConstant.AI_DIAL_DATA_ADDITIONAL_TEST_TOPIC,
         consumerGroup = "dial-quality-check-consumer-group"
 )
 public class DialQualityCheckListener implements RocketMQListener<String> {

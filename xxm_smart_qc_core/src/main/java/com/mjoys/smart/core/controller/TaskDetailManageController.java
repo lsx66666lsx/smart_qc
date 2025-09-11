@@ -98,4 +98,19 @@ public class TaskDetailManageController {
             }
         }
     }
+    /**
+     * 任务详情的重试按钮
+     */
+    @PostMapping("/retry")
+    public MessageBeanT retry(@RequestBody TaskDetailDTO taskDetailDTO){
+        return MessageBeanT.success();
+    }
+
+    /**
+     * 任务详情的重试按钮
+     */
+    @PostMapping("/retryBatch")
+    public MessageBeanT retryBatch(@RequestBody TaskDetailDTO taskDetailDTO){
+        return MessageBeanT.success();
+    }
 }
