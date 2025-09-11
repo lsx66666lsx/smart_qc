@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.TodayQueryDTO;
+import com.mjoys.smart.core.dto.WorkbenchQueryDTO;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.mapper.RecordAnalyMapper;
 import com.mjoys.smart.core.service.db.TaskService;
@@ -19,6 +20,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.io.FileUtils;
@@ -116,6 +118,17 @@ public class TaskManageService {
                 .in(TaskEntity::getQcStatus, 0,1)
                 .ge(TaskEntity::getCreateTime, startTime)
                 .le(TaskEntity::getCreateTime, endTime);
+        return taskService.page(page, queryWrapper).getRecords();
+    }
+
+    public List<TaskEntity> getTasksByNameAndUserId(WorkbenchQueryDTO workbenchQueryDTO, Long userId) {
+        Page<TaskEntity> page = new Page<>(workbenchQueryDTO.getPage(), workbenchQueryDTO.getPageSize());
+
+        LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
+                .eq(TaskEntity::getUserId, userId)
+                .like(workbenchQueryDTO.getTaskName() != null,TaskEntity::getTaskName, workbenchQueryDTO.getTaskName())
+                .in(TaskEntity::getQcStatus, workbenchQueryDTO.getTaskType());
+
         return taskService.page(page, queryWrapper).getRecords();
     }
 }

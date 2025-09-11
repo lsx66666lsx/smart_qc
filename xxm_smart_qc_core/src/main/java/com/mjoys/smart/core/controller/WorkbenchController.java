@@ -1,0 +1,37 @@
+package com.mjoys.smart.core.controller;
+
+import com.mjoys.smart.common.constants.MessageBeanT;
+import com.mjoys.smart.core.dto.WorkbenchQueryDTO;
+import com.mjoys.smart.core.service.biz.WorkbenchManageService;
+import com.mjoys.smart.core.vo.WorkbenchVO;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/workbenchManage")
+@Slf4j
+public class WorkbenchController {
+    @Autowired
+    private WorkbenchManageService workbenchManageService;
+
+    /**
+     * 获取工作台信息
+     * @param workbenchQueryDTO
+     * @param userId
+     * @return
+     */
+    @PostMapping("/workbench")
+    public MessageBeanT workbench(@RequestBody WorkbenchQueryDTO workbenchQueryDTO, @RequestParam("userId") Long userId){
+        log.info("开始获取工作台信息");
+        if(workbenchQueryDTO.getTaskType() == null){
+            log.error("任务类型不能为空");
+            return MessageBeanT.fail("任务类型不能为空");
+        }
+        List<WorkbenchVO> workbenchVOList = workbenchManageService.queryWorkbench(workbenchQueryDTO, userId);
+        return MessageBeanT.success(workbenchVOList);
+    }
+
+}
