@@ -2,6 +2,7 @@ package com.mjoys.smart.core.service.biz;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -29,7 +30,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
 
-import java.awt.print.Book;
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
@@ -266,12 +266,14 @@ public class TaskManageService {
         List<TaskDetailEntity> taskDetailList = new ArrayList<>();
         if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.AI_QC_TYPE){
             dialResultVos.stream().forEach(dialResultVo -> {
+                //TODO 待通用底座实现，添加用户信息
                 TaskDetailEntity taskDetailEntity = new TaskDetailEntity().setTaskId(taskEntity.getId())
                         .setResId(dialResultVo.getId())
                         .setCustReceiver(dialResultVo.getCustReceiver())
                         .setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
                         .setQcCrmStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
                         .setIsManualModified(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY)
+                        .setCreatedBy("admin")
                         .setQcType(taskEntity.getQcType())
                         .setQcObject(taskEntity.getQcObject());
                 taskDetailList.add(taskDetailEntity);
@@ -282,11 +284,18 @@ public class TaskManageService {
                         .setResId(dialResultVo.getId())
                         .setCustReceiver(dialResultVo.getCustReceiver())
                         .setQcCrmStatus(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING)
+                        .setCreatedBy("admin")
                         .setQcType(taskEntity.getQcType())
                         .setQcObject(taskEntity.getQcObject());
                 taskDetailList.add(taskDetailEntity);
             });
         }
         return taskDetailList;
+    }
+
+    public TaskEntity getTasksByName(String taskName) {
+        QueryWrapper<TaskEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("task_name", taskName);
+        return taskService.getOne(queryWrapper);
     }
 }

@@ -134,6 +134,10 @@ public class TaskManageController {
             log.error("参数不能为空");
             return MessageBeanT.fail("参数不能为空");
         }
+        if (taskManageService.getTasksByName(taskDTO.getTaskName())!=null){
+            log.error("质检任务已存在");
+            return MessageBeanT.fail("质检任务名称已存在");
+        }
         //判断选取的模型是否存在
         if (!modelManageService.getModelById(smartQCTaskRequest.getTaskDTO().getModelId())){
             log.error("模型不存在");
