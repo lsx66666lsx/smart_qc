@@ -27,8 +27,9 @@ public class FieldMetadataManageService {
      * 查询所有条件字段信息
      * @return
      */
-    public List<FieldMetadataVO> getFileMetadata() {
+    public List<FieldMetadataVO> getFileMetadata(Integer qcObject) {
         LambdaQueryWrapper<FieldMetadataEntity> queryWrapper = new LambdaQueryWrapper<FieldMetadataEntity>()
+                .eq(FieldMetadataEntity::getQcObject, qcObject)
                 .select(FieldMetadataEntity::getId, FieldMetadataEntity::getQcObject,FieldMetadataEntity::getFieldCode, FieldMetadataEntity::getFieldLabelCn,FieldMetadataEntity::getAllowedOperators);
 
         return fieldMetadataService.list(queryWrapper).stream().map(FieldMetadata -> {

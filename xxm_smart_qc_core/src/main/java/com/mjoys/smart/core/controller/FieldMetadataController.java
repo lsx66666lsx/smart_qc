@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -23,9 +24,9 @@ public class FieldMetadataController {
      * 查询所有条件字段信息
      */
     @GetMapping("/getFieldMetadata")
-    public MessageBeanT getFieldMetadata(){
+    public MessageBeanT getFieldMetadata(@RequestParam("qcObject") Integer qcObject ){
         log.info("开始查询所有条件字段信息");
-        List<FieldMetadataVO> list = manageService.getFileMetadata();
+        List<FieldMetadataVO> list = manageService.getFileMetadata(qcObject);
         if(list == null || list.isEmpty()){
             return MessageBeanT.noData();
         }
