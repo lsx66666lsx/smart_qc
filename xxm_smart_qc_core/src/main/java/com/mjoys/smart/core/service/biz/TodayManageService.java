@@ -7,10 +7,7 @@ import com.mjoys.smart.core.vo.TodoVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -22,20 +19,18 @@ public class TodayManageService {
     public StatisticsVO getTodayStatistics(Long userId) {
         StatisticsVO statisticsVO = new StatisticsVO();
 
-        List<TaskEntity> tasks = taskManageService.getTasksByUserId(userId);
-        if(tasks == null){
-            tasks = Collections.emptyList();
-        }
-        Map<Integer, Long> qcTypeCountMap = tasks.stream().collect(Collectors.groupingBy(TaskEntity::getQcType, Collectors.counting()));
+        List<TaskEntity> tasks = Optional.ofNullable(taskManageService.getTasksByUserId(userId))
+                .orElse(Collections.emptyList());
 
-        Long aiQcTaskCount = qcTypeCountMap.getOrDefault(0, 0L);
-        Long manualQcTaskCount = qcTypeCountMap.getOrDefault(1, 0L);
-
-        statisticsVO.setAiQcTaskCount(aiQcTaskCount.intValue());
-        statisticsVO.setManualQcTaskCount(manualQcTaskCount.intValue());
-        statisticsVO.setMyQcTaskCount(tasks.size());
 
         if(!tasks.isEmpty()){
+            Map<Integer, Long> qcTypeCountMap = tasks.stream()
+                    .collect(Collectors.groupingBy(TaskEntity::getQcType, Collectors.counting()));
+
+            statisticsVO.setAiQcTaskCount(qcTypeCountMap.getOrDefault(0, 0L).intValue());
+            statisticsVO.setManualQcTaskCount(qcTypeCountMap.getOrDefault(1, 0L).intValue());
+            statisticsVO.setMyQcTaskCount(tasks.size());
+
             List<Integer> taskIds = tasks.stream().map(TaskEntity::getId).collect(Collectors.toList());
             Map<Integer, Long> crmStatusMap = taskDetailManageService.countByQcCrmStatus(taskIds);
             if(crmStatusMap == null){
@@ -51,37 +46,28 @@ public class TodayManageService {
             }
             statisticsVO.setTodayQcedCallCount(todayQcedCallCount.intValue());
             statisticsVO.setRemainQcCallCount(remainQcCallCount.intValue());
-        } else {
-            setDefaultValues(statisticsVO);
         }
         return statisticsVO;
     }
-    private void setDefaultValues(StatisticsVO statisticsVO) {
-        statisticsVO.setQcCompletionRate(0.0);
-        statisticsVO.setTodayQcedCallCount(0);
-        statisticsVO.setRemainQcCallCount(0);
-    }
+
 
     public List<TodoVO> getTodoList(Integer qcType, Long userId) {
 
-        List<TaskEntity> tasks = taskManageService.getTasksByUserIdAndQcType(userId, qcType);
-        if(tasks == null){
-            tasks = Collections.emptyList();
-        }
-        List<TodoVO> list = new ArrayList<>();
-        //TODO
-             list = tasks.stream().map(task -> {
+        List<TaskEntity> tasks = Optional.ofNullable(taskManageService.getTasksByUserIdAndQcType(userId, qcType)).orElse(Collections.emptyList());
+        if(!tasks.isEmpty()) {
+            return tasks.stream().map(task -> {
                 TodoVO todoVO = new TodoVO();
                 int taskId = task.getId();
                 Map<Integer, Long> qcCrmStatusMap = taskDetailManageService.countQcCrmStatusByTaskId(taskId);
-                if(qcCrmStatusMap == null){
+                if (qcCrmStatusMap == null) {
                     qcCrmStatusMap = Collections.emptyMap();
                 }
-                todoVO.setRemainCallCount(qcCrmStatusMap.getOrDefault(0, 0L).intValue());
-                Long callTotalCount = qcCrmStatusMap.getOrDefault(1, 0L) + qcCrmStatusMap.getOrDefault(0, 0L);
+                Long remainCallCount = qcCrmStatusMap.getOrDefault(0, 0L);
+                todoVO.setRemainCallCount(remainCallCount.intValue());
+                Long callTotalCount = qcCrmStatusMap.getOrDefault(1, 0L) + remainCallCount;
                 todoVO.setCallTotalCount(callTotalCount.intValue());
-                if(callTotalCount > 0){
-                    todoVO.setQcRate(qcCrmStatusMap.getOrDefault(1, 0L).doubleValue() / callTotalCount.doubleValue());
+                if (callTotalCount > 0) {
+                    todoVO.setQcRate(remainCallCount.doubleValue() /callTotalCount.doubleValue());
                 } else {
                     todoVO.setQcRate(0.0);
                 }
@@ -91,6 +77,9 @@ public class TodayManageService {
                 todoVO.setQcStatus(task.getQcStatus());
                 return todoVO;
             }).toList();
-        return null;
+        } else {
+            return Collections.emptyList();
+        }
     }
+
 }

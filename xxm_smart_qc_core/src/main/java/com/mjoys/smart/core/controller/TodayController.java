@@ -35,8 +35,7 @@ public class TodayController {
      */
     @GetMapping("/getTodayTodoList")
     public MessageBeanT getTodayTodoList(@RequestParam(value = "qcType")Integer qcType,@RequestParam(value = "userId") Long userId){
-
         List<TodoVO> todoVOList = todayManageService.getTodoList(qcType,userId);
-
+        return MessageBeanT.success(todoVOList);
     }
 }

@@ -23,13 +23,13 @@ public class TodoVO {
     /**
      * 待处理通话数
      */
-    private Integer remainCallCount;
+    private Integer remainCallCount = 0;
     /**
      * 通话总数
      */
-    private Integer callTotalCount;
+    private Integer callTotalCount = 0;
     /**
      * 审核进度
      */
-    private Double qcRate;
+    private Double qcRate = 0.0;
 }

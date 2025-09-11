@@ -18,8 +18,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 
 @Service
@@ -72,6 +74,11 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
     @Override
     public String getRecordFileByResIdFromLog(Integer resId) {
         return crmCallLogMapper.selectCallRecordPathById(resId);
+    }
+
+    @Override
+    public List<Map<String, Object>> listMapsByTaskIds(List<Integer> taskIds, LocalDateTime startTime, LocalDateTime endTime) {
+        return taskDetailMapper.listMapsByTaskIds(taskIds, startTime, endTime);
     }
 }
 

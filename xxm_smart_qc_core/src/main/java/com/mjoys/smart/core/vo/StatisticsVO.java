@@ -7,25 +7,25 @@ public class StatisticsVO {
     /**
      * 我的质检任务数量
      */
-    private Integer myQcTaskCount;
+    private Integer myQcTaskCount = 0;
     /**
      * AI质检任务数量
      */
-    private Integer aiQcTaskCount;
+    private Integer aiQcTaskCount = 0;
     /**
      * 人工质检任务数量
      */
-    private Integer manualQcTaskCount;
+    private Integer manualQcTaskCount = 0;
     /**
      * 今日已质检通话
      */
-    private Integer todayQcedCallCount;
+    private Integer todayQcedCallCount = 0;
     /**
      * 剩余待质检通话
      */
-    private Integer remainQcCallCount;
+    private Integer remainQcCallCount = 0;
     /**
      * 质检完成率
      */
-    private Double qcCompletionRate;
+    private Double qcCompletionRate = 0.0;
 }

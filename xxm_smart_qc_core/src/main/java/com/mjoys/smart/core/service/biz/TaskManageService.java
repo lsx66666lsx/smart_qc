@@ -2,6 +2,7 @@ package com.mjoys.smart.core.service.biz;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.mapper.RecordAnalyMapper;
@@ -104,6 +105,7 @@ public class TaskManageService {
     }
 
     public List<TaskEntity> getTasksByUserIdAndQcType(Long userId, Integer qcType) {
+        Page<TaskEntity> page = new Page<>(1, 10);
         LocalDate today = LocalDate.now();
         LocalDateTime startTime = today.atStartOfDay();
         LocalDateTime endTime = today.atTime(23, 59, 59);
@@ -113,6 +115,6 @@ public class TaskManageService {
                 .in(TaskEntity::getQcStatus, 0,1)
                 .ge(TaskEntity::getCreateTime, startTime)
                 .le(TaskEntity::getCreateTime, endTime);
-        return taskService.list(queryWrapper);
+        return taskService.page(page, queryWrapper).getRecords();
     }
 }

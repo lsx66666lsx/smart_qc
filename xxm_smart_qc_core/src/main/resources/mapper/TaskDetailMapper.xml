@@ -3,4 +3,15 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.mjoys.smart.core.mapper.TaskDetailMapper">
+
+    <select id="listMapsByTaskIds" resultType="java.util.Map">
+        select qc_crm_status, count(*) as count
+        FROM t_qc_task_detail
+        WHERE  task_id IN
+        <foreach item="item" collection="taskIds" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+        AND create_time BETWEEN #{startTime} AND #{endTime}
+        GROUP BY qc_crm_status
+    </select>
 </mapper>
