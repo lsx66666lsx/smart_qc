@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.core.dto.TaskDTO;
+import com.mjoys.smart.core.dto.TodayQueryDTO;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.mapper.RecordAnalyMapper;
 import com.mjoys.smart.core.service.db.TaskService;
@@ -104,14 +105,14 @@ public class TaskManageService {
         return taskService.list(queryWrapper);
     }
 
-    public List<TaskEntity> getTasksByUserIdAndQcType(Long userId, Integer qcType) {
-        Page<TaskEntity> page = new Page<>(1, 10);
+    public List<TaskEntity> getTasksByUserIdAndQcType(Long userId, TodayQueryDTO todayQueryDTO) {
+        Page<TaskEntity> page = new Page<>(todayQueryDTO.getPage(), todayQueryDTO.getPageSize());
         LocalDate today = LocalDate.now();
         LocalDateTime startTime = today.atStartOfDay();
         LocalDateTime endTime = today.atTime(23, 59, 59);
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
                 .eq(TaskEntity::getUserId, userId)
-                .eq(TaskEntity::getQcType, qcType)
+                .eq(TaskEntity::getQcType, todayQueryDTO.getQcType())
                 .in(TaskEntity::getQcStatus, 0,1)
                 .ge(TaskEntity::getCreateTime, startTime)
                 .le(TaskEntity::getCreateTime, endTime);

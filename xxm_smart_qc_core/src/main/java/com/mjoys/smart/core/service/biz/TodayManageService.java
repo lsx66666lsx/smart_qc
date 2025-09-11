@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.mjoys.smart.core.dto.TodayQueryDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.vo.StatisticsVO;
@@ -51,9 +52,9 @@ public class TodayManageService {
     }
 
 
-    public List<TodoVO> getTodoList(Integer qcType, Long userId) {
+    public List<TodoVO> getTodoList(TodayQueryDTO todayQueryDTO, Long userId) {
 
-        List<TaskEntity> tasks = Optional.ofNullable(taskManageService.getTasksByUserIdAndQcType(userId, qcType)).orElse(Collections.emptyList());
+        List<TaskEntity> tasks = Optional.ofNullable(taskManageService.getTasksByUserIdAndQcType(userId, todayQueryDTO)).orElse(Collections.emptyList());
         if(!tasks.isEmpty()) {
             return tasks.stream().map(task -> {
                 TodoVO todoVO = new TodoVO();

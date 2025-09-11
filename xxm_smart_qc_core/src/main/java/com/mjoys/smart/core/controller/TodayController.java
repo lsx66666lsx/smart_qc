@@ -1,15 +1,13 @@
 package com.mjoys.smart.core.controller;
 
 import com.mjoys.smart.common.constants.MessageBeanT;
+import com.mjoys.smart.core.dto.TodayQueryDTO;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.core.service.biz.TodayManageService;
 import com.mjoys.smart.core.vo.StatisticsVO;
 import com.mjoys.smart.core.vo.TodoVO;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -33,9 +31,9 @@ public class TodayController {
     /**
      * 获取今日待办数据
      */
-    @GetMapping("/getTodayTodoList")
-    public MessageBeanT getTodayTodoList(@RequestParam(value = "qcType")Integer qcType,@RequestParam(value = "userId") Long userId){
-        List<TodoVO> todoVOList = todayManageService.getTodoList(qcType,userId);
+    @PostMapping("/getTodayTodoList")
+    public MessageBeanT getTodayTodoList(@RequestBody TodayQueryDTO todayQueryDTO, @RequestParam(value = "userId") Long userId){
+        List<TodoVO> todoVOList = todayManageService.getTodoList(todayQueryDTO,userId);
         return MessageBeanT.success(todoVOList);
     }
 }
