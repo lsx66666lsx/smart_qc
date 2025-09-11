@@ -3,25 +3,34 @@ package com.mjoys.smart.core.service.biz;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.TodayQueryDTO;
 import com.mjoys.smart.core.dto.WorkbenchQueryDTO;
+import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.mapper.RecordAnalyMapper;
+import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.service.db.TaskService;
 import com.mjoys.smart.core.vo.StatisticsVO;
 import com.mjoys.smart.core.vo.TaskVO;
+import com.mjoys.smart.entity.ConditionGroup;
+import com.mjoys.smart.entity.DialResultVo;
+import com.mjoys.smart.feign.FieldMetadataFeignClient;
+import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
 
+import java.awt.print.Book;
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.apache.commons.io.FileUtils;
 
@@ -33,6 +42,15 @@ public class TaskManageService {
     private TaskDetailManageService taskDetailManageService;
     @Autowired
     private RecordAnalyMapper recordAnalyMapper;
+
+    @Resource
+    private TaskConditionGroupManageService taskConditionGroupManageService;
+
+    @Resource
+    private FieldMetadataFeignClient fieldMetadataFeignClient;
+
+    @Autowired
+    private TaskDetailService taskDetailService;
 
     public boolean updateTask(TaskDTO taskDTO) {
         LambdaUpdateWrapper<TaskEntity> updateWrapper = new LambdaUpdateWrapper<TaskEntity>()
@@ -130,5 +148,75 @@ public class TaskManageService {
                 .in(TaskEntity::getQcStatus, workbenchQueryDTO.getTaskType());
 
         return taskService.page(page, queryWrapper).getRecords();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean addTask(TaskDTO taskDTO, List<ConditionGroup> conditionGroups , String whereSql) {
+        //TODO 待通用底座实现，添加用户信息
+        TaskEntity taskEntity = taskDTO.toEntity()
+                .setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_WAIT)
+                .setCreatedBy("admin");
+        taskService.save(taskEntity);
+        //将条件表达式进行保存，并注意进行拼接为字符串
+        String callRange=taskConditionGroupManageService.saveConditionGroup(taskEntity,conditionGroups);
+        taskEntity.setCallRange(callRange);
+        taskService.saveOrUpdate(taskEntity);
+        //获取该表达式筛选的数据集合
+        List<DialResultVo> dialResultVos = new ArrayList<>();
+        //存储组装好的任务详情
+        List<TaskDetailEntity> taskDetailList = new ArrayList<>();
+        //判断质检对象
+        if (taskEntity.getQcObject() ==BusinessConstants.TaskConstants.AI_QC_Object){
+            dialResultVos = fieldMetadataFeignClient.queryAiDialResult(whereSql, BusinessConstants.SecurityConstants.FROM_IN);
+            taskDetailList = generateTaskDetailList(dialResultVos, taskEntity);
+        }else if (taskEntity.getQcObject() == BusinessConstants.TaskConstants.MANUAL_QC_Object){
+            dialResultVos = fieldMetadataFeignClient.queryCrmDialResult(whereSql, BusinessConstants.SecurityConstants.FROM_IN);
+            taskDetailList = generateTaskDetailList(dialResultVos, taskEntity);
+        }
+
+        taskDetailService.saveBatch(taskDetailList);
+        //获取话单id集合（后续用来获取每个话单对应的录音文本）
+        List<Integer> dialIdList = dialResultVos.stream().map(dialResultVo -> dialResultVo.getId()).collect(Collectors.toList());
+        //获取任务详情id集合
+        List<Long> taskDetailIds = taskDetailList.stream().map(taskDetailEntity -> taskDetailEntity.getId()).collect(Collectors.toList());
+        //如果是人工质检，直接返回。
+        if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE){
+            return true;
+        }
+        if (taskEntity.getQcObject() ==BusinessConstants.TaskConstants.AI_QC_Object){
+            //TODO根据taskDetailIds批量获取Ai转人工的录音文本
+        }else{
+            //TODO根据taskDetailIds批量获取人工外呼录音文本
+        }
+        //TODO 发送MQ消息进行
+
+        return true;
+    }
+    public List<TaskDetailEntity> generateTaskDetailList(List<DialResultVo> dialResultVos, TaskEntity taskEntity) {
+        List<TaskDetailEntity> taskDetailList = new ArrayList<>();
+        if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.AI_QC_TYPE){
+            dialResultVos.stream().forEach(dialResultVo -> {
+                TaskDetailEntity taskDetailEntity = new TaskDetailEntity().setTaskId(taskEntity.getId())
+                        .setResId(dialResultVo.getId())
+                        .setCustReceiver(dialResultVo.getCustReceiver())
+                        .setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
+                        .setQcCrmStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
+                        .setIsManualModified(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY)
+                        .setQcType(taskEntity.getQcType())
+                        .setQcObject(taskEntity.getQcObject());
+                taskDetailList.add(taskDetailEntity);
+            });
+        }else {
+            dialResultVos.stream().forEach(dialResultVo -> {
+                TaskDetailEntity taskDetailEntity = new TaskDetailEntity().setTaskId(taskEntity.getId())
+                        .setResId(dialResultVo.getId())
+                        .setCustReceiver(dialResultVo.getCustReceiver())
+                        .setQcCrmStatus(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING)
+                        .setQcType(taskEntity.getQcType())
+                        .setQcObject(taskEntity.getQcObject());
+                taskDetailList.add(taskDetailEntity);
+            });
+        }
+        return taskDetailList;
     }
 }

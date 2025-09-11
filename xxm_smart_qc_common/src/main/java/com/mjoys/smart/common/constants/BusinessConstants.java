@@ -33,6 +33,13 @@ public class BusinessConstants {
         public static final Integer MANUAL_QC_Object = 1;
         public static final Integer UPLOAD_QC_Object = 2;
         public static final Integer isAdditional = 1;
+        //质检任务状态 0-未开始，1-执行中，2-暂停，3-完成
+        public static final Integer TASK_STATUS_WAIT = 0;
+        public static final Integer TASK_STATUS_RUNNING = 1;
+        public static final Integer TASK_STATUS_STOP = 2;
+        public static final Integer TASK_STATUS_FINISH = 3;
+
+
     }
     public final class TaskDetailConstants {
         //每个任务可以存储任务详情的最大数量
@@ -54,6 +61,10 @@ public class BusinessConstants {
         //是否人工修改（0-未修改，1-已修改）
         public static final Integer MANUAL_QC_STATUS_NOT_MODIFY = 0;
         public static final Integer MANUAL_QC_STATUS_MODIFY = 1;
+    }
+    public final class FieldMetadataConstants {
+        public static final String NOT_OPERABLE = "0";
+        public static final String OPERABLE = "1";
     }
 
 }

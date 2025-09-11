@@ -10,7 +10,7 @@ import java.util.List;
 
 @Data
 @Accessors(chain = true)
-public class SaveSmartQCTaskRequest {
+public class SmartQCTaskRequest {
 
     private TaskDTO taskDTO;
     @JsonProperty("conditionGroups")

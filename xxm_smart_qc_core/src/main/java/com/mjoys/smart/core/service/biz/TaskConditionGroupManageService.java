@@ -1,9 +1,14 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.mjoys.smart.common.constants.BusinessConstants;
+import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.common.enums.ConditionEnum;
+import com.mjoys.smart.common.exception.BusinessException;
 import com.mjoys.smart.core.entity.FieldMetadataEntity;
 import com.mjoys.smart.core.entity.TaskConditionEntity;
 import com.mjoys.smart.core.entity.TaskConditionGroupEntity;
+import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.db.FieldMetadataService;
 import com.mjoys.smart.core.service.db.TaskConditionGroupService;
 import com.mjoys.smart.core.service.db.TaskConditionService;
@@ -11,9 +16,12 @@ import com.mjoys.smart.entity.Condition;
 import com.mjoys.smart.entity.ConditionGroup;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -76,5 +84,82 @@ public class TaskConditionGroupManageService {
             conditionGroupList.add(conditionGroup);
         }
         return conditionGroupList;
+    }
+
+    /**
+     * 保存任务条件组信息,并返回条件表达式
+     * @param taskEntity
+     * @param conditionGroups
+     * @return
+     */
+    public String saveConditionGroup(TaskEntity taskEntity, List<ConditionGroup> conditionGroups) {
+        String callRange="";
+        //优先级
+        int priority = 1;
+        List<FieldMetadataEntity> fieldMetadataEntityList = fieldMetadataService.list(new QueryWrapper<FieldMetadataEntity>().eq("qc_object", taskEntity.getQcObject())
+                .eq("is_operable", BusinessConstants.FieldMetadataConstants.OPERABLE));
+        Map<String, FieldMetadataEntity> map = fieldMetadataEntityList.stream().collect(
+                Collectors.toMap(
+                        FieldMetadataEntity::getFieldCode,
+                        Function.identity()
+                )
+        );
+        //创建一个规则响应集合
+        List<TaskConditionGroupEntity> ruleConditionGroupList = new ArrayList<>();
+        for (ConditionGroup conditionGroup : conditionGroups){
+            if (StringUtils.isNotBlank(callRange)){
+                callRange=callRange+"\n或\n";
+            }
+            TaskConditionGroupEntity taskConditionGroupEntity = new TaskConditionGroupEntity();
+            taskConditionGroupEntity.setPriority(priority)
+                    .setTaskId(taskEntity.getId());
+            //获取该规则组下的条件集合
+            List<Condition> conditions = conditionGroup.getConditions();
+            if (conditions == null || conditions.size() == 0){
+                return callRange;
+            }
+            //将规则组进行保存
+            boolean save = ruleConditionGroupService.save(taskConditionGroupEntity);
+            if ( !save){
+                log.error("保存规则组失败");
+                throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"保存规则组失败");
+            }
+            int conditionPriority = 1;
+            for (int i = 0; i < conditions.size(); i++){
+                Condition condition = conditions.get(i);
+                FieldMetadataEntity fieldMetadataEntity = map.get(condition.getFieldCode());
+                if (fieldMetadataEntity == null){
+                    log.error("字段{}不存在",condition.getFieldCode());
+                    throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"字段不存在");
+                }
+                if (!fieldMetadataEntity.getAllowedOperators().contains(condition.getOperator())){
+                    log.error("字段{}不支持该操作符{}",condition.getFieldCode(),condition.getOperator());
+                    throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"字段不支持该操作符");
+                }
+                TaskConditionEntity taskConditionEntity = new TaskConditionEntity().setConditionGroupId(taskConditionGroupEntity.getId())
+                        .setPriority(conditionPriority++)
+                        .setFieldId(fieldMetadataEntity.getId())
+                        .setOperator(BusinessConstants.FieldMetadataConstants.OPERABLE)
+                        .setValue(condition.getValue());
+                boolean save1 = taskConditionService.save(taskConditionEntity);
+                if (!save1){
+                    log.error("保存规则条件失败");
+                    throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"保存规则条件失败");
+                }
+                if (org.apache.commons.lang3.StringUtils.isNotBlank(callRange)&&i!=0) {
+                    callRange = callRange + "且";
+                }
+                callRange = this.joinWith(callRange, fieldMetadataEntity.getFieldLabelCn(),
+                        ConditionEnum.Operator.getEnumByKey(condition.getOperator()).getLabel(),
+                        condition.getValue());
+            }
+        }
+        return callRange;
+    }
+
+    public String joinWith(String callRange, String fieldLabelCn, String operatorLabel, String value) {
+        String[] values = value.split(",");
+        callRange = callRange + fieldLabelCn + operatorLabel + value;
+        return callRange;
     }
 }

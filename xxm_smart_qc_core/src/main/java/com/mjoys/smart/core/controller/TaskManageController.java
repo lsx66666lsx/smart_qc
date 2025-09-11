@@ -1,16 +1,24 @@
 package com.mjoys.smart.core.controller;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.core.dto.TaskDTO;
+import com.mjoys.smart.core.dto.request.SmartQCTaskRequest;
 import com.mjoys.smart.core.entity.TaskEntity;
+import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
+import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.core.vo.TaskVO;
+import com.mjoys.smart.entity.ConditionGroup;
+import com.mjoys.smart.feign.FieldMetadataFeignClient;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.util.List;
 
 @RestController
 @RequestMapping("/taskManage")
@@ -19,6 +27,14 @@ public class TaskManageController {
     @Autowired
     private TaskManageService taskManageService;
 
+    @Resource
+    private ModelManageService modelManageService;
+
+    @Resource
+    private FieldMetadataManageService fieldMetadataManageService;
+
+    @Resource
+    private FieldMetadataFeignClient fieldMetadataFeignClient;
     /**
      * 编辑质检任务
      */
@@ -98,5 +114,46 @@ public class TaskManageController {
         }
         TaskVO taskVO = BeanUtil.toBean(task, TaskVO.class);
         return MessageBeanT.success(taskVO);
+    }
+    /**
+     * 新建质检任务
+     */
+    @PostMapping("/addTask")
+    public MessageBeanT addTask(@RequestBody SmartQCTaskRequest smartQCTaskRequest){
+        //获取需要的数据
+        TaskDTO taskDTO = smartQCTaskRequest.getTaskDTO();
+        List<ConditionGroup> conditionGroups = smartQCTaskRequest.getConditionGroups();
+        Integer qcType = taskDTO.getQcType();
+
+        log.info("开始新建质检任务" + smartQCTaskRequest);
+        //对参数进行判空
+        if (smartQCTaskRequest== null&& taskDTO == null
+                && conditionGroups== null&& conditionGroups.size() == 0){
+            log.error("参数不能为空");
+            return MessageBeanT.fail("参数不能为空");
+        }
+        //判断选取的模型是否存在
+        if (!modelManageService.getModelById(smartQCTaskRequest.getTaskDTO().getModelId())){
+            log.error("模型不存在");
+            return MessageBeanT.fail("模型不存在");
+        }
+        //根据质检类型获取对应的SQL语句，并查询对应的数据量（判断数据量是否达到最大值）
+        String whereSql = fieldMetadataManageService.generateWhereSql(conditionGroups, qcType);
+        Integer count=0;
+        if (qcType== BusinessConstants.TaskConstants.AI_QC_Object){
+            count=fieldMetadataFeignClient.queryAiDialCount(whereSql, BusinessConstants.SecurityConstants.FROM_IN).getCount();
+        }else if (qcType== BusinessConstants.TaskConstants.MANUAL_QC_Object){
+            count=fieldMetadataFeignClient.queryCrmDialCount(whereSql,BusinessConstants.SecurityConstants.FROM_IN).getCount();
+        }
+        if (count>BusinessConstants.TaskDetailConstants.TASK_DETAIL_Max_DATA_COUNT){
+            return MessageBeanT.fail("数据量超出最大值");
+        }
+        Boolean result = taskManageService.addTask(taskDTO, conditionGroups, whereSql);
+        if ( !result){
+            log.error("新建质检任务{}失败",taskDTO.getTaskName());
+            return MessageBeanT.fail("新建质检任务失败");
+        }
+        log.error("新建质检任务{}成功",taskDTO.getTaskName());
+        return MessageBeanT.success();
     }
 }

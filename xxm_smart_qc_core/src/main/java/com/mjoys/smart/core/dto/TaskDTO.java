@@ -1,10 +1,7 @@
 package com.mjoys.smart.core.dto;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mjoys.smart.core.entity.TaskEntity;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -86,4 +83,19 @@ public class TaskDTO {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
+
+    public TaskEntity toEntity(){
+        TaskEntity taskEntity = new TaskEntity()
+                .setTaskName(this.taskName)
+                .setModelId(this.modelId)
+                .setTaskDes(this.taskDes)
+                .setQcType(this.qcType)
+                .setQcObject(this.qcObject)
+                .setQcStatus(this.qcStatus)
+                .setIsAdditional(this.isAdditional)
+                .setCallRange(this.callRange)
+                .setUserId(this.userId)
+                .setCreatedBy(this.createdBy);
+        return taskEntity;
+    }
 }

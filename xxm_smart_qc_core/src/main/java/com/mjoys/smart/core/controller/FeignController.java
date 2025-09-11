@@ -2,7 +2,7 @@ package com.mjoys.smart.core.controller;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
-import com.mjoys.smart.core.dto.request.SaveSmartQCTaskRequest;
+import com.mjoys.smart.core.dto.request.SmartQCTaskRequest;
 import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
 import com.mjoys.smart.entity.ConditionGroup;
 import com.mjoys.smart.entity.DialCountVo;
@@ -48,7 +48,7 @@ public class FeignController {
     }
 
     @GetMapping("/getDialResultCount")
-    public MessageBeanT getDialResultCount(@RequestBody SaveSmartQCTaskRequest request,
+    public MessageBeanT getDialResultCount(@RequestBody SmartQCTaskRequest request,
                                                @RequestHeader("from") String form){
         List<ConditionGroup> conditionGroups = request.getConditionGroups();
         Integer qcObject = request.getTaskDTO().getQcObject();
