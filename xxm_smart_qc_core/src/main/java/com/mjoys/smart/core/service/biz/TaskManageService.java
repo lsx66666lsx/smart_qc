@@ -7,14 +7,15 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.TodayQueryDTO;
 import com.mjoys.smart.core.dto.WorkbenchQueryDTO;
+import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.mapper.RecordAnalyMapper;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.service.db.TaskService;
-import com.mjoys.smart.core.vo.StatisticsVO;
 import com.mjoys.smart.core.vo.TaskVO;
 import com.mjoys.smart.entity.ConditionGroup;
+import com.mjoys.smart.entity.DialContentVo;
 import com.mjoys.smart.entity.DialResultVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
@@ -30,6 +31,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.apache.commons.io.FileUtils;
@@ -151,7 +153,7 @@ public class TaskManageService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Boolean addTask(TaskDTO taskDTO, List<ConditionGroup> conditionGroups , String whereSql) {
+    public Boolean addTask(TaskDTO taskDTO, List<ConditionGroup> conditionGroups , String whereSql,Integer count) {
         //TODO 待通用底座实现，添加用户信息
         TaskEntity taskEntity = taskDTO.toEntity()
                 .setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_WAIT)
@@ -167,6 +169,7 @@ public class TaskManageService {
         List<TaskDetailEntity> taskDetailList = new ArrayList<>();
         //判断质检对象
         if (taskEntity.getQcObject() ==BusinessConstants.TaskConstants.AI_QC_Object){
+            //TODO分批获取
             dialResultVos = fieldMetadataFeignClient.queryAiDialResult(whereSql, BusinessConstants.SecurityConstants.FROM_IN);
             taskDetailList = generateTaskDetailList(dialResultVos, taskEntity);
         }else if (taskEntity.getQcObject() == BusinessConstants.TaskConstants.MANUAL_QC_Object){
@@ -177,14 +180,18 @@ public class TaskManageService {
         taskDetailService.saveBatch(taskDetailList);
         //获取话单id集合（后续用来获取每个话单对应的录音文本）
         List<Integer> dialIdList = dialResultVos.stream().map(dialResultVo -> dialResultVo.getId()).collect(Collectors.toList());
-        //获取任务详情id集合
-        List<Long> taskDetailIds = taskDetailList.stream().map(taskDetailEntity -> taskDetailEntity.getId()).collect(Collectors.toList());
+        //获取任务详情res_id、id集合
+        Map<Integer, Long> taskDetailMap = taskDetailList.stream().collect(Collectors.toMap(TaskDetailEntity::getResId, TaskDetailEntity::getId));
+        List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = new ArrayList<>();
         //如果是人工质检，直接返回。
         if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE){
             return true;
         }
+        Integer pageCount = (int) Math.ceil((double) count / BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT);
+
         if (taskEntity.getQcObject() ==BusinessConstants.TaskConstants.AI_QC_Object){
             //TODO根据taskDetailIds批量获取Ai转人工的录音文本
+            dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, dialIdList, taskEntity, taskDetailMap, dialBatchQualityCheckRequests);
         }else{
             //TODO根据taskDetailIds批量获取人工外呼录音文本
         }
@@ -192,6 +199,24 @@ public class TaskManageService {
 
         return true;
     }
+    public List<DialBatchQualityCheckRequest> getDialBatchQualityCheckRequests(Integer pageCount,List<Integer> dialIdList, TaskEntity taskEntity, Map<Integer, Long> taskDetailMap,List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests) {
+        for (int i = 0; i < pageCount; i++){
+            //分批获取录音文本
+            List<DialContentVo> dialContentVos = fieldMetadataFeignClient.queryBatchAiDialContent(dialIdList, i,
+                    BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT,
+                    BusinessConstants.SecurityConstants.FROM_IN);
+            //根据话单id找到对应的任务详情id
+            dialContentVos.stream().forEach(dialContentVo -> {
+                Long taskDetailId = taskDetailMap.get(dialContentVo.getDialId());
+                DialBatchQualityCheckRequest dialBatchQualityCheckRequest = new DialBatchQualityCheckRequest().setTaskId(taskEntity.getId())
+                        .setTaskDetailId(taskDetailId)
+                        .setDialContentVo(dialContentVo);
+                dialBatchQualityCheckRequests.add(dialBatchQualityCheckRequest);
+            });
+        }
+        return dialBatchQualityCheckRequests;
+    }
+
     public List<TaskDetailEntity> generateTaskDetailList(List<DialResultVo> dialResultVos, TaskEntity taskEntity) {
         List<TaskDetailEntity> taskDetailList = new ArrayList<>();
         if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.AI_QC_TYPE){

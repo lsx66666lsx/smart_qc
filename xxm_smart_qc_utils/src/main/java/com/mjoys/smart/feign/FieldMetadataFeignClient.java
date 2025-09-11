@@ -77,4 +77,15 @@ public interface FieldMetadataFeignClient {
     @GetMapping("/v1/qcSmart/queryAiDialContent")
     DialContentVo queryAiDialContent(@RequestParam("dialId") Integer dialId,
                                      @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
+    /**
+     * 批量获取某任务筛选的AI转人工数据内容
+     * @param
+     * @param form
+     * @return
+     */
+    @GetMapping("/v1/qcSmart/queryBatchAiDialContent")
+    List<DialContentVo> queryBatchAiDialContent(@RequestParam("dialIdList") List<Integer> dialIdList,
+                                          @RequestParam("page") Integer page,
+                                          @RequestParam("pageSize") Integer pageSize,
+                                          @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 }

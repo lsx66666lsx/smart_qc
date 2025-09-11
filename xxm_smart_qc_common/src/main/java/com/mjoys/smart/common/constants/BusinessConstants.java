@@ -44,6 +44,7 @@ public class BusinessConstants {
     public final class TaskDetailConstants {
         //每个任务可以存储任务详情的最大数量
         public static final Integer TASK_DETAIL_Max_DATA_COUNT = 10000;
+        public static final Integer TASK_DETAIL_QUERY_BATCH_COUNT = 2000;
         //质检类型（0-AI质检，1-人工质检）
         public static final Integer AI_QC_TYPE = 0;
         public static final Integer MANUAL_QC_TYPE = 1;

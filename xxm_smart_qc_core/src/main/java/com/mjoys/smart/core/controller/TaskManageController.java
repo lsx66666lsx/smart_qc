@@ -148,7 +148,7 @@ public class TaskManageController {
         if (count>BusinessConstants.TaskDetailConstants.TASK_DETAIL_Max_DATA_COUNT){
             return MessageBeanT.fail("数据量超出最大值");
         }
-        Boolean result = taskManageService.addTask(taskDTO, conditionGroups, whereSql);
+        Boolean result = taskManageService.addTask(taskDTO, conditionGroups, whereSql,count);
         if ( !result){
             log.error("新建质检任务{}失败",taskDTO.getTaskName());
             return MessageBeanT.fail("新建质检任务失败");
