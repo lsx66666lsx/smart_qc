@@ -115,4 +115,15 @@ public class TaskDetailManageService {
         boolean success = taskDetailService.updateBatchById(taskDetailList);
         return success;
     }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void updateBatchFailTaskDetail(Map<Integer, Long> map) {
+        List<TaskDetailEntity> taskDetailList = map.entrySet().stream()
+                .map(entry -> new TaskDetailEntity()
+                        .setId(entry.getValue())
+                        .setTaskId(entry.getKey())
+                        .setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL))
+                .collect(Collectors.toList());
+        taskDetailService.updateBatchById(taskDetailList);
+    }
 }

@@ -3,8 +3,8 @@ package com.mjoys.smart.core.mq.consumer;
 import com.alibaba.fastjson.JSON;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.core.dto.AiSmartQcMsg;
+import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailResultManageService;
-import com.mjoys.smart.core.service.db.TaskDetailResultService;
 import com.mjoys.smart.entity.RuleCheckResult;
 import com.mjoys.smart.utils.DifyUtil;
 import jakarta.annotation.Resource;
@@ -18,12 +18,13 @@ import java.util.Map;
 
 /**
  * 对AI外呼或人工外呼数据进行AI质检(处理数据追加)
+ * 重试按钮
  */
 @Slf4j
 @Component
 @RocketMQMessageListener(
         topic = RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
-        consumerGroup = "qc-smart-consumer-group"
+        consumerGroup = "dial-quality-check-consumer-group"
 )
 public class DialQualityCheckListener implements RocketMQListener<String> {
 
@@ -33,13 +34,46 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
     @Resource
     private TaskDetailResultManageService taskDetailResultManageService;
 
+    @Resource
+    private TaskDetailManageService taskDetailManageService;
     @Override
     public void onMessage(String message) {
         log.info("DialQualityCheckListener收到AI质检的数据信息msg:{}", message);
+        //获取追加或重试数据的信息
         AiSmartQcMsg aiSmartQcMsg = JSON.parseObject(message, AiSmartQcMsg.class);
         Map<Integer, Long> map = aiSmartQcMsg.getMap();
         Integer dialId = aiSmartQcMsg.getDialId();
-        List<RuleCheckResult> ruleCheckResults = difyUtil.dialogAgent(aiSmartQcMsg.getContent());
+
+        List<RuleCheckResult> ruleCheckResults = null;
+        int maxRetries = 3;
+        int retryCount = 0;
+
+        // 重试机制
+        while (retryCount < maxRetries) {
+            try {
+                ruleCheckResults = difyUtil.dialogAgent(aiSmartQcMsg.getContent());
+                if (ruleCheckResults != null) {
+                    break; // 成功获取结果，跳出循环
+                }
+            } catch (Exception e) {
+                log.warn("话单{}第{}次调用difyUtil.dialogAgent失败，错误信息：{}",dialId ,retryCount + 1, e.getMessage());
+                retryCount++;
+                if (retryCount < maxRetries) {
+                    try {
+                        Thread.sleep(1000 * retryCount);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (ruleCheckResults == null) {
+            log.error("调用difyUtil.dialogAgent失败，已重试{}次，话单ID：{}", maxRetries, dialId);
+            taskDetailManageService.updateBatchFailTaskDetail(map);
+        }
+
         log.info("话单：{}进行AI质检完成",dialId);
         taskDetailResultManageService.updateQcResult(map, ruleCheckResults);
         log.info("话单：{}更新质检详情以及保存该话单质检结果{}操作执行成功",dialId,ruleCheckResults);
