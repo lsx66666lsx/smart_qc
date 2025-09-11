@@ -157,6 +157,7 @@ public class TaskManageService {
         //TODO 待通用底座实现，添加用户信息
         TaskEntity taskEntity = taskDTO.toEntity()
                 .setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_WAIT)
+                .setUserId(taskDTO.getUserId())
                 .setCreatedBy("admin");
         taskService.save(taskEntity);
         //将条件表达式进行保存，并注意进行拼接为字符串

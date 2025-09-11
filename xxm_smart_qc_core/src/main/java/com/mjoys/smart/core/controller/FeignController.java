@@ -59,20 +59,18 @@ public class FeignController {
             throw new RuntimeException("生成查询条件失败");
         }
         log.info("条件SQL拼接完成,拼接结果为：{}",result);
-        // 去除WHERE关键字，MP会自动添加
-        String conditionSql = result.replaceFirst("(?i)WHERE", "").trim();
         DialCountVo dialResultCountVo=null;
         if(qcObject==BusinessConstants.TaskConstants.AI_QC_Object){
             log.info("开始远程调用manage接口查询AI转人工的数据总量");
-            dialResultCountVo = fieldMetadataFeignClient.queryAiDialCount(conditionSql, form);
+            dialResultCountVo = fieldMetadataFeignClient.queryAiDialCount(result, form);
             //测试用例（没有问题）
 //            List<DialResultVo> dialResultVos = fieldMetadataFeignClient.queryAiDialResult(conditionSql, form);
 //            DialContentVo dialContentVo = fieldMetadataFeignClient.queryAiDialContent(dialResultVos.get(0).getId(), form);
             log.info("远程调用manage接口查询AI转人工的数据总量为{}",dialResultCountVo.getCount());
         }else if(qcObject==BusinessConstants.TaskConstants.MANUAL_QC_Object) {
             log.info("开始远程调用manage接口查询人工外呼的数据总量");
-            dialResultCountVo = fieldMetadataFeignClient.queryCrmDialCount(conditionSql, form);
-            List<DialResultVo> dialResultVos = fieldMetadataFeignClient.queryCrmDialResult(conditionSql, form);
+            dialResultCountVo = fieldMetadataFeignClient.queryCrmDialCount(result, form);
+            List<DialResultVo> dialResultVos = fieldMetadataFeignClient.queryCrmDialResult(result, form);
             log.info("远程调用manage接口查询人工外呼的数据总量为{}",dialResultCountVo.getCount());
         }
         return MessageBeanT.success(dialResultCountVo);

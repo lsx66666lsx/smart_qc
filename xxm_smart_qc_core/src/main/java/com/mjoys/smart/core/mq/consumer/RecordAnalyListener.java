@@ -3,6 +3,7 @@ package com.mjoys.smart.core.mq.consumer;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
+import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.springframework.stereotype.Component;
 
 /**
@@ -14,5 +15,9 @@ import org.springframework.stereotype.Component;
         topic = RocketmqConstant.RECORD_ANALY_TOPIC,
         consumerGroup = "record-analy-consumer-group"
 )
-public class RecordAnalyListener {
+public class RecordAnalyListener implements RocketMQListener<String> {
+    @Override
+    public void onMessage(String s) {
+
+    }
 }

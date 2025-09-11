@@ -84,8 +84,8 @@ public class FieldMetadataManageService {
                 whereSql.append(" AND (").append(String.join(" OR ", groupConditions)).append(")");
             }
         }
-
-        return whereSql.toString();
+        // 去除WHERE关键字，MP会自动添加
+        return whereSql.toString().replaceFirst("(?i)WHERE", "").trim();
     }
 
     /**
