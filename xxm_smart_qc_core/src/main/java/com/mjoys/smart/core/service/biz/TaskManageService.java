@@ -117,7 +117,7 @@ public class TaskManageService {
             taskConditionGroupService.removeByIds(conditionGroupIds);
         }
 
-        if (taskService.getById(id).getQcObject() == 2) {
+        if (taskService.getById(id).getQcObject().equals(BusinessConstants.TaskConstants.UPLOAD_QC_Object)) {
             //根据任务id获取录音文件路径
             String recordFile = taskDetailManageService.getRecordFile(Long.valueOf(id));
             //删除录音文件
@@ -157,11 +157,13 @@ public class TaskManageService {
     /**
      * 根据taskQueryDTO分页查询任务列表
      * @param taskQueryDTO
-     * @return
+     * @return 符合条件的taskQueryVO集合
      */
     public List<TaskQueryVO> getTasks(TaskQueryDTO taskQueryDTO) {
+        //构造分页对象并设置按更新时间倒序排序
         Page<TaskEntity> page = new Page<>(taskQueryDTO.getPage(), taskQueryDTO.getPageSize());
         page.addOrder(new OrderItem().setColumn("update_time").setAsc(false));
+        //根据DTO中的非空字段动态构造查询条件
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
                 .like(taskQueryDTO.getId() != null, TaskEntity::getId, taskQueryDTO.getId())
                 .like(StringUtils.isNotBlank(taskQueryDTO.getTaskDes()), TaskEntity::getTaskDes, taskQueryDTO.getTaskDes())
@@ -174,19 +176,42 @@ public class TaskManageService {
         if (records.isEmpty()) {
             return Collections.emptyList();
         }
+        //将任务实体转换为VO对象，并补充模型名称和质检统计信息
         List<TaskQueryVO> taskQueryVOList =  records.stream().map(taskEntity -> {
             TaskQueryVO taskQueryVO = new TaskQueryVO();
+            //获取模型名称
             String modelNameById = modelManageService.getModelNameById(taskEntity.getModelId());
-            List<Map<String, Object>> results = taskDetailManageService.countByQcAiStatus(taskEntity.getId());
-            if (results == null) {
-                results = Collections.emptyList();
+
+
+            Integer qcedCount = 0;
+            Integer totalCount = 0;
+            //获得已质检数和总数
+            if(taskQueryDTO.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)){
+                LocalDateTime startTime = LocalDateTime.of(1970, 1, 1, 0, 0, 0);
+                LocalDateTime endTime = LocalDateTime.of(2999, 12, 31, 23, 59, 59);
+                List<Map<String, Object>> results = taskDetailService.listMapsByTaskIds(Collections.singletonList(taskEntity.getId()),startTime, endTime);
+                //将统计结果转换为Map，key为人工质检状态，value为数量
+                Map<Integer, Long> collect = results.stream().collect(Collectors.toMap(
+                        map -> (Integer)map.get("qc_crm_status"),
+                        map -> ((Number)map.get("count")).longValue())
+                );
+                qcedCount = collect.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH, 0L).intValue() ;
+                totalCount = collect.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING, 0L).intValue() + qcedCount;
+            } else {
+                //统计该任务下不同AI质检状态的数量
+                List<Map<String, Object>> results = taskDetailManageService.countByQcAiStatus(taskEntity.getId());
+                if (results == null) {
+                    results = Collections.emptyList();
+                }
+                //将统计结果转换为Map，key为AI质检状态，value为数量
+                Map<Integer, Long> collect = results.stream().collect(Collectors.toMap(
+                        map -> (Integer)map.get("qc_ai_status"),
+                        map -> ((Number)map.get("count")).longValue())
+                );
+                qcedCount = collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH, 0L).intValue() ;
+                totalCount = collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING, 0L).intValue() + collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL, 0L).intValue() + qcedCount;
             }
-            Map<Integer, Long> collect = results.stream().collect(Collectors.toMap(
-                    map -> (Integer)map.get("qc_ai_status"),
-                    map -> ((Number)map.get("count")).longValue())
-            );
-            Integer qcedCount = collect.getOrDefault(1, 0L).intValue();
-            Integer totalCount = collect.getOrDefault(0, 0L).intValue() + qcedCount;
+            //计算质检百分比
             taskQueryVO.setQcPercent(totalCount > 0 ? qcedCount.doubleValue() / totalCount.doubleValue() : 0.0);
             BeanUtil.copyProperties(taskEntity, taskQueryVO);
             taskQueryVO.setModelName(modelNameById);
@@ -195,6 +220,7 @@ public class TaskManageService {
             taskQueryVO.setManualStatus(qcedCount.equals(totalCount) && totalCount > 0 ? 1 : 0);
             return taskQueryVO;
         }).toList();
+        //根据 manualStatus 筛选任务列表
         if(taskQueryDTO.getManualStatus()!= null){
             taskQueryVOList = taskQueryVOList.stream().filter(taskQueryVO -> taskQueryVO.getManualStatus().equals(taskQueryDTO.getManualStatus())).toList();
         }
