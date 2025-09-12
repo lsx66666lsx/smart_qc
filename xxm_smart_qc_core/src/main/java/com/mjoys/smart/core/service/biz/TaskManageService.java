@@ -93,8 +93,8 @@ public class TaskManageService {
                 .set(TaskEntity::getUserId, taskDTO.getUserId())
                 .set(TaskEntity::getIsAdditional, taskDTO.getIsAdditional())
                 .set(TaskEntity::getUpdateTime, LocalDateTime.now())
-                .eq(TaskEntity::getId, taskDTO.getId());
-
+                .eq(TaskEntity::getId, taskDTO.getId())
+                .set(TaskEntity::getQcStatus,taskDTO.getQcStatus());
         return taskService.update(updateWrapper);
     }
 
@@ -375,5 +375,12 @@ public class TaskManageService {
             return false;
         }
         return true;
+    }
+
+    public void updateBatchTask(List<Integer> aiQcTaskIdAndQCStatus,Integer qcStatus) {
+        Boolean b = taskService.updateBatchTask(aiQcTaskIdAndQCStatus, qcStatus);
+        if (!b){
+            log.error("更新任务状态失败");
+        }
     }
 }

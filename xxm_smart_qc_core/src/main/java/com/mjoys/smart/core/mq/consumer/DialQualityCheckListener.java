@@ -1,10 +1,12 @@
 package com.mjoys.smart.core.mq.consumer;
 
 import com.alibaba.fastjson.JSON;
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.core.dto.AiSmartQcMsg;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailResultManageService;
+import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.entity.RuleCheckResult;
 import com.mjoys.smart.utils.DifyUtil;
 import jakarta.annotation.Resource;
@@ -23,7 +25,7 @@ import java.util.Map;
 @Slf4j
 @Component
 @RocketMQMessageListener(
-        topic = RocketmqConstant.AI_DIAL_DATA_ADDITIONAL_TEST_TOPIC,
+        topic = RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
         consumerGroup = "dial-quality-check-consumer-group"
 )
 public class DialQualityCheckListener implements RocketMQListener<String> {
@@ -36,6 +38,9 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
 
     @Resource
     private TaskDetailManageService taskDetailManageService;
+
+    @Resource
+    private TaskManageService taskManageService;
     @Override
     public void onMessage(String message) {
         log.info("DialQualityCheckListener收到AI质检的数据信息msg:{}", message);
@@ -76,6 +81,8 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
 
         log.info("话单：{}进行AI质检完成",dialId);
         taskDetailResultManageService.updateQcResult(map, ruleCheckResults);
+        //将原先任务完成因数据追加后改为进行中的数据，重新改为已完成
+        taskManageService.updateBatchTask(aiSmartQcMsg.getAiQcTaskIdAndQCStatus(), BusinessConstants.TaskConstants.TASK_STATUS_FINISH);
         log.info("话单：{}更新质检详情以及保存该话单质检结果{}操作执行成功",dialId,ruleCheckResults);
     }
 }

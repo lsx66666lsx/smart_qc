@@ -67,8 +67,12 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
         if (taskList.size()==0){
             log.info("没有AI质检任务");
         }
+        //存储组装后的任务详情
         List<TaskDetailEntity> taskDetailList = new ArrayList<>();
+        //符合条件并且是AI质检
         List<Integer> aiQcTaskIdList = new ArrayList<>();
+        //符合条件、AI之间、并且已有数据全部质检完成（修改状态）
+        List<Integer> aiQcTaskIdAndQCStatus = new ArrayList<>();
         for (TaskEntity task : taskList) {
             //判断该任务中的任务详情数据量是否达到最大值
             Integer count =taskDetailManageService.countByTaskId(task.getId());
@@ -99,6 +103,9 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
             if (task.getQcType()== BusinessConstants.TaskConstants.AI_QC_Object){
                 aiQcTaskIdList.add(task.getId());
             }
+            if (task.getQcStatus()==BusinessConstants.TaskConstants.TASK_STATUS_FINISH){
+                aiQcTaskIdAndQCStatus.add(task.getId());
+            }
             //将符合条件的任务添加进集合
             taskDetailList.add(taskDetailEntity);
         }
@@ -108,6 +115,8 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
         }
         //将符合条件的任务生成对应的任务详情并存储到数据库中
         Boolean saveBatch =taskDetailManageService.saveBatch(taskDetailList);
+        //批量更新任务状态
+        taskManageService.updateBatchTask(aiQcTaskIdAndQCStatus,BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
         //需要AI质检的任务id和任务详情id
         Map<Integer, Long> map = new HashMap<>();
         taskDetailList.stream().forEach(taskDetailEntity -> {
@@ -121,7 +130,7 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
         try {
             rocketMQTemplate.send(RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
                     MessageBuilder
-                            .withPayload(new AiSmartQcMsg(dialId,map, content))
+                            .withPayload(new AiSmartQcMsg(dialId,map, content,aiQcTaskIdAndQCStatus))
                             .build()
             );
         } catch (Exception e) {

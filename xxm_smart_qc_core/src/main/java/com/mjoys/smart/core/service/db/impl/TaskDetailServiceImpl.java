@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
@@ -92,6 +93,15 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
     @Override
     public List<Map<String, Object>> countByQcAiStatus(Integer taskId) {
         return taskDetailMapper.countByQcAiStatus(taskId);
+    }
+
+    @Override
+    public List<TaskDetailEntity> getTaskDetailByQCStatus(Integer taskId,Integer qcAiStatus) {
+        QueryWrapper<TaskDetailEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("task_id", taskId)
+                .eq("qc_ai_status", qcAiStatus);
+        List<TaskDetailEntity> list = list(queryWrapper);
+        return list;
     }
 }
 

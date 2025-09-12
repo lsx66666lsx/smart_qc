@@ -3,7 +3,10 @@ package com.mjoys.smart.core.mq.consumer;
 import com.alibaba.fastjson2.JSON;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
+import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
+import com.mjoys.smart.core.service.biz.TaskDetailManageService;
+import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.entity.QualityCheckResult;
 import com.mjoys.smart.core.service.biz.AsyncDifyBatchService;
 import jakarta.annotation.Resource;
@@ -24,6 +27,12 @@ import java.util.concurrent.CompletableFuture;
 public class DialBatchQualityCheckListener implements RocketMQListener<String> {
     @Resource
     private AsyncDifyBatchService asyncDifyBatchService;
+
+    @Resource
+    private TaskDetailManageService taskDetailManageService;
+
+    @Resource
+    private TaskManageService taskManageService;
     public void onMessage(String message) {
         //TODO任务中的所有任务详情
         log.info("DialBatchQualityCheckListener接收到质检数据 {}", message);
@@ -46,7 +55,11 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
                     return list;
                 })
                 .thenAccept(resultList -> {
-                    //判断每个质检任务详情数据是否执行成功，将执行成功的质检结果进行存储，失败的就更新质检详情任务状态字段
+                    //判断该任务下的所有任务详情是否都是质检完成，是的话修改任务状态为已完成
+                    Integer taskId = resultList.get(0).getTaskId();
+                    if(taskDetailManageService.getTaskDetailByQCStatus(taskId,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL)){
+                        taskManageService.updateTask(new TaskDTO().setId(taskId).setQcStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH));
+                    }
                     log.info("累计处理任务{}条", resultList.size());
                 })
                 .exceptionally(ex -> {

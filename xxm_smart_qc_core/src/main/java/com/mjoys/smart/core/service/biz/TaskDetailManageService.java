@@ -147,7 +147,18 @@ public class TaskDetailManageService {
                 .collect(Collectors.toList());
         taskDetailService.updateBatchById(taskDetailList);
     }
-
+    /**
+     * 根据质检状态查询数据
+     * @param taskId
+     * @return
+     */
+    public Boolean getTaskDetailByQCStatus(Integer taskId, Integer qcAiStatus) {
+        List<TaskDetailEntity> taskDetailList=taskDetailService.getTaskDetailByQCStatus(taskId,qcAiStatus);
+        if (taskDetailList==null||taskDetailList.isEmpty()){
+            return true;
+        }
+        return false;
+    }
     public Integer countByTaskId(Integer taskId) {
         Integer count=taskDetailService.countByTaskId(taskId);
         return count;
@@ -155,4 +166,6 @@ public class TaskDetailManageService {
     public List<Map<String, Object>> countByQcAiStatus(Integer taskId) {
         return taskDetailService.countByQcAiStatus(taskId);
     }
+
+
 }

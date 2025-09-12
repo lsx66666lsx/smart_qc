@@ -9,4 +9,6 @@ import java.util.List;
 public interface TaskService extends IService<TaskEntity> {
 
     List<TaskEntity> getAdditionalTask(Integer qcObject);
+
+    Boolean updateBatchTask(List<Integer> aiQcTaskIdAndQCStatus, Integer qcStatus);
 }
