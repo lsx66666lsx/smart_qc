@@ -279,6 +279,8 @@ public class TaskManageService {
         rocketMQTemplate.asyncSend(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, dialBatchQualityCheckRequests, new SendCallback() {
             @Override
             public void onSuccess(SendResult sendResult) {
+                taskEntity.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
+                taskService.saveOrUpdate(taskEntity);
                 log.info("发送质检任务{}消息成功", taskEntity.getTaskName());
             }
 
