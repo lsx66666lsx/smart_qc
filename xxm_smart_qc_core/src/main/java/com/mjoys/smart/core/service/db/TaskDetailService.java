@@ -17,9 +17,6 @@ public interface TaskDetailService extends IService<TaskDetailEntity> {
 
     String getRecordFile(Long id);
 
-    String  getRecordFileByResId(Integer resId);
-
-    String getRecordFileByResIdFromLog(Integer resId);
 
     List<Map<String, Object>> listMapsByTaskIds( List<Integer> taskIds, LocalDateTime startTime, LocalDateTime endTime);
 

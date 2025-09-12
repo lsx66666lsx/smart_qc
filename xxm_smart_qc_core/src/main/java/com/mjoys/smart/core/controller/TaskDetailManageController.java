@@ -68,21 +68,11 @@ public class TaskDetailManageController {
         switch (taskDetailDTO.getQcType()) {
             case 0 -> {
                 //TODO 根据任务详情中通话记录id去t_dial_result表中查询录音文件存储位置
-                String recordFilePath = taskDetailManageService.getRecordFileByResId(taskDetail.getResId());
-                if(StringUtils.isBlank(recordFilePath)){
-                    log.error("录音文件不存在");
-                    return MessageBeanT.fail("录音文件不存在");
-                }
-                return MessageBeanT.success(recordFilePath);
+                 return null;
             }
             case 1 -> {
                 //TODO 根据任务详情中通话记录id去t_crm_call_log表中查询录音文件存储位置
-                String recordFilePath = taskDetailManageService.getRecordFileByResIdFromLog(taskDetail.getResId());
-                if(StringUtils.isBlank(recordFilePath)){
-                    log.error("录音文件不存在");
-                    return MessageBeanT.fail("录音文件不存在");
-                }
-                return MessageBeanT.success(recordFilePath);
+                return null;
             }
             case 2 -> {
                 String recordFilePath =taskDetailManageService.getRecordFile(taskDetailDTO.getId());

@@ -6,12 +6,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
-import com.mjoys.smart.core.mapper.CrmCallLogMapper;
-import com.mjoys.smart.core.mapper.DialResultMapper;
 import com.mjoys.smart.core.mapper.RecordAnalyMapper;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.mapper.TaskDetailMapper;
@@ -33,11 +30,6 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
     private TaskDetailMapper taskDetailMapper;
     @Autowired
     private RecordAnalyMapper recordAnalyMapper;
-    @Autowired
-    private DialResultMapper dialResultMapper;
-    @Autowired
-    private CrmCallLogMapper crmCallLogMapper;
-
 
 
     @Override
@@ -66,16 +58,6 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
             return null;
         }
         return recordAnalyEntity.getFilePath();
-    }
-
-    @Override
-    public String getRecordFileByResId(Integer resId) {
-        return dialResultMapper.selectCallRecordPathById(resId);
-    }
-
-    @Override
-    public String getRecordFileByResIdFromLog(Integer resId) {
-        return crmCallLogMapper.selectCallRecordPathById(resId);
     }
 
     @Override

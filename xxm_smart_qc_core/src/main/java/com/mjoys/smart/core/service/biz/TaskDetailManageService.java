@@ -44,13 +44,7 @@ public class TaskDetailManageService {
         taskDetailService.remove(queryWrapper);
     }
 
-    public String getRecordFileByResId(Integer resId) {
-        return taskDetailService.getRecordFileByResId(resId);
-    }
 
-    public String getRecordFileByResIdFromLog(Integer resId) {
-        return taskDetailService.getRecordFileByResIdFromLog(resId);
-    }
 
     @Transactional(rollbackFor = Exception.class)
     public Boolean saveBatch(List<TaskDetailEntity> taskDetailList) {
