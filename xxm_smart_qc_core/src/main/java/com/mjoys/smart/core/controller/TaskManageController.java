@@ -76,7 +76,12 @@ public class TaskManageController {
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
         }
-        if(taskManageService.getTaskById(id).getQcStatus() == 1){
+        TaskEntity task = taskManageService.getTaskById(id);
+        if(task == null){
+            log.error("任务不存在");
+            return MessageBeanT.fail("任务不存在");
+        }
+        if(task.getQcStatus() == 1){
             log.error("任务正在执行中,请先将任务暂停");
             return MessageBeanT.fail("任务正在执行中，请先将任务暂停");
         }

@@ -13,9 +13,10 @@ import com.mjoys.smart.core.dto.TaskQueryDTO;
 import com.mjoys.smart.core.dto.TodayQueryDTO;
 import com.mjoys.smart.core.dto.WorkbenchQueryDTO;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
-import com.mjoys.smart.core.entity.TaskDetailEntity;
-import com.mjoys.smart.core.entity.TaskEntity;
+import com.mjoys.smart.core.entity.*;
 import com.mjoys.smart.core.mapper.RecordAnalyMapper;
+import com.mjoys.smart.core.service.db.TaskConditionGroupService;
+import com.mjoys.smart.core.service.db.TaskConditionService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.service.db.TaskService;
 import com.mjoys.smart.core.vo.TaskQueryVO;
@@ -33,7 +34,6 @@ import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.mjoys.smart.core.entity.RecordAnalyEntity;
 
 import java.io.File;
 import java.io.IOException;
@@ -59,6 +59,9 @@ public class TaskManageService {
     @Resource
     private TaskConditionGroupManageService taskConditionGroupManageService;
 
+    @Autowired
+    private TaskConditionGroupService taskConditionGroupService;
+
     @Resource
     private FieldMetadataFeignClient fieldMetadataFeignClient;
 
@@ -67,6 +70,12 @@ public class TaskManageService {
 
     @Autowired
     private ModelManageService modelManageService;
+
+    @Autowired
+    private TaskDetailResultManageService taskDetailResultManageService;
+
+    @Autowired
+    private TaskConditionService taskConditionService;
 
     @Resource
     private RocketMQTemplate rocketMQTemplate;
@@ -85,17 +94,23 @@ public class TaskManageService {
 
     @Transactional(rollbackFor = Exception.class)
     public boolean delTask(Integer id) throws IOException {
-        //TODO 根据任务id删除任务详情结果表中的数据
+        //根据任务id删除任务详情结果表中的数据
+        taskDetailResultManageService.delByTaskId(id);
 
-        //TODO 根据任务id删除任务详情表中的数据
+        //根据任务id删除任务详情表中的数据
         taskDetailManageService.delTaskDetailsByTaskId(id);
 
-        //TODO 根据任务id获取对应任务规则组表的id集合
+        //根据任务id获取对应任务规则组表的id集合
+        List<Integer> conditionGroupIds = taskConditionGroupManageService.getConditionGroupsByTaskId(id).stream().map(TaskConditionGroupEntity::getId).toList();
 
+        if(!conditionGroupIds.isEmpty()){
+            //根据id集合批量删除任务规则
+            taskConditionService.remove(new LambdaQueryWrapper<TaskConditionEntity>().in(TaskConditionEntity::getConditionGroupId, conditionGroupIds));
 
-        //TODO 根据id集合批量删除任务规则
+            //根据id删除任务规则组
+            taskConditionGroupService.removeByIds(conditionGroupIds);
+        }
 
-        //TODO 根据任务id删除任务规则组
         if (taskService.getById(id).getQcObject() == 2) {
             //根据任务id获取录音文件路径
             String recordFile = taskDetailManageService.getRecordFile(Long.valueOf(id));

@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.entity.TaskDetailResultEntity;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
@@ -54,5 +55,10 @@ public class TaskDetailResultManageService {
             return true;
         }
         return taskDetailResultService.saveBatch(resultList);
+    }
+
+    public void delByTaskId(Integer id) {
+        taskDetailResultService.remove(new LambdaQueryWrapper<TaskDetailResultEntity>()
+                .eq(TaskDetailResultEntity::getTaskId, id));
     }
 }

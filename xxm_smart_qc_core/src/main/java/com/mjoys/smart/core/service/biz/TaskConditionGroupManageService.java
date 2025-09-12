@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.enums.CodeEnum;
@@ -20,10 +21,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -161,5 +159,10 @@ public class TaskConditionGroupManageService {
         String[] values = value.split(",");
         callRange = callRange + fieldLabelCn + operatorLabel + value;
         return callRange;
+    }
+
+    public List<TaskConditionGroupEntity> getConditionGroupsByTaskId(Integer taskId) {
+        return ruleConditionGroupService.list(new LambdaQueryWrapper<TaskConditionGroupEntity>()
+                .eq(TaskConditionGroupEntity::getTaskId, taskId));
     }
 }
