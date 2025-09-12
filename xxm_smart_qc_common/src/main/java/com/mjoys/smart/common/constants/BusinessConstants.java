@@ -29,16 +29,22 @@ public class BusinessConstants {
         public static final String FROM_IN = "in";
     }
     public final class TaskConstants {
+        //质检任务对象（0-人机协同录音，1-人工外呼录音，2-手动上传录音）
         public static final Integer AI_QC_Object = 0;
         public static final Integer MANUAL_QC_Object = 1;
         public static final Integer UPLOAD_QC_Object = 2;
+        //是否追加数据（0-否，1-是）
+        public static final Integer isNotAdditional = 0;
         public static final Integer isAdditional = 1;
         //质检任务状态 0-未开始，1-执行中，2-暂停，3-完成
         public static final Integer TASK_STATUS_WAIT = 0;
         public static final Integer TASK_STATUS_RUNNING = 1;
         public static final Integer TASK_STATUS_STOP = 2;
         public static final Integer TASK_STATUS_FINISH = 3;
+        //质检任务暂停的开始停止标识
         public static final String TASK_START_STOP = "qc:task:start:stop:";
+        //质检任务暂停的开始停止标识的时间
+        public static final Integer TASK_START_STOP_HOUR_TIME= 1;
 
 
     }

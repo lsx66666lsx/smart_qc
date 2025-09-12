@@ -45,6 +45,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import org.apache.commons.io.FileUtils;
@@ -135,7 +136,10 @@ public class TaskManageService {
         boolean update = taskService.lambdaUpdate()
                 .set(TaskEntity::getQcStatus, BusinessConstants.TaskConstants.TASK_STATUS_STOP)
                 .eq(TaskEntity::getId, id).update();
-        redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP+ id).set(BusinessConstants.TaskConstants.TASK_STATUS_STOP);
+        redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP+ id)
+                .set(BusinessConstants.TaskConstants.TASK_STATUS_STOP,
+                        BusinessConstants.TaskConstants.TASK_START_STOP_HOUR_TIME,
+                        TimeUnit.HOURS);
         return update;
     }
 
@@ -347,12 +351,20 @@ public class TaskManageService {
         return taskService.getOne(queryWrapper);
     }
 
+    /**
+     * 查看任务的状态开启还是暂停
+     * @param taskId
+     * @return
+     */
     public Boolean taskStartStop(Integer taskId) {
         RBucket<Integer> bucket = redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId);
         Integer taskQCStatus = bucket.get();
         if (taskQCStatus == null){
             Integer qcStatus = taskService.getById(taskId).getQcStatus();
-            redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).set(qcStatus);
+            redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).
+                    set(BusinessConstants.TaskConstants.TASK_STATUS_STOP,
+                    BusinessConstants.TaskConstants.TASK_START_STOP_HOUR_TIME,
+                    TimeUnit.HOURS);
             taskQCStatus=qcStatus;
         }
         if (taskQCStatus.equals(BusinessConstants.TaskConstants.TASK_STATUS_STOP)){
