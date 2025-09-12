@@ -63,6 +63,7 @@ public class TaskManageController {
             log.error("任务不存在");
             return MessageBeanT.fail("任务不存在");
         }
+        //TODO 获取当前登录用户
         log.info("用户：{} 编辑id为{}的任务", "admin", taskDTO.getId());
         return taskManageService.updateTask(taskDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新任务失败");
     }
@@ -85,6 +86,7 @@ public class TaskManageController {
             log.error("任务正在执行中,请先将任务暂停");
             return MessageBeanT.fail("任务正在执行中，请先将任务暂停");
         }
+        // TODO 获取当前登录用户
         log.info("用户：{} 删除id为{}的任务", "admin", id);
         return taskManageService.delTask(id) ? MessageBeanT.success() : MessageBeanT.fail("删除任务失败");
     }

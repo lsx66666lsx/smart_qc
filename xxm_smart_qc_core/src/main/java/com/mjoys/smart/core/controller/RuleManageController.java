@@ -63,6 +63,7 @@ public class RuleManageController {
             log.error("规则不存在");
             return MessageBeanT.fail("规则不存在");
         }
+        // TODO 获取当前登录用户
         log.info("用户：{}删除id为{}的质检规则", "admin", id);
         return ruleManageService.deleteRuleById(id)? MessageBeanT.success() : MessageBeanT.fail("删除规则失败");
     }
@@ -97,6 +98,7 @@ public class RuleManageController {
             log.error("规则编号已存在");
             return MessageBeanT.fail("规则编号已存在");
         }
+        // TODO 获取当前登录用户
         log.info("用户：{}编辑id为{}的质检规则", "admin", ruleDTO.getId());
         return ruleManageService.updateRule(ruleDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新质检规则失败");
     }

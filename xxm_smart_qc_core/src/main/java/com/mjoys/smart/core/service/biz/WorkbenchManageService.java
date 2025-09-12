@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.WorkbenchQueryDTO;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.vo.WorkbenchVO;
@@ -34,8 +35,8 @@ public class WorkbenchManageService {
                 if (qcCrmStatusMap == null) {
                     qcCrmStatusMap = Collections.emptyMap();
                 }
-                Long remainCallCount = qcCrmStatusMap.getOrDefault(0, 0L);
-                Long qcedCallCount = qcCrmStatusMap.getOrDefault(1, 0L);
+                Long remainCallCount = qcCrmStatusMap.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING, 0L);
+                Long qcedCallCount = qcCrmStatusMap.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH, 0L);
                 workbenchVO.setRemainCallCount(remainCallCount.intValue());
                 workbenchVO.setQcedCallCount(qcedCallCount.intValue());
                 Long callTotalCount = remainCallCount + qcedCallCount;
