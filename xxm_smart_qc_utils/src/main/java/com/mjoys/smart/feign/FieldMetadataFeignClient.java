@@ -1,10 +1,7 @@
 package com.mjoys.smart.feign;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.entity.DialContentVo;
-import com.mjoys.smart.entity.DialCountVo;
-import com.mjoys.smart.entity.DialResultVo;
-import com.mjoys.smart.entity.UacUserSmartVo;
+import com.mjoys.smart.entity.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
@@ -88,4 +85,8 @@ public interface FieldMetadataFeignClient {
                                           @RequestParam("page") Integer page,
                                           @RequestParam("pageSize") Integer pageSize,
                                           @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
+
+    @GetMapping("/v1/qcSmart/queryAiDialRecordFilePath")
+    DialFilePathVo queryAiDialRecordFilePath(@RequestParam("dialId") Integer dialId,
+                                             @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 }

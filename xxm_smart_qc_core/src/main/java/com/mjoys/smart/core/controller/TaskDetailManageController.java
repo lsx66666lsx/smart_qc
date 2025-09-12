@@ -7,6 +7,9 @@ import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.service.biz.RecordAnalyManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.vo.TaskDetailVO;
+import com.mjoys.smart.entity.DialFilePathVo;
+import com.mjoys.smart.feign.FieldMetadataFeignClient;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +26,9 @@ public class TaskDetailManageController {
 
     @Autowired
     private RecordAnalyManageService recordAnalyManageService;
+
+    @Resource
+    private FieldMetadataFeignClient fieldMetadataFeignClient;
     /**
      * 分页查询任务详情列表
      * @param taskDetailDTO
@@ -54,23 +60,16 @@ public class TaskDetailManageController {
             log.error("任务详情id不能为空");
             return MessageBeanT.fail("任务详情id不能为空");
         }
-        if(taskDetailDTO.getQcType() == null){
-            log.error("质检类型不能为空");
-            return MessageBeanT.fail("质检类型不能为空");
-        }
-        if(taskDetailDTO.getQcObject() == null){
-            log.error("质检对象不能为空");
-            return MessageBeanT.fail("质检对象不能为空");
-        }
         TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(taskDetailDTO.getId());
         if( taskDetail== null){
             log.error("任务详情不存在");
             return MessageBeanT.fail("任务详情不存在");
         }
-        switch (taskDetailDTO.getQcType()) {
+        switch (taskDetail.getQcType()) {
             case 0 -> {
                 //TODO 根据任务详情中通话记录id去t_dial_result表中查询录音文件存储位置
-                 return null;
+                DialFilePathVo dialFilePathVo = fieldMetadataFeignClient.queryAiDialRecordFilePath(taskDetail.getResId(), BusinessConstants.SecurityConstants.FROM_IN);
+                return MessageBeanT.success(dialFilePathVo.getFilePath());
             }
             case 1 -> {
                 //TODO 根据任务详情中通话记录id去t_crm_call_log表中查询录音文件存储位置

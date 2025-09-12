@@ -1,10 +1,13 @@
 package com.mjoys.smart.core.service.db.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
 import com.mjoys.smart.core.mapper.RecordAnalyMapper;
 import com.mjoys.smart.core.service.db.RecordAnalyService;
+import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,12 +21,23 @@ import java.util.List;
 public class RecordAnalyServiceImpl extends ServiceImpl<RecordAnalyMapper, RecordAnalyEntity>
     implements RecordAnalyService{
 
+    @Resource
+    private RecordAnalyMapper recordAnalyMapper;
     @Override
     public List<RecordAnalyEntity> getRecordByDetailId(List<Long> taskDetailList) {
         QueryWrapper<RecordAnalyEntity> queryWrapper = new QueryWrapper<>();
         queryWrapper.in("task_detail_id", taskDetailList);
         List<RecordAnalyEntity> list = list(queryWrapper);
         return list;
+    }
+
+    @Override
+    public String getRecordFile(Long id) {
+        RecordAnalyEntity recordAnalyEntity = recordAnalyMapper.selectOne(new LambdaQueryWrapper<RecordAnalyEntity>().eq(RecordAnalyEntity::getTaskDetailId, id));
+        if(recordAnalyEntity == null){
+            return null;
+        }
+        return recordAnalyEntity.getFilePath();
     }
 }
 

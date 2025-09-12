@@ -28,8 +28,7 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
     implements TaskDetailService {
     @Autowired
     private TaskDetailMapper taskDetailMapper;
-    @Autowired
-    private RecordAnalyMapper recordAnalyMapper;
+
 
 
     @Override
@@ -51,14 +50,7 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
         }
         return BeanUtil.copyToList(records, TaskDetailVO.class);
     }
-    @Override
-    public String getRecordFile(Long id) {
-        RecordAnalyEntity recordAnalyEntity = recordAnalyMapper.selectOne(new LambdaQueryWrapper<RecordAnalyEntity>().eq(RecordAnalyEntity::getTaskDetailId, id));
-        if(recordAnalyEntity == null){
-            return null;
-        }
-        return recordAnalyEntity.getFilePath();
-    }
+
 
     @Override
     public List<Map<String, Object>> listMapsByTaskIds(List<Integer> taskIds, LocalDateTime startTime, LocalDateTime endTime) {

@@ -5,9 +5,11 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.mapper.TaskDetailMapper;
+import com.mjoys.smart.core.service.db.RecordAnalyService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
+import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,8 +28,8 @@ public class TaskDetailManageService {
 
     @Autowired
     private FieldMetadataFeignClient fieldMetadataFeignClient;
-    @Autowired
-    private TaskDetailMapper taskDetailMapper;
+    @Resource
+    private RecordAnalyService recordAnalyService;
 
     public List<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
         List<TaskDetailVO> taskDetailVOList = taskDetailService.getTaskDetailList(taskDetailDTO);
@@ -39,7 +41,7 @@ public class TaskDetailManageService {
     }
 
     public String getRecordFile(Long id) {
-        return taskDetailService.getRecordFile(id);
+        return recordAnalyService.getRecordFile(id);
     }
 
     public void delTaskDetailsByTaskId(Integer id) {
