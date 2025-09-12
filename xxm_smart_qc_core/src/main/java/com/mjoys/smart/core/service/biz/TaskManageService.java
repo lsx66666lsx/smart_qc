@@ -132,9 +132,11 @@ public class TaskManageService {
     }
 
     public boolean stopTask(Integer id) {
-        return taskService.lambdaUpdate()
-                .set(TaskEntity::getQcStatus, 2)
+        boolean update = taskService.lambdaUpdate()
+                .set(TaskEntity::getQcStatus, BusinessConstants.TaskConstants.TASK_STATUS_STOP)
                 .eq(TaskEntity::getId, id).update();
+        redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP+ id).set(BusinessConstants.TaskConstants.TASK_STATUS_STOP);
+        return update;
     }
 
     public void deleteRecordFile(String filePath) throws IOException {
