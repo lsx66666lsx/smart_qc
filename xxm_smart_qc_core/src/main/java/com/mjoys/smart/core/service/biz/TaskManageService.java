@@ -392,7 +392,7 @@ public class TaskManageService {
         if (taskQCStatus == null){
             Integer qcStatus = taskService.getById(taskId).getQcStatus();
             redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).
-                    set(BusinessConstants.TaskConstants.TASK_STATUS_STOP,
+                    set(qcStatus,
                     BusinessConstants.TaskConstants.TASK_START_STOP_HOUR_TIME,
                     TimeUnit.HOURS);
             taskQCStatus=qcStatus;
