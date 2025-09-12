@@ -1,10 +1,10 @@
 package com.mjoys.smart.core.service.biz;
 
-import com.alibaba.druid.sql.ast.statement.SQLSelect;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
+import com.mjoys.smart.core.mapper.TaskDetailMapper;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +22,9 @@ import java.util.stream.Collectors;
 public class TaskDetailManageService {
     @Autowired
     private TaskDetailService taskDetailService;
+    @Autowired
+    private TaskDetailMapper taskDetailMapper;
+
     public List<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
         List<TaskDetailVO> taskDetailVOList = taskDetailService.getTaskDetailList(taskDetailDTO);
         return taskDetailVOList;
@@ -100,12 +103,35 @@ public class TaskDetailManageService {
         return resultMap;
     }
 
-    public Boolean updateBatchTaskDetail(Map<Integer, Long> map) {
+    /**
+     * 针对数据追加的任务详情处理
+     * qcAiStatus=1,map的任务详情执行失败，qcAiStatus=2，map的任务详情执行成功
+     * @param map
+     * @return
+     */
+    public Boolean updateBatchTaskDetailAdditional(Map<Integer, Long> map,Integer qcAiStatus) {
         List<TaskDetailEntity> taskDetailList = map.entrySet().stream()
                 .map(entry -> new TaskDetailEntity()
                         .setId(entry.getValue())
                         .setTaskId(entry.getKey())
-                        .setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH))
+                        .setQcAiStatus(qcAiStatus))
+                .collect(Collectors.toList());
+        boolean success = taskDetailService.updateBatchById(taskDetailList);
+        return success;
+    }
+
+    /**
+     * 针对数据追加的任务详情处理
+     * qcAiStatus=1,map的任务详情执行失败，qcAiStatus=2，map的任务详情执行成功
+     * @param
+     * @return
+     */
+    public Boolean updateBatchTaskDetail(Integer taskId,List<Long> taskDetailIds,Integer qcAiStatus) {
+        List<TaskDetailEntity> taskDetailList = taskDetailIds.stream()
+                .map(taskDetailId -> new TaskDetailEntity()
+                        .setId(taskDetailId)
+                        .setTaskId(taskId)
+                        .setQcAiStatus(qcAiStatus))
                 .collect(Collectors.toList());
         boolean success = taskDetailService.updateBatchById(taskDetailList);
         return success;

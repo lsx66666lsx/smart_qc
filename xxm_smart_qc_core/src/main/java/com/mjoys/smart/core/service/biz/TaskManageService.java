@@ -31,6 +31,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.rocketmq.client.producer.SendCallback;
 import org.apache.rocketmq.client.producer.SendResult;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
+import org.redisson.api.RBucket;
+import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -79,6 +81,9 @@ public class TaskManageService {
 
     @Resource
     private RocketMQTemplate rocketMQTemplate;
+
+    @Resource
+    private RedissonClient redissonClient;
 
     public boolean updateTask(TaskDTO taskDTO) {
         LambdaUpdateWrapper<TaskEntity> updateWrapper = new LambdaUpdateWrapper<TaskEntity>()
@@ -250,6 +255,7 @@ public class TaskManageService {
         List<Integer> dialIdList = dialResultVos.stream().map(dialResultVo -> dialResultVo.getId()).collect(Collectors.toList());
         //获取任务详情res_id、id集合
         Map<Integer, Long> taskDetailMap = taskDetailList.stream().collect(Collectors.toMap(TaskDetailEntity::getResId, TaskDetailEntity::getId));
+        //rocketmq发送消息的载体
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = new ArrayList<>();
         //如果是人工质检，直接返回。
         if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE){
@@ -331,5 +337,19 @@ public class TaskManageService {
         QueryWrapper<TaskEntity> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("task_name", taskName);
         return taskService.getOne(queryWrapper);
+    }
+
+    public Boolean taskStartStop(Integer taskId) {
+        RBucket<Integer> bucket = redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId);
+        Integer taskQCStatus = bucket.get();
+        if (taskQCStatus == null){
+            Integer qcStatus = taskService.getById(taskId).getQcStatus();
+            redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).set(qcStatus);
+            taskQCStatus=qcStatus;
+        }
+        if (taskQCStatus.equals(BusinessConstants.TaskConstants.TASK_STATUS_STOP)){
+            return false;
+        }
+        return true;
     }
 }

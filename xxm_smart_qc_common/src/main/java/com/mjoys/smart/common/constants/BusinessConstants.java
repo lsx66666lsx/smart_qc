@@ -38,6 +38,7 @@ public class BusinessConstants {
         public static final Integer TASK_STATUS_RUNNING = 1;
         public static final Integer TASK_STATUS_STOP = 2;
         public static final Integer TASK_STATUS_FINISH = 3;
+        public static final String TASK_START_STOP = "qc:task:start:stop:";
 
 
     }

@@ -25,13 +25,7 @@ public class QualityCheckResult {
         this.error = error;
         this.retryCount = retryCount;
     }
-    public QualityCheckResult(Long taskDetailId, String recording, List<RuleCheckResult> results, String error, int retryCount) {
-        this.taskDetailId = taskDetailId;
-        this.recording = recording;
-        this.results = results;
-        this.error = error;
-        this.retryCount = retryCount;
-    }
+
 
     public boolean isSuccess() {
         return error == null;

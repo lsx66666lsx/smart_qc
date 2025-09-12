@@ -2,15 +2,18 @@ package com.mjoys.smart.core.service.biz;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mjoys.smart.common.constants.BusinessConstants;
+import com.mjoys.smart.common.enums.CodeEnum;
+import com.mjoys.smart.common.exception.BusinessException;
 import com.mjoys.smart.core.entity.TaskDetailResultEntity;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
+import com.mjoys.smart.entity.QualityCheckResult;
 import com.mjoys.smart.entity.RuleCheckResult;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Array;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -22,14 +25,62 @@ public class TaskDetailResultManageService {
     @Resource
     private TaskDetailResultService taskDetailResultService;
 
+    /**
+     * 对于数据追加的质检结果，更新质检状态、保存质检结果
+     * @param map 数据追加符合的任务id对应的任务详情id
+     * @param ruleCheckResults 数据追加的质检结果集合
+     * @return
+     */
     @Transactional(rollbackFor = Exception.class)
     public Boolean updateQcResult(Map<Integer, Long> map, List<RuleCheckResult> ruleCheckResults) {
-        Boolean result=taskDetailManageService.updateBatchTaskDetail(map);
+        Boolean result=taskDetailManageService.updateBatchTaskDetailAdditional(map,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH);
         if (!result) {
-            return false;
+            throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新任务详情失败");
         }
         Boolean result1=this.saveBatchTaskDetailResult(map, ruleCheckResults);
         return result&&result1;
+    }
+
+    /**
+     * 对创建质检任务筛选的数据进行处理（更新任务详情的状态，保存质检任务详情结果）
+     * @param
+     * @return
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean saveBatchTaskDetailResult(List<QualityCheckResult> resultList) {
+
+        List<Long> listSuccess = new ArrayList<>();
+        List<Long> listFail = new ArrayList<>();
+        List<TaskDetailResultEntity> taskDetailResultEntities = new ArrayList<>();
+        resultList.stream().forEach(result -> {
+            //更新任务详情的状态
+            if (result.isSuccess()){
+                listSuccess.add(result.getTaskDetailId());
+                for (RuleCheckResult ruleCheckResult : result.getResults()){
+                    TaskDetailResultEntity taskDetailResultEntity = new TaskDetailResultEntity();
+                    taskDetailResultEntity.setTaskId(result.getTaskId())
+                            .setTaskDetailId(result.getTaskDetailId())
+                            .setQcResultType(BusinessConstants.TaskDetailConstants.AI_QC_TYPE)
+                            .setRuleCode(ruleCheckResult.getRuleId())
+                            .setRuleDesc(ruleCheckResult.getReason())
+                            .setExcRecord(ruleCheckResult.getAbnormalDialog())
+                            //TODO改为用户名
+                            .setCreatedBy("AI");
+                    taskDetailResultEntities.add(taskDetailResultEntity);
+                }
+            }else{
+                listFail.add(result.getTaskDetailId());
+            }
+        });
+        Boolean result=taskDetailManageService.updateBatchTaskDetail(resultList.get(0).getTaskId(),listSuccess,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH);
+        if (!result) {
+            throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新任务详情失败");
+        }
+        Boolean result1=taskDetailManageService.updateBatchTaskDetail(resultList.get(0).getTaskId(),listFail,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL);
+        if (!result1){
+            throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新任务详情失败");
+        }
+        return taskDetailResultService.saveBatch(taskDetailResultEntities);
     }
 
     private Boolean saveBatchTaskDetailResult(Map<Integer, Long> map, List<RuleCheckResult> ruleCheckResults) {
