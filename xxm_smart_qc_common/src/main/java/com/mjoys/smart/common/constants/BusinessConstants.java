@@ -43,6 +43,7 @@ public class BusinessConstants {
 
     }
     public final class TaskDetailConstants {
+        public static final Integer TASK_DETAIL_MAX_RETRIES = 3;
         //每个任务可以存储任务详情的最大数量
         public static final Integer TASK_DETAIL_Max_DATA_COUNT = 10000;
         public static final Integer TASK_DETAIL_QUERY_BATCH_COUNT = 2000;

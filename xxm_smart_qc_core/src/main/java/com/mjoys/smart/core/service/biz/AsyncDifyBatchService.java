@@ -107,7 +107,7 @@ public class AsyncDifyBatchService {
                 return batchQualityCheck(currentBatch, userInfo, timeoutMillis, maxRetries)
                         // 当前批完成后，合并子结果到总结果Map
                         .thenAccept(batchResult -> {
-                            if (batchResult != null|| batchResult.size() == 0){
+                            if (batchResult == null|| batchResult.size() == 0){
                                 return;
                             }
                             //判断每个质检任务详情数据是否执行成功，将执行成功的质检结果进行存储，失败的就更新质检详情任务状态字段
@@ -135,6 +135,7 @@ public class AsyncDifyBatchService {
         //判断质检任务是否暂停
         Boolean isStart = taskManageService.taskStartStop(taskRecordings.get(0).getTaskId());
         if (!isStart){
+            log.info("任务已暂停，任务ID为{}", taskRecordings.get(0).getTaskId());
             return CompletableFuture.completedFuture(new ArrayList<>());
         }
 
@@ -222,10 +223,10 @@ public class AsyncDifyBatchService {
                 Map<String, Object> inputs = new HashMap<>();
                 inputs.put("dialog", recording);
                 inputs.put("user_info", userInfo);
-
+                log.info("任务{}中的任务详情{}的开始调用dify接口进行AI质检",taskId,taskDetailId);
                 // 调用Dify工作流接口
                 List<RuleCheckResult> results = difyUtil.workflow(inputs, "mjoys", dialogAgentApiKey);
-                System.out.println("results:"+results);
+                log.info("任务{}中的任务详情{}的质检结果results:{}",taskId,taskDetailId,results);
                 return new QualityCheckResult(taskId,taskDetailId, recording, results, null, 0);
             } catch (Exception e) {
                 return new QualityCheckResult(taskId,taskDetailId, recording, null, "Exception: " + e.getMessage(), 0);

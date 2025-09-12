@@ -56,7 +56,7 @@ public class DifyUtil {
             requestBody.put("inputs", inputs);
             requestBody.put("response_mode", "blocking");
             requestBody.put("user", user);
-            log.info("调用Dify工作流接口, url: {}, inputs: {}, user: {}, apiKey: {}", url, inputs, user, apiKey);
+            log.info("调用Dify工作流接口, url: {}, user: {}, apiKey: {}", url, user, apiKey);
 
             // 设置请求头
             HttpHeaders headers = new HttpHeaders();
@@ -77,7 +77,7 @@ public class DifyUtil {
             // 解析响应JSON
             JsonNode responseJson = objectMapper.readTree(response.getBody());
             JsonNode dataNode = responseJson.get("data");
-            log.info("调用Dify工作流接口, response: {}", response.getBody());
+//            log.info("调用Dify工作流接口, response: {}", response.getBody());
 
             if (dataNode != null && dataNode.has("outputs")) {
                 JsonNode jsonNode = dataNode.get("outputs").get("");

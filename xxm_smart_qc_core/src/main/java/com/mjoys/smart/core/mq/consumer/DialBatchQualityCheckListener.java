@@ -1,6 +1,7 @@
 package com.mjoys.smart.core.mq.consumer;
 
 import com.alibaba.fastjson2.JSON;
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.entity.QualityCheckResult;
@@ -28,7 +29,7 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
         log.info("DialBatchQualityCheckListener接收到质检数据 {}", message);
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = JSON.parseArray(message, DialBatchQualityCheckRequest.class);
         CompletableFuture<List<QualityCheckResult>> batchFutureChain = asyncDifyBatchService.
-                batchQualityCheckWithPartition(dialBatchQualityCheckRequests, "user", 5000, 3);
+                batchQualityCheckWithPartition(dialBatchQualityCheckRequests, "user", 5000, BusinessConstants.TaskDetailConstants.TASK_DETAIL_MAX_RETRIES);
 
         // 添加结果处理链
         batchFutureChain
