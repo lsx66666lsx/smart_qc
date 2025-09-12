@@ -7,6 +7,7 @@ import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.mapper.TaskDetailMapper;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.vo.TaskDetailVO;
+import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,9 @@ import java.util.stream.Collectors;
 public class TaskDetailManageService {
     @Autowired
     private TaskDetailService taskDetailService;
+
+    @Autowired
+    private FieldMetadataFeignClient fieldMetadataFeignClient;
     @Autowired
     private TaskDetailMapper taskDetailMapper;
 
@@ -162,4 +166,8 @@ public class TaskDetailManageService {
     }
 
 
+    public String getRecordAnalyByCallId(Integer resId) {
+        String recordAnalyContent = fieldMetadataFeignClient.queryAiDialContent(resId, BusinessConstants.SecurityConstants.FROM_IN).getContent();
+        return recordAnalyContent;
+    }
 }

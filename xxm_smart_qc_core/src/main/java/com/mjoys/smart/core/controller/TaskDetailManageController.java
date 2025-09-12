@@ -1,17 +1,16 @@
 package com.mjoys.smart.core.controller;
 
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
+import com.mjoys.smart.core.service.biz.RecordAnalyManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -21,6 +20,9 @@ import java.util.List;
 public class TaskDetailManageController {
     @Autowired
     private TaskDetailManageService taskDetailManageService;
+
+    @Autowired
+    private RecordAnalyManageService recordAnalyManageService;
     /**
      * 分页查询任务详情列表
      * @param taskDetailDTO
@@ -102,5 +104,35 @@ public class TaskDetailManageController {
     @PostMapping("/retryBatch")
     public MessageBeanT retryBatch(@RequestBody TaskDetailDTO taskDetailDTO){
         return MessageBeanT.success();
+    }
+
+    /**
+     * 查询某任务详情的录音对话分析
+     */
+    @GetMapping("/getRecordAnaly")
+    public MessageBeanT getRecordAnaly(@RequestParam("id") Integer id){
+        if(id == null){
+            log.error("任务详情id不能为空");
+            return MessageBeanT.fail("任务详情id不能为空");
+        }
+        //根据id查询任务详情
+        TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(id.longValue());
+        if( taskDetail== null){
+            log.error("任务详情不存在");
+            return MessageBeanT.fail("任务详情不存在");
+        }
+        String recordAnalyContent = null;
+        if(taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)){
+            recordAnalyContent = taskDetailManageService.getRecordAnalyByCallId(taskDetail.getResId());
+        } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)){
+            // TODO 获取人工外呼录音分析内容
+
+        } else if(taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)){
+            recordAnalyContent = recordAnalyManageService.getRecordAnalyByDetailId(taskDetail.getId());
+        } else {
+            log.error("质检对象不支持");
+            return MessageBeanT.fail("质检对象不支持");
+        }
+        return MessageBeanT.success(recordAnalyContent);
     }
 }

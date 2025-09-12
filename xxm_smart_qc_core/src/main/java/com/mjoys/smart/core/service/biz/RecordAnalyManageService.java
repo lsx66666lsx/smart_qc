@@ -28,6 +28,15 @@ public class RecordAnalyManageService {
         }
         return recordAnalyList;
     }
+
+    public String getRecordAnalyByDetailId(Long id) {
+        List<RecordAnalyEntity> recordByDetailId = recordAnalyService.getRecordByDetailId(List.of(id));
+        if (recordByDetailId.isEmpty()){
+            return "";
+        }
+        RecordAnalyEntity recordAnalyEntity = recordByDetailId.get(0);
+        return recordAnalyEntity.getContent();
+    }
 }
 
 
