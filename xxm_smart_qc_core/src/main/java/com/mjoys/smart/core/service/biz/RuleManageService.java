@@ -28,7 +28,7 @@ public class RuleManageService{
         LambdaQueryWrapper<RuleEntity> queryWrapper =new LambdaQueryWrapper<RuleEntity>()
                 .eq(RuleEntity::getRuleCode, ruleDTO.getRuleCode())
                 .eq(RuleEntity::getModelId, ruleDTO.getModelId())
-                .eq(RuleEntity::getIsDeleted, BusinessConstants.RULE_ENABLE_STATUS);
+                .eq(RuleEntity::getIsDeleted, BusinessConstants.RuleConstants.RULE_ENABLE_STATUS);
         return ruleService.exists(queryWrapper);
 
     }
@@ -42,7 +42,7 @@ public class RuleManageService{
         LambdaQueryWrapper<RuleEntity> queryWrapper = new LambdaQueryWrapper<RuleEntity>()
                 .eq(RuleEntity::getRuleName, ruleDTO.getRuleName())
                 .eq(RuleEntity::getModelId, ruleDTO.getModelId())
-                .eq(RuleEntity::getIsDeleted, BusinessConstants.RULE_ENABLE_STATUS);
+                .eq(RuleEntity::getIsDeleted, BusinessConstants.RuleConstants.RULE_ENABLE_STATUS);
         return ruleService.exists(queryWrapper);
     }
 
@@ -54,7 +54,7 @@ public class RuleManageService{
     public boolean addRule(RuleDTO ruleDTO) {
         RuleEntity ruleEntity = new RuleEntity();
         BeanUtil.copyProperties(ruleDTO, ruleEntity);
-        ruleEntity.setIsDeleted(BusinessConstants.RULE_ENABLE_STATUS);
+        ruleEntity.setIsDeleted(BusinessConstants.RuleConstants.RULE_ENABLE_STATUS);
         //TODO ：获取当前用户信息
         ruleEntity.setCreatedBy("admin");
         ruleEntity.setCreateTime(LocalDateTime.now());
@@ -87,7 +87,7 @@ public class RuleManageService{
     public boolean isRuleExist(Integer id) {
         LambdaUpdateWrapper<RuleEntity> queryWrapper = new LambdaUpdateWrapper<RuleEntity>()
                 .eq(RuleEntity::getId, id)
-                .eq(RuleEntity::getIsDeleted, BusinessConstants.RULE_ENABLE_STATUS);
+                .eq(RuleEntity::getIsDeleted, BusinessConstants.RuleConstants.RULE_ENABLE_STATUS);
         return ruleService.exists(queryWrapper);
     }
 
@@ -118,7 +118,7 @@ public class RuleManageService{
     public List<RuleVO> getRulesByModelId(Integer modelId) {
         List<RuleEntity> list = ruleService.list(new LambdaQueryWrapper<RuleEntity>()
                 .eq(RuleEntity::getModelId, modelId)
-                .eq(RuleEntity::getIsDeleted, BusinessConstants.RULE_ENABLE_STATUS));
+                .eq(RuleEntity::getIsDeleted, BusinessConstants.RuleConstants.RULE_ENABLE_STATUS));
         return list.stream().map(ruleEntity -> {
             RuleVO ruleVO = new RuleVO();
             BeanUtil.copyProperties(ruleEntity, ruleVO);

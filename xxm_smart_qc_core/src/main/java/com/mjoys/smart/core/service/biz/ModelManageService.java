@@ -27,7 +27,7 @@ public class ModelManageService {
     public boolean isModelNameExists(ModelDTO modelDTO) {
         LambdaQueryWrapper<ModelEntity> queryWrapper = new LambdaQueryWrapper<ModelEntity>()
                 .eq(modelDTO.getModelName() != null, ModelEntity::getModelName, modelDTO.getModelName())
-                .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS)
+                .eq(ModelEntity::getIsDeleted, BusinessConstants.ModelConstants.MODEL_ENABLE_STATUS)
                 .ne(modelDTO.getId() != null, ModelEntity::getId, modelDTO.getId());
 
         return modelService.exists(queryWrapper);
@@ -43,7 +43,7 @@ public class ModelManageService {
             ModelEntity modelEntity = new ModelEntity();
             BeanUtil.copyProperties(modelDTO, modelEntity);
             //填充其它参数
-            modelEntity.setIsDeleted(BusinessConstants.MODEL_ENABLE_STATUS);
+            modelEntity.setIsDeleted(BusinessConstants.ModelConstants.MODEL_ENABLE_STATUS);
             //TODO：获取当前用户信息
             modelEntity.setCreatedBy("admin");
             modelEntity.setCreateTime(LocalDateTime.now());
@@ -85,7 +85,7 @@ public class ModelManageService {
     public boolean getModelById(Integer id) {
         LambdaQueryWrapper<ModelEntity> queryWrapper = new LambdaQueryWrapper<ModelEntity>()
                 .eq(ModelEntity::getId, id)
-                .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS);
+                .eq(ModelEntity::getIsDeleted, BusinessConstants.ModelConstants.MODEL_ENABLE_STATUS);
         return modelService.exists(queryWrapper);
     }
 
@@ -93,7 +93,7 @@ public class ModelManageService {
         try {
             LambdaUpdateWrapper<ModelEntity> updateWrapper = new LambdaUpdateWrapper<ModelEntity>()
                     .eq(ModelEntity::getId, modelDTO.getId())
-                    .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS)
+                    .eq(ModelEntity::getIsDeleted, BusinessConstants.ModelConstants.MODEL_ENABLE_STATUS)
                     .set(ModelEntity::getModelName, modelDTO.getModelName())
                     .set(ModelEntity::getModelDesc, modelDTO.getModelDesc())
                     .set(ModelEntity::getModelType, modelDTO.getModelType())
@@ -115,7 +115,7 @@ public class ModelManageService {
      */
     public List<ModelVO> getModels() {
         List<ModelEntity> modelEntities = modelService.list(new LambdaQueryWrapper<ModelEntity>()
-                .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS));
+                .eq(ModelEntity::getIsDeleted, BusinessConstants.ModelConstants.MODEL_ENABLE_STATUS));
         List<ModelVO> modelVOList = modelEntities.stream().map(modelEntity -> {
             ModelVO modelVO = new ModelVO();
             BeanUtil.copyProperties(modelEntity, modelVO);
@@ -132,7 +132,7 @@ public class ModelManageService {
         LambdaQueryWrapper<ModelEntity> queryWrapper = new LambdaQueryWrapper<ModelEntity>()
                 .select(ModelEntity::getId, ModelEntity::getModelName)
                 .eq(modelType != null, ModelEntity::getModelType, modelType)
-                .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS);
+                .eq(ModelEntity::getIsDeleted, BusinessConstants.ModelConstants.MODEL_ENABLE_STATUS);
         List<ModelIdAndNameVO> modelIdAndNameVOList = modelService.list(queryWrapper).stream().map(modelEntity -> {
             ModelIdAndNameVO modelIdAndNameVO = new ModelIdAndNameVO();
             modelIdAndNameVO.setId(modelEntity.getId());

@@ -31,11 +31,11 @@ public class ModelManageController {
     @PostMapping("/addModel")
     public MessageBeanT addModel(@Validated @RequestBody ModelDTO modelDTO){
         log.info("开始添加模型 名称：{}", modelDTO.getModelName());
-        if(modelDTO.getModelType().equals(BusinessConstants.AI_TYPE) && StringUtils.isBlank(modelDTO.getApiKey())){
+        if(modelDTO.getModelType().equals(BusinessConstants.ModelConstants.MODEL_TYPE_AI) && StringUtils.isBlank(modelDTO.getApiKey())){
             log.error("模型类型为AI质检模型时，apiKey不能为空");
             return MessageBeanT.fail("请填写apiKey");
         }
-        if(modelDTO.getModelType().equals(BusinessConstants.MANUAL_TYPE) && StringUtils.isNotBlank(modelDTO.getApiKey())){
+        if(modelDTO.getModelType().equals(BusinessConstants.ModelConstants.MODEL_TYPE_MANUAL) && StringUtils.isNotBlank(modelDTO.getApiKey())){
             log.error("模型类型为人工质检模型时，apiKey不能填写");
             return MessageBeanT.fail("模型类型为人工质检模型时，apiKey不能填写");
         }
@@ -99,11 +99,11 @@ public class ModelManageController {
             log.error("模型名称已存在");
             return MessageBeanT.fail("模型名称已存在");
         }
-        if(modelDTO.getModelType().equals(BusinessConstants.AI_TYPE) && StringUtils.isBlank(modelDTO.getApiKey())){
+        if(modelDTO.getModelType().equals(BusinessConstants.ModelConstants.MODEL_TYPE_AI) && StringUtils.isBlank(modelDTO.getApiKey())){
             log.error("模型类型为AI质检模型时，apiKey不能为空");
             return MessageBeanT.fail("请填写apiKey");
         }
-        if(modelDTO.getModelType().equals(BusinessConstants.MANUAL_TYPE) && StringUtils.isNotBlank(modelDTO.getApiKey())){
+        if(modelDTO.getModelType().equals(BusinessConstants.ModelConstants.MODEL_TYPE_MANUAL) && StringUtils.isNotBlank(modelDTO.getApiKey())){
             log.error("模型类型为人工质检模型时，apiKey不能填写");
             return MessageBeanT.fail("模型类型为人工质检模型时，apiKey不能填写");
         }

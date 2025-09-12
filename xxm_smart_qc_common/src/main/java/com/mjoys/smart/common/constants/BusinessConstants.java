@@ -1,23 +1,21 @@
 package com.mjoys.smart.common.constants;
 
 public class BusinessConstants {
-    /**
-     * AI质检
-     */
-    public static final Integer AI_TYPE = 0;
-    /**
-     * 人工质检
-     */
-    public static final Integer MANUAL_TYPE = 1;
+    public  final class ModelConstants {
+        //模型类型（0-AI模型，1-人工模型）
+        public static final Integer MODEL_TYPE_AI = 0;
+        public static final Integer MODEL_TYPE_MANUAL = 1;
+        //模型是否删除 0-未删除
+        public static final Integer MODEL_ENABLE_STATUS = 0;
+    }
 
-    /**
-     * 模型未删除
-     */
-    public static final Integer MODEL_ENABLE_STATUS = 0;
     /**
      * 规则未删除
      */
-    public static final Integer RULE_ENABLE_STATUS = 0;
+    public final class RuleConstants {
+        //规则是否删除 0-未删除
+        public static final Integer RULE_ENABLE_STATUS = 0;
+    }
 
     /**
      * 模型redis缓存key

@@ -154,6 +154,11 @@ public class TaskManageService {
         return taskService.getAdditionalTask(qcObject);
     }
 
+    /**
+     * 根据taskQueryDTO分页查询任务列表
+     * @param taskQueryDTO
+     * @return
+     */
     public List<TaskQueryVO> getTasks(TaskQueryDTO taskQueryDTO) {
         Page<TaskEntity> page = new Page<>(taskQueryDTO.getPage(), taskQueryDTO.getPageSize());
         page.addOrder(new OrderItem().setColumn("update_time").setAsc(false));
@@ -169,7 +174,6 @@ public class TaskManageService {
         if (records.isEmpty()) {
             return Collections.emptyList();
         }
-
         List<TaskQueryVO> taskQueryVOList =  records.stream().map(taskEntity -> {
             TaskQueryVO taskQueryVO = new TaskQueryVO();
             String modelNameById = modelManageService.getModelNameById(taskEntity.getModelId());
