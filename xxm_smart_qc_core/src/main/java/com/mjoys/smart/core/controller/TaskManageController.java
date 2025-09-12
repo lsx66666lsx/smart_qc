@@ -106,6 +106,15 @@ public class TaskManageController {
         }
         return taskManageService.stopTask(id) ? MessageBeanT.success() : MessageBeanT.success("暂停任务成功");
     }
+    @GetMapping("/startTask")
+    public MessageBeanT startTask(@RequestParam("id") Integer taskId){
+        if (taskId == null){
+            log.error("任务id不能为空");
+            return MessageBeanT.fail("任务id不能为空");
+        }
+        Boolean result =taskManageService.startTask(taskId);
+        return result ? MessageBeanT.success() : MessageBeanT.fail("启动任务失败");
+    }
     /**
      *根据id查询任务信息
      */

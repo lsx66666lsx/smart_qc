@@ -27,6 +27,9 @@ public class BusinessConstants {
         public static final String FROM_IN = "in";
     }
     public final class TaskConstants {
+        //质检类型（0-AI质检，1-人工质检）
+        public static final Integer AI_QC_TYPE = 0;
+        public static final Integer MANUAL_QC_TYPE = 1;
         //质检任务对象（0-人机协同录音，1-人工外呼录音，2-手动上传录音）
         public static final Integer AI_QC_Object = 0;
         public static final Integer MANUAL_QC_Object = 1;

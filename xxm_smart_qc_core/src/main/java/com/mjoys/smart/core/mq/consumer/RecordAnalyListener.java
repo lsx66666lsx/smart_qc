@@ -7,7 +7,7 @@ import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.springframework.stereotype.Component;
 
 /**
- * 单个手动上传录音进行录音分析
+ * 单个手动上传录音进行录音分析（重试）
  */
 @Slf4j
 @Component

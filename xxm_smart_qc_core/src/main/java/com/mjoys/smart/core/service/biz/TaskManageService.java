@@ -60,6 +60,9 @@ public class TaskManageService {
     private RecordAnalyMapper recordAnalyMapper;
 
     @Resource
+    private RecordAnalyManageService recordAnalyManageService;
+
+    @Resource
     private TaskConditionGroupManageService taskConditionGroupManageService;
 
     @Autowired
@@ -301,31 +304,23 @@ public class TaskManageService {
         if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE){
             return true;
         }
-        Integer pageCount = (int) Math.ceil((double) count / BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT);
-
+        Integer pageCount=getPageCount(count);
         if (taskEntity.getQcObject() ==BusinessConstants.TaskConstants.AI_QC_Object){
             //TODO根据taskDetailIds批量获取Ai转人工的录音文本
             dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, dialIdList, taskEntity, taskDetailMap, dialBatchQualityCheckRequests);
         }else{
             //TODO根据taskDetailIds批量获取人工外呼录音文本
         }
-        //TODO 发送MQ消息进行
-        rocketMQTemplate.asyncSend(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, dialBatchQualityCheckRequests, new SendCallback() {
-            @Override
-            public void onSuccess(SendResult sendResult) {
-                taskEntity.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
-                taskService.saveOrUpdate(taskEntity);
-                log.info("发送质检任务{}消息成功", taskEntity.getTaskName());
-            }
-
-            @Override
-            public void onException(Throwable throwable) {
-                log.error("发送质检任务{}消息失败",taskEntity.getTaskName());
-            }
-        });
+        //发送MQ消息进行
+        dialBatchQualityAsyncSend(taskEntity, dialBatchQualityCheckRequests);
 
         return true;
     }
+
+    private Integer getPageCount(Integer count) {
+        return (int) Math.ceil((double) count / BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT);
+    }
+
     public List<DialBatchQualityCheckRequest> getDialBatchQualityCheckRequests(Integer pageCount,List<Integer> dialIdList, TaskEntity taskEntity, Map<Integer, Long> taskDetailMap,List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests) {
         for (int i = 0; i < pageCount; i++){
             //分批获取录音文本
@@ -408,5 +403,55 @@ public class TaskManageService {
         if (!b){
             log.error("更新任务状态失败");
         }
+    }
+
+    public Boolean startTask(Integer taskId) {
+        TaskEntity task = taskService.getById(taskId);
+        List<TaskDetailEntity> taskDetailByQCStatus = taskDetailService.getTaskDetailByQCStatus(taskId, BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING);
+        List<Integer> resIdList = taskDetailByQCStatus.stream().map(taskDetailEntity -> taskDetailEntity.getResId()).collect(Collectors.toList());
+
+        //rocketmq发送消息的载体
+        List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = new ArrayList<>();
+        if (task.getQcType()==BusinessConstants.TaskConstants.AI_QC_TYPE){
+            if (task.getQcObject()!=BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object){
+                //AI外呼和人工外呼统一处理
+                Integer pageCount = getPageCount(resIdList.size());
+                //获取任务详情res_id、id集合
+                Map<Integer, Long> taskDetailMap = taskDetailByQCStatus.stream().collect(Collectors.toMap(TaskDetailEntity::getResId, TaskDetailEntity::getId));
+                dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, resIdList, task, taskDetailMap, dialBatchQualityCheckRequests);
+                //发送MQ消息进行
+                dialBatchQualityAsyncSend(task, dialBatchQualityCheckRequests);
+                return true;
+            }
+        }else if (task.getQcType()==BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE){
+            //人工质检，对于AI外呼和人工外呼不需要进行操作
+            if (task.getQcObject()!=BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object){
+                return true;
+            }
+        }
+        List<Long> taskDetailList = taskDetailByQCStatus.stream().map(taskDetailEntity -> taskDetailEntity.getId()).collect(Collectors.toList());
+        //不管是AI质检还是人工质检，都需要调用
+        //使用taskDetailList查询质检任务录音
+        List<RecordAnalyEntity> recordAnalyList = recordAnalyManageService.getRecordByDetailId(taskDetailList);
+        //TODO发送MQ消息进行ASR分析和智能质检
+
+        log.info("启动之间任务{}成功", task.getTaskName());
+        return true;
+    }
+
+    private void dialBatchQualityAsyncSend(TaskEntity task, List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests) {
+        rocketMQTemplate.asyncSend(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, dialBatchQualityCheckRequests, new SendCallback() {
+            @Override
+            public void onSuccess(SendResult sendResult) {
+                task.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
+                taskService.saveOrUpdate(task);
+                log.info("发送质检任务{}消息成功", task.getTaskName());
+            }
+
+            @Override
+            public void onException(Throwable throwable) {
+                log.error("发送质检任务{}消息失败",task.getTaskName());
+            }
+        });
     }
 }
