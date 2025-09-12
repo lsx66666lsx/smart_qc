@@ -157,13 +157,14 @@ public class TaskManageService {
                 .like(StringUtils.isNotBlank(taskQueryDTO.getTaskName()),TaskEntity::getTaskName, taskQueryDTO.getTaskName())
                 .eq(taskQueryDTO.getQcStatus() != null, TaskEntity::getQcStatus, taskQueryDTO.getQcStatus())
                 .eq(taskQueryDTO.getUserId() != null, TaskEntity::getUserId, taskQueryDTO.getUserId())
+                .eq(taskQueryDTO.getModelId() != null, TaskEntity::getModelId, taskQueryDTO.getModelId())
                 .eq(TaskEntity::getQcType, taskQueryDTO.getQcType());
         List<TaskEntity> records = taskService.page(page, queryWrapper).getRecords();
         if (records.isEmpty()) {
             return Collections.emptyList();
         }
 
-        return records.stream().map(taskEntity -> {
+        List<TaskQueryVO> taskQueryVOList =  records.stream().map(taskEntity -> {
             TaskQueryVO taskQueryVO = new TaskQueryVO();
             String modelNameById = modelManageService.getModelNameById(taskEntity.getModelId());
             List<Map<String, Object>> results = taskDetailManageService.countByQcAiStatus(taskEntity.getId());
@@ -184,7 +185,10 @@ public class TaskManageService {
             taskQueryVO.setManualStatus(qcedCount.equals(totalCount) && totalCount > 0 ? 1 : 0);
             return taskQueryVO;
         }).toList();
-
+        if(taskQueryDTO.getManualStatus()!= null){
+            taskQueryVOList = taskQueryVOList.stream().filter(taskQueryVO -> taskQueryVO.getManualStatus().equals(taskQueryDTO.getManualStatus())).toList();
+        }
+        return taskQueryVOList;
     }
 
     public List<TaskEntity> getTasksByUserId(Long userId) {

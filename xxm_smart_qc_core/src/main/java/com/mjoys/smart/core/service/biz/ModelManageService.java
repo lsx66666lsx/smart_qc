@@ -128,9 +128,10 @@ public class ModelManageService {
      * @return
      */
 
-    public List<ModelIdAndNameVO> getModelIdAndName() {
+    public List<ModelIdAndNameVO> getModelIdAndName(Integer modelType) {
         LambdaQueryWrapper<ModelEntity> queryWrapper = new LambdaQueryWrapper<ModelEntity>()
                 .select(ModelEntity::getId, ModelEntity::getModelName)
+                .eq(modelType != null, ModelEntity::getModelType, modelType)
                 .eq(ModelEntity::getIsDeleted, BusinessConstants.MODEL_ENABLE_STATUS);
         List<ModelIdAndNameVO> modelIdAndNameVOList = modelService.list(queryWrapper).stream().map(modelEntity -> {
             ModelIdAndNameVO modelIdAndNameVO = new ModelIdAndNameVO();

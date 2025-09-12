@@ -5,5 +5,5 @@ import lombok.Data;
 @Data
 public class TaskQueryDTO extends TaskDTO{
     private String modelName;
-    private String manualStatus;
+    private Integer manualStatus;
 }
