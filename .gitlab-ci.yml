@@ -1,5 +1,5 @@
 include:
   - project: 'ci/devops'
     ref: main                                      # Git branch or tag
-    file: '/xxm/xm-smart-qc-ci.yaml'
+    file: '/xxm/xxm-smart-qc-ci.yaml'
 
