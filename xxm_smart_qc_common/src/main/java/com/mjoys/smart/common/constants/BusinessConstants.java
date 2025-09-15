@@ -76,5 +76,9 @@ public class BusinessConstants {
         public static final String NOT_OPERABLE = "0";
         public static final String OPERABLE = "1";
     }
+    public final class TaskDetailResultConstants {
+        public static final Integer AI_QC_RESULT_TYPE = 0;
+        public static final Integer MANUAL_QC_RESULT_TYPE = 1;
+    }
 
 }

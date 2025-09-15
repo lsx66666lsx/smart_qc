@@ -6,6 +6,7 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.common.exception.BusinessException;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
+import com.mjoys.smart.core.dto.TaskDetailResultDTO;
 import com.mjoys.smart.core.entity.TaskDetailResultEntity;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
@@ -15,6 +16,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -122,5 +124,32 @@ public class TaskDetailResultManageService {
                 .eq(TaskDetailResultEntity::getQcResultType, taskDetailDTO.getQcType());
         List<TaskDetailResultEntity> list = taskDetailResultService.list(queryWrapper);
         return BeanUtil.copyToList(list, TaskDetailResultVO.class);
+    }
+
+    public boolean saveBatchTaskDetailManualResult(List<TaskDetailResultDTO> taskDetailResultDTOList) {
+        List<TaskDetailResultEntity> list = taskDetailResultDTOList.stream().map(taskDetailResultDTO -> {
+            TaskDetailResultEntity taskDetailResultEntity = new TaskDetailResultEntity();
+            taskDetailResultEntity.setTaskDetailId(taskDetailResultDTO.getTaskDetailId())
+                    .setTaskId(taskDetailResultDTO.getTaskId())
+                    .setRuleCode(taskDetailResultDTO.getRuleCode())
+                    .setQcResultType(taskDetailResultDTO.getQcResultType())
+                    .setRuleId(taskDetailResultDTO.getRuleId())
+                    .setExcRecord(taskDetailResultDTO.getExcRecord())
+                    .setComment(taskDetailResultDTO.getComment())
+                    .setRuleDesc(taskDetailResultDTO.getRuleDesc())
+                    //TODO 获取当前用户信息
+                    .setCreatedBy("AI");
+            return taskDetailResultEntity;
+        }).toList();
+        return taskDetailResultService.saveBatch(list);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateBatchTaskDetailManualResult(List<TaskDetailResultDTO> taskDetailResultDTOList) {
+        taskDetailResultService.remove(new LambdaQueryWrapper<TaskDetailResultEntity>()
+                .eq(TaskDetailResultEntity::getTaskDetailId, taskDetailResultDTOList.get(0).getTaskDetailId())
+                .eq(TaskDetailResultEntity::getQcResultType, BusinessConstants.TaskDetailResultConstants.MANUAL_QC_RESULT_TYPE));
+
+        return this.saveBatchTaskDetailManualResult(taskDetailResultDTOList);
     }
 }

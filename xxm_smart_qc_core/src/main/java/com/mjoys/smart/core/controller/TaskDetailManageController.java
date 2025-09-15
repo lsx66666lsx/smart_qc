@@ -5,6 +5,7 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
+import com.mjoys.smart.core.dto.TaskDetailResultDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.service.biz.RecordAnalyManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
@@ -159,5 +160,40 @@ public class TaskDetailManageController {
         }
         List<TaskDetailResultVO> taskDetailResultVOList = taskDetailResultManageService.getTaskDetailResult(taskDetailDTO);
         return MessageBeanT.success(taskDetailResultVOList);
+    }
+
+    /**
+     * 保存某任务详情的人工审核结果
+     */
+    @PostMapping("/saveResult")
+    public MessageBeanT saveResult(@RequestBody List<TaskDetailResultDTO> taskDetailResultDTOList){
+        log.info("保存任务详情人工审核结果");
+        if(taskDetailResultDTOList == null || taskDetailResultDTOList.isEmpty()){
+            log.error("任务详情质检结果不能为空");
+            return MessageBeanT.fail("任务详情质检结果不能为空");
+        }
+        if(!taskDetailResultManageService.saveBatchTaskDetailManualResult(taskDetailResultDTOList)){
+             log.error("保存任务详情人工审核结果失败");
+            return MessageBeanT.fail("保存任务详情人工审核结果失败");
+        }
+        log.info("保存任务详情人工审核结果成功");
+        return MessageBeanT.success();
+    }
+    /**
+     * 更新某任务详情的人工审核结果
+     */
+    @PostMapping("/updateResult")
+    public MessageBeanT updateResult(@RequestBody List<TaskDetailResultDTO> taskDetailResultDTOList){
+        log.info("更新任务详情人工审核结果");
+        if(taskDetailResultDTOList == null || taskDetailResultDTOList.isEmpty()){
+            log.error("任务详情质检结果不能为空");
+            return MessageBeanT.fail("任务详情质检结果不能为空");
+        }
+        if(!taskDetailResultManageService.updateBatchTaskDetailManualResult(taskDetailResultDTOList)){
+            log.error("更新任务详情人工审核结果失败");
+            return MessageBeanT.fail("更新任务详情人工审核结果失败");
+        }
+        log.info("更新任务详情人工审核结果成功");
+        return MessageBeanT.success();
     }
 }
