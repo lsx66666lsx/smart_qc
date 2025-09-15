@@ -77,12 +77,15 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
         if (ruleCheckResults == null) {
             log.error("调用difyUtil.dialogAgent失败，已重试{}次，话单ID：{}", maxRetries, dialId);
             taskDetailManageService.updateBatchFailTaskDetail(map);
+            return;
         }
 
         log.info("话单：{}进行AI质检完成",dialId);
         taskDetailResultManageService.updateQcResult(map, ruleCheckResults);
         //将原先任务完成因数据追加后改为进行中的数据，重新改为已完成
-        taskManageService.updateBatchTask(aiSmartQcMsg.getAiQcTaskIdAndQCStatus(), BusinessConstants.TaskConstants.TASK_STATUS_FINISH);
+        if (aiSmartQcMsg.getAiQcTaskIdAndQCStatus() != null&& aiSmartQcMsg.getAiQcTaskIdAndQCStatus().size() > 0){
+            taskManageService.updateBatchTask(aiSmartQcMsg.getAiQcTaskIdAndQCStatus(), BusinessConstants.TaskConstants.TASK_STATUS_FINISH);
+        }
         log.info("话单：{}更新质检详情以及保存该话单质检结果{}操作执行成功",dialId,ruleCheckResults);
     }
 }

@@ -3,6 +3,8 @@ package com.mjoys.smart.core.service.biz;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
+import com.mjoys.smart.common.constants.RocketmqConstant;
+import com.mjoys.smart.core.dto.AiSmartQcMsg;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.mapper.TaskDetailMapper;
@@ -14,13 +16,16 @@ import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
+import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -35,6 +40,9 @@ public class TaskDetailManageService {
     private FieldMetadataFeignClient fieldMetadataFeignClient;
     @Resource
     private RecordAnalyService recordAnalyService;
+
+    @Resource
+    private RocketMQTemplate rocketMQTemplate;
 
     public List<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
         List<TaskDetailVO> taskDetailVOList = taskDetailService.getTaskDetailList(taskDetailDTO);
@@ -197,5 +205,18 @@ public class TaskDetailManageService {
     public String getRecordAnalyByCallId(Integer resId) {
         String recordAnalyContent = fieldMetadataFeignClient.queryAiDialContent(resId, BusinessConstants.SecurityConstants.FROM_IN).getContent();
         return recordAnalyContent;
+    }
+
+    public void retry(TaskDetailEntity taskDetail) {
+        HashMap<Integer, Long> map = new HashMap<>();
+        map.put(taskDetail.getTaskId(), taskDetail.getId());
+        AiSmartQcMsg aiSmartQcMsg = new AiSmartQcMsg();
+        aiSmartQcMsg.setDialId(taskDetail.getResId());
+        aiSmartQcMsg.setContent(getRecordAnalyByCallId(taskDetail.getResId()));
+        aiSmartQcMsg.setMap(map);
+        rocketMQTemplate.send(RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
+                MessageBuilder
+                        .withPayload(aiSmartQcMsg)
+                        .build());
     }
 }

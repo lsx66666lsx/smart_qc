@@ -79,13 +79,23 @@ public class TaskDetailManageController {
     /**
      * 任务详情的重试按钮
      */
-    @PostMapping("/retry")
-    public MessageBeanT retry(@RequestBody TaskDetailDTO taskDetailDTO){
+    @GetMapping("/retry")
+    public MessageBeanT retry(@RequestParam("id") Long id){
+        if (id == null){
+            log.error("任务详情id不能为空");
+            return MessageBeanT.fail("任务详情id不能为空");
+        }
+        TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(id);
+        if( taskDetail== null||taskDetail.getQcAiStatus()==BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH){
+            log.error("任务详情不存在");
+            return MessageBeanT.fail("任务详情不存在");
+        }
+        taskDetailManageService.retry(taskDetail);
         return MessageBeanT.success();
     }
 
     /**
-     * 任务详情的重试按钮
+     * 任务详情的批量重试按钮
      */
     @PostMapping("/retryBatch")
     public MessageBeanT retryBatch(@RequestBody TaskDetailDTO taskDetailDTO){

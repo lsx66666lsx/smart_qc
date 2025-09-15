@@ -14,6 +14,8 @@ public class AiSmartQcMsg {
     //key 为任务id value为详情id
     private Map<Integer, Long> map;
 
+    public AiSmartQcMsg() {
+    }
     public AiSmartQcMsg(Integer dialId, Map<Integer, Long> map, String content,List<Integer> aiQcTaskIdAndQCStatus) {
         this.dialId = dialId;
         this.map = map;
