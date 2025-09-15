@@ -2,14 +2,18 @@ package com.mjoys.smart.core.service.biz;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mjoys.smart.common.constants.BusinessConstants;
+import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.mapper.TaskDetailMapper;
 import com.mjoys.smart.core.service.db.RecordAnalyService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.vo.TaskDetailVO;
+import com.mjoys.smart.entity.DialFilePathVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class TaskDetailManageService {
     @Autowired
@@ -43,6 +48,27 @@ public class TaskDetailManageService {
     public String getRecordFile(Long id) {
         return recordAnalyService.getRecordFile(id);
     }
+
+    public String getRecordFile(TaskDetailEntity taskDetail) {
+        if (taskDetail.getQcObject()==BusinessConstants.TaskDetailConstants.AI_QC_Object){
+            //根据任务详情中通话记录id去t_dial_result表中查询录音文件存储位置
+            DialFilePathVo dialFilePathVo = fieldMetadataFeignClient.queryAiDialRecordFilePath(taskDetail.getResId(), BusinessConstants.SecurityConstants.FROM_IN);
+            return dialFilePathVo.getFilePath();
+        }else if (taskDetail.getQcObject()==BusinessConstants.TaskDetailConstants.MANUAL_QC_Object){
+            //TODO 根据任务详情中通话记录id去t_crm_call_log表中查询录音文件存储位置
+            return null;
+        }else if (taskDetail.getQcObject()==BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object){
+            String recordFilePath =recordAnalyService.getRecordFile(taskDetail.getId());
+            if(StringUtils.isBlank(recordFilePath)){
+                log.error("录音文件不存在");
+                return "";
+            }
+            return recordFilePath;
+        }
+        return "";
+    }
+
+
 
     public void delTaskDetailsByTaskId(Integer id) {
         LambdaQueryWrapper<TaskDetailEntity> queryWrapper = new LambdaQueryWrapper<TaskDetailEntity>()

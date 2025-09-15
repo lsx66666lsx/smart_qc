@@ -13,7 +13,7 @@ import com.mjoys.smart.entity.DialFilePathVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -59,40 +59,22 @@ public class TaskDetailManageController {
     /**
      * 查询某任务详情的录音文件
      */
-    @PostMapping("/getRecordFile")
-    public MessageBeanT getRecordFile(@RequestBody TaskDetailDTO taskDetailDTO){
-        if(taskDetailDTO.getId() == null){
+    @GetMapping("/getRecordFile")
+    public MessageBeanT getRecordFile(@RequestParam("id") Long  id){
+        if(id == null){
             log.error("任务详情id不能为空");
             return MessageBeanT.fail("任务详情id不能为空");
         }
-        TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(taskDetailDTO.getId());
+        TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(id);
         if( taskDetail== null){
             log.error("任务详情不存在");
             return MessageBeanT.fail("任务详情不存在");
         }
-        switch (taskDetail.getQcType()) {
-            case 0 -> {
-                //TODO 根据任务详情中通话记录id去t_dial_result表中查询录音文件存储位置
-                DialFilePathVo dialFilePathVo = fieldMetadataFeignClient.queryAiDialRecordFilePath(taskDetail.getResId(), BusinessConstants.SecurityConstants.FROM_IN);
-                return MessageBeanT.success(dialFilePathVo.getFilePath());
-            }
-            case 1 -> {
-                //TODO 根据任务详情中通话记录id去t_crm_call_log表中查询录音文件存储位置
-                return null;
-            }
-            case 2 -> {
-                String recordFilePath =taskDetailManageService.getRecordFile(taskDetailDTO.getId());
-                if(StringUtils.isBlank(recordFilePath)){
-                    log.error("录音文件不存在");
-                    return MessageBeanT.fail("录音文件不存在");
-                }
-                return MessageBeanT.success(recordFilePath);
-            }
-            default -> {
-                log.error("质检类型不支持");
-                return MessageBeanT.fail("质检类型不支持");
-            }
+        String recordFile = taskDetailManageService.getRecordFile(taskDetail);
+        if (StringUtils.isBlank(recordFile)){
+            return MessageBeanT.noData();
         }
+        return MessageBeanT.success(recordFile);
     }
     /**
      * 任务详情的重试按钮
