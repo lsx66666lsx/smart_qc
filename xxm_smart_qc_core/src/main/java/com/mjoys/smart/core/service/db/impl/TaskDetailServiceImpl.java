@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
@@ -18,9 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 @Service
@@ -32,10 +31,15 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
 
 
     @Override
-    public List<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
+    public Page<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
         Page<TaskDetailEntity> page = Page.of(taskDetailDTO.getPage(), taskDetailDTO.getPageSize());
         page.addOrder(new OrderItem().setColumn("update_time").setAsc(false));
         LambdaQueryWrapper<TaskDetailEntity> queryWrapper = new LambdaQueryWrapper<TaskDetailEntity>()
+                .in(TaskDetailEntity::getQcObject, taskDetailDTO.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object) ?
+                        Collections.singletonList(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)
+                        : Arrays.asList(BusinessConstants.TaskDetailConstants.AI_QC_Object, BusinessConstants.TaskDetailConstants.MANUAL_QC_Object))
+                .eq(TaskDetailEntity::getTaskId, taskDetailDTO.getTaskId())
+                .eq(TaskDetailEntity::getQcType, taskDetailDTO.getQcType())
                 .eq(taskDetailDTO.getId() != null, TaskDetailEntity::getId, taskDetailDTO.getId())
                 .eq(taskDetailDTO.getResId() != null, TaskDetailEntity::getResId, taskDetailDTO.getResId())
                 .like(StringUtils.isNotBlank(taskDetailDTO.getCustReceiver()), TaskDetailEntity::getCustReceiver, taskDetailDTO.getCustReceiver())
@@ -43,12 +47,15 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
                 .eq(taskDetailDTO.getQcCrmStatus() != null, TaskDetailEntity::getQcCrmStatus, taskDetailDTO.getQcCrmStatus())
                 .eq(taskDetailDTO.getIsManualModified() != null, TaskDetailEntity::getIsManualModified, taskDetailDTO.getIsManualModified())
                 .like(StringUtils.isNotBlank(taskDetailDTO.getTriggerQualityRule()), TaskDetailEntity::getTriggerQualityRule, taskDetailDTO.getTriggerQualityRule());
-        page(page, queryWrapper);
+        page = page(page, queryWrapper);
         List<TaskDetailEntity> records = page.getRecords();
         if(records.isEmpty()){
-            return Collections.emptyList();
+            return new Page<>();
         }
-        return BeanUtil.copyToList(records, TaskDetailVO.class);
+        Page<TaskDetailVO> pageVO = new Page<>();
+        pageVO.setRecords(BeanUtil.copyToList(records, TaskDetailVO.class));
+        pageVO.setTotal(page.getTotal());
+        return pageVO;
     }
 
 

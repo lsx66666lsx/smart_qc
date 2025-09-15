@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.service.db;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -13,7 +14,7 @@ import java.util.Map;
 
 public interface TaskDetailService extends IService<TaskDetailEntity> {
 
-    List<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO);
+    Page<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO);
 
 
 

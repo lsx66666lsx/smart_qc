@@ -179,7 +179,7 @@ public class TaskManageService {
         page = taskService.page(page, queryWrapper);
         List<TaskEntity> records = page.getRecords();
         if (records.isEmpty()) {
-            return new Page<TaskQueryVO>();
+            return new Page<>();
         }
         //将任务实体转换为VO对象，并补充模型名称和质检统计信息
         List<TaskQueryVO> taskQueryVOList =  records.stream().map(taskEntity -> {

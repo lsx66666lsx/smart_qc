@@ -1,7 +1,9 @@
 package com.mjoys.smart.core.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
+import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.service.biz.RecordAnalyManageService;
@@ -41,6 +43,11 @@ public class TaskDetailManageController {
      */
     @PostMapping("/getTaskDetailList")
     public MessageBeanT getTaskDetailList(@RequestBody TaskDetailDTO taskDetailDTO){
+        log.info("获取任务详情列表");
+        if(taskDetailDTO.getTaskId() == null){
+            log.error("任务id不能为空");
+            return MessageBeanT.fail("任务id不能为空");
+        }
         if(taskDetailDTO.getQcType() == null){
             log.error("质检类型不能为空");
             return MessageBeanT.fail("质检类型不能为空");
@@ -49,11 +56,11 @@ public class TaskDetailManageController {
             log.error("质检对象不能为空");
             return MessageBeanT.fail("质检对象不能为空");
         }
-        List<TaskDetailVO> taskDetailVOList = taskDetailManageService.getTaskDetailList(taskDetailDTO);
-        if(taskDetailVOList.isEmpty()){
+        Page<TaskDetailVO> taskDetailVO = taskDetailManageService.getTaskDetailList(taskDetailDTO);
+        if(taskDetailVO.getRecords().isEmpty()){
             return MessageBeanT.noData();
         }
-        return MessageBeanT.success(taskDetailVOList);
+        return new MessageBeanT(CodeEnum.SUCCESS.getCode(), "获取任务详情列表成功", taskDetailVO.getRecords(), taskDetailVO.getTotal());
     }
 
     /**

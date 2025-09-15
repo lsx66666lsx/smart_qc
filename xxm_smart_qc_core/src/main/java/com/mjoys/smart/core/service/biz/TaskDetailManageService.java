@@ -1,6 +1,8 @@
 package com.mjoys.smart.core.service.biz;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.OrderItem;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.constants.RocketmqConstant;
@@ -44,9 +46,9 @@ public class TaskDetailManageService {
     @Resource
     private RocketMQTemplate rocketMQTemplate;
 
-    public List<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
-        List<TaskDetailVO> taskDetailVOList = taskDetailService.getTaskDetailList(taskDetailDTO);
-        return taskDetailVOList;
+    public Page<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
+        Page<TaskDetailVO> taskDetailVO = taskDetailService.getTaskDetailList(taskDetailDTO);
+        return taskDetailVO;
     }
 
     public TaskDetailEntity getTaskDetailById(Long id) {
