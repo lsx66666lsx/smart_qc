@@ -39,6 +39,15 @@ public class RecordAnalyServiceImpl extends ServiceImpl<RecordAnalyMapper, Recor
         }
         return recordAnalyEntity.getFilePath();
     }
+
+    @Override
+    public String getRecordFileByTaskId(Integer id) {
+        RecordAnalyEntity recordAnalyEntity = recordAnalyMapper.selectOne(new LambdaQueryWrapper<RecordAnalyEntity>().eq(RecordAnalyEntity::getTaskId, id));
+        if(recordAnalyEntity == null){
+            return null;
+        }
+        return recordAnalyEntity.getFilePath();
+    }
 }
 
 

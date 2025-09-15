@@ -53,8 +53,8 @@ public class TaskDetailManageService {
         return taskDetailService.getById(id);
     }
 
-    public String getRecordFile(Long id) {
-        return recordAnalyService.getRecordFile(id);
+    public String getRecordFileByTaskId(Integer id) {
+        return recordAnalyService.getRecordFileByTaskId(id);
     }
 
     public String getRecordFile(TaskDetailEntity taskDetail) {

@@ -97,7 +97,7 @@ public class TaskManageService {
                 .set(TaskEntity::getIsAdditional, taskDTO.getIsAdditional())
                 .set(TaskEntity::getUpdateTime, LocalDateTime.now())
                 .eq(TaskEntity::getId, taskDTO.getId())
-                .set(TaskEntity::getQcStatus,taskDTO.getQcStatus());
+                .set(taskDTO.getQcStatus()!= null, TaskEntity::getQcStatus,taskDTO.getQcStatus());
         return taskService.update(updateWrapper);
     }
 
@@ -122,7 +122,7 @@ public class TaskManageService {
 
         if (taskService.getById(id).getQcObject().equals(BusinessConstants.TaskConstants.UPLOAD_QC_Object)) {
             //根据任务id获取录音文件路径
-            String recordFile = taskDetailManageService.getRecordFile(Long.valueOf(id));
+            String recordFile = taskDetailManageService.getRecordFileByTaskId(id);
             //删除录音文件
             deleteRecordFile(recordFile);
             //删除录音分析表中的数据
@@ -162,7 +162,7 @@ public class TaskManageService {
      * @param taskQueryDTO
      * @return 符合条件的taskQueryVO集合
      */
-    public List<TaskQueryVO> getTasks(TaskQueryDTO taskQueryDTO) {
+    public Page<TaskQueryVO> getTasks(TaskQueryDTO taskQueryDTO) {
         //构造分页对象并设置按更新时间倒序排序
         Page<TaskEntity> page = new Page<>(taskQueryDTO.getPage(), taskQueryDTO.getPageSize());
         page.addOrder(new OrderItem().setColumn("update_time").setAsc(false));
@@ -175,9 +175,11 @@ public class TaskManageService {
                 .eq(taskQueryDTO.getUserId() != null, TaskEntity::getUserId, taskQueryDTO.getUserId())
                 .eq(taskQueryDTO.getModelId() != null, TaskEntity::getModelId, taskQueryDTO.getModelId())
                 .eq(TaskEntity::getQcType, taskQueryDTO.getQcType());
-        List<TaskEntity> records = taskService.page(page, queryWrapper).getRecords();
+
+        page = taskService.page(page, queryWrapper);
+        List<TaskEntity> records = page.getRecords();
         if (records.isEmpty()) {
-            return Collections.emptyList();
+            return new Page<TaskQueryVO>();
         }
         //将任务实体转换为VO对象，并补充模型名称和质检统计信息
         List<TaskQueryVO> taskQueryVOList =  records.stream().map(taskEntity -> {
@@ -227,7 +229,10 @@ public class TaskManageService {
         if(taskQueryDTO.getManualStatus()!= null){
             taskQueryVOList = taskQueryVOList.stream().filter(taskQueryVO -> taskQueryVO.getManualStatus().equals(taskQueryDTO.getManualStatus())).toList();
         }
-        return taskQueryVOList;
+        Page<TaskQueryVO> pageVO = new Page<>();
+        pageVO.setRecords(taskQueryVOList);
+        pageVO.setTotal(page.getTotal());
+        return pageVO;
     }
 
     public List<TaskEntity> getTasksByUserId(Long userId) {

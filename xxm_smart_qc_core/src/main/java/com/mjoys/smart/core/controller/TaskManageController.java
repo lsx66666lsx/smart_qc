@@ -1,8 +1,10 @@
 package com.mjoys.smart.core.controller;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
+import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.TaskQueryDTO;
 import com.mjoys.smart.core.dto.request.SmartQCTaskRequest;
@@ -42,7 +44,7 @@ public class TaskManageController {
      */
     @PostMapping("/updateTask")
     public MessageBeanT updateTask(@RequestBody TaskDTO taskDTO){
-        log.info("编辑质检任务" + taskDTO);
+        log.info("编辑质检任务");
         if(taskDTO.getId() == null){
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
@@ -54,14 +56,14 @@ public class TaskManageController {
         if(taskDTO.getUserId() == null){
             log.error("审核员不能为空");
         }
-        if(taskDTO.getQcType() == null){
-            log.error("质检类型不能为空");
-            return MessageBeanT.fail("质检类型不能为空");
-        }
-        //TODO 查询任务是否存在
         if(taskManageService.getTaskById(taskDTO.getId()) == null){
             log.error("任务不存在");
             return MessageBeanT.fail("任务不存在");
+        }
+        TaskEntity task = taskManageService.getTasksByName(taskDTO.getTaskName());
+        if(task !=null && (!task.getId().equals(taskDTO.getId()))){
+            log.error("任务名称已存在");
+            return MessageBeanT.fail("任务名称已存在");
         }
         //TODO 获取当前登录用户
         log.info("用户：{} 编辑id为{}的任务", "admin", taskDTO.getId());
@@ -202,7 +204,7 @@ public class TaskManageController {
             log.error("质检类型不能为空");
             return MessageBeanT.fail("质检类型不能为空");
         }
-        List<TaskQueryVO> taskQueryVOList = taskManageService.getTasks(taskQueryDTO);
-        return MessageBeanT.success(taskQueryVOList);
+        Page<TaskQueryVO> pageVO = taskManageService.getTasks(taskQueryDTO);
+        return new MessageBeanT(CodeEnum.SUCCESS.code,"查询成功",  pageVO.getRecords(), pageVO.getTotal());
     }
 }
