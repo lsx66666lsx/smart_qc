@@ -1,4 +1,4 @@
-FROM registry.mjoys.com/library/centos7-jre:8u351
+FROM registry.mjoys.com/official/konajdk:17.0.13
 MAINTAINER caoyan@mjoys.com
 
 WORKDIR /app/duoduo/xxm_smart_qc
