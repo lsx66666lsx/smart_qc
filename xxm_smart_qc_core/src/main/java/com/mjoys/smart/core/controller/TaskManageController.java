@@ -100,9 +100,14 @@ public class TaskManageController {
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
         }
-        if(taskManageService.getTaskById(id) == null){
+        TaskEntity taskById = taskManageService.getTaskById(id);
+        if( taskById== null){
             log.error("任务不存在");
             return MessageBeanT.fail("任务不存在");
+        }
+        if (taskById.getQcStatus()==BusinessConstants.TaskConstants.TASK_STATUS_FINISH){
+            log.info("任务已完成，无需暂停");
+            return MessageBeanT.success("任务已完成，无需暂停");
         }
         return taskManageService.stopTask(id) ? MessageBeanT.success() : MessageBeanT.success("暂停任务成功");
     }
@@ -111,6 +116,15 @@ public class TaskManageController {
         if (taskId == null){
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
+        }
+        TaskEntity taskById = taskManageService.getTaskById(taskId);
+        if (taskById == null){
+            log.error("任务不存在");
+            return MessageBeanT.fail("任务不存在");
+        }
+        if (taskById.getQcStatus()!=BusinessConstants.TaskConstants.TASK_STATUS_STOP){
+            log.error("任务未暂停");
+            return MessageBeanT.fail("任务未暂停");
         }
         Boolean result =taskManageService.startTask(taskId);
         return result ? MessageBeanT.success() : MessageBeanT.fail("启动任务失败");
