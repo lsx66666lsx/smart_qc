@@ -60,4 +60,14 @@
             </resource>
         </resources>
     </build>
+    <repositories>
+        <repository>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+            <id>public</id>
+            <name>Mjoys Repositories</name>
+            <url>https://libs.mjoys.com/repository/public/</url>
+        </repository>
+    </repositories>
 </project>
