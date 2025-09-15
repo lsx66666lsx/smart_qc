@@ -6,6 +6,8 @@ import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.service.biz.RecordAnalyManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
+import com.mjoys.smart.core.service.biz.TaskDetailResultManageService;
+import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.entity.DialFilePathVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
@@ -29,6 +31,9 @@ public class TaskDetailManageController {
 
     @Resource
     private FieldMetadataFeignClient fieldMetadataFeignClient;
+
+    @Autowired
+    private TaskDetailResultManageService taskDetailResultManageService;
     /**
      * 分页查询任务详情列表
      * @param taskDetailDTO
@@ -133,5 +138,27 @@ public class TaskDetailManageController {
             return MessageBeanT.fail("质检对象不支持");
         }
         return MessageBeanT.success(recordAnalyContent);
+    }
+    /**
+     * 查询某任务详情的质检结果
+     */
+    @PostMapping("/getTaskDetailResult")
+    public MessageBeanT getTaskDetailResult(@RequestBody TaskDetailDTO taskDetailDTO){
+        log.info("获取任务详情质检结果");
+        if(taskDetailDTO.getId() == null){
+            log.error("任务详情id不能为空");
+            return MessageBeanT.fail("任务详情id不能为空");
+        }
+        if(taskDetailDTO.getQcType() == null){
+            log.error("质检类型不能为空");
+            return MessageBeanT.fail("质检类型不能为空");
+        }
+        TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(taskDetailDTO.getId());
+        if( taskDetail== null){
+            log.error("任务详情不存在");
+            return MessageBeanT.fail("任务详情不存在");
+        }
+        List<TaskDetailResultVO> taskDetailResultVOList = taskDetailResultManageService.getTaskDetailResult(taskDetailDTO);
+        return MessageBeanT.success(taskDetailResultVOList);
     }
 }

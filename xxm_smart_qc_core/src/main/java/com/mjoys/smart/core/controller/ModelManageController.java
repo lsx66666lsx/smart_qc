@@ -4,7 +4,9 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.ModelDTO;
+import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.ModelManageService;
+import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.core.vo.ModelIdAndNameVO;
 import com.mjoys.smart.core.vo.ModelVO;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +25,8 @@ public class ModelManageController {
     @Autowired
     private ModelManageService modelManageService;
 
+    @Autowired
+    private TaskManageService taskManageService;
     /**
      * 添加模型
      * @param modelDTO
@@ -62,9 +66,8 @@ public class ModelManageController {
             log.error("模型id不能为空");
             return MessageBeanT.fail("模型id不能为空");
         }
-        //TODO 查询模型中模型下是否有任务在执行
-        boolean taskRunning = false;
-        if(taskRunning){
+        TaskEntity task = taskManageService.getTaskById(id);
+        if(task.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING)){
             log.error("模型下有任务在执行，不能删除");
             return MessageBeanT.fail("模型下有任务在执行，不能删除");
         }
@@ -130,7 +133,7 @@ public class ModelManageController {
      * @return
      */
     @GetMapping("/getModelIdAndName")
-    public MessageBeanT getModelIdAndName(@RequestParam(value = "modelType", required = false) Integer modelType){
+    public MessageBeanT getModelIdAndName(@RequestParam(value = "modelType") Integer modelType){
         log.info("开始获取模型id和名称列表");
         List<ModelIdAndNameVO> list = modelManageService.getModelIdAndName(modelType);
         return new MessageBeanT(CodeEnum.SUCCESS.getCode(),"获取模型id和名称列表成功",list,Long.valueOf(list.size()));

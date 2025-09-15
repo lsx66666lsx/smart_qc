@@ -1,11 +1,14 @@
 package com.mjoys.smart.core.service.biz;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.common.exception.BusinessException;
+import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.TaskDetailResultEntity;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
+import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.entity.QualityCheckResult;
 import com.mjoys.smart.entity.RuleCheckResult;
 import jakarta.annotation.Resource;
@@ -111,5 +114,13 @@ public class TaskDetailResultManageService {
     public void delByTaskId(Integer id) {
         taskDetailResultService.remove(new LambdaQueryWrapper<TaskDetailResultEntity>()
                 .eq(TaskDetailResultEntity::getTaskId, id));
+    }
+
+    public List<TaskDetailResultVO> getTaskDetailResult(TaskDetailDTO taskDetailDTO) {
+        LambdaQueryWrapper<TaskDetailResultEntity> queryWrapper = new LambdaQueryWrapper<TaskDetailResultEntity>()
+                .eq(TaskDetailResultEntity::getTaskDetailId, taskDetailDTO.getId())
+                .eq(TaskDetailResultEntity::getQcResultType, taskDetailDTO.getQcType());
+        List<TaskDetailResultEntity> list = taskDetailResultService.list(queryWrapper);
+        return BeanUtil.copyToList(list, TaskDetailResultVO.class);
     }
 }
