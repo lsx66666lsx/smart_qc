@@ -15,4 +15,6 @@ public class SmartQCTaskRequest {
     private TaskDTO taskDTO;
     @JsonProperty("conditionGroups")
     private List<ConditionGroup> conditionGroups;
+    @JsonProperty("filePathList")
+    private List<String> filePathList;
 }
