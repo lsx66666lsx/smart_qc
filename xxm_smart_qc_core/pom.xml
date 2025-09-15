@@ -46,7 +46,7 @@
                     <layers>
                         <enabled>true</enabled>
                     </layers>
-                    <finalName>xxm-workshop-core</finalName>
+                    <finalName>xxm_smart_qc_core</finalName>
                 </configuration>
             </plugin>
         </plugins>

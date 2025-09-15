@@ -159,4 +159,14 @@
             </plugin>
         </plugins>
     </build>
+    <distributionManagement>
+        <repository>
+            <id>mjoys-Nexus</id>
+            <url>https://libs.mjoys.com/repository/releases/</url>
+        </repository>
+        <snapshotRepository>
+            <id>mjoys-Nexus</id>
+            <url>https://libs.mjoys.com/repository/snapshots/</url>
+        </snapshotRepository>
+    </distributionManagement>
 </project>
