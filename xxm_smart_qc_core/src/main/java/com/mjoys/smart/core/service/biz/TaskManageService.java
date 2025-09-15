@@ -407,7 +407,7 @@ public class TaskManageService {
 
     public Boolean startTask(Integer taskId) {
         TaskEntity task = taskService.getById(taskId);
-        List<TaskDetailEntity> taskDetailByQCStatus = taskDetailService.getTaskDetailByQCStatus(taskId, BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING);
+        List<TaskDetailEntity> taskDetailByQCStatus = taskDetailService.getTaskDetailByQCStatus(taskId, BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH);
         List<Integer> resIdList = taskDetailByQCStatus.stream().map(taskDetailEntity -> taskDetailEntity.getResId()).collect(Collectors.toList());
 
         //rocketmq发送消息的载体
@@ -445,6 +445,10 @@ public class TaskManageService {
             public void onSuccess(SendResult sendResult) {
                 task.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
                 taskService.saveOrUpdate(task);
+                redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + task.getId()).
+                        set(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING,
+                                BusinessConstants.TaskConstants.TASK_START_STOP_HOUR_TIME,
+                                TimeUnit.HOURS);
                 log.info("发送质检任务{}消息成功", task.getTaskName());
             }
 

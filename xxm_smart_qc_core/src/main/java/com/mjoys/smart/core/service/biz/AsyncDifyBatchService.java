@@ -181,7 +181,7 @@ public class AsyncDifyBatchService {
                         if (retryCount < maxRetries) {
                             // 计算延迟时间（指数退避）
                             long delayMs = (long) (1000 * Math.pow(2, retryCount));
-                            log.warn("任务 {} 第 {} 次调用失败，{}ms后重试: {}",
+                            log.warn("任务详情{} 第 {} 次调用失败，{}ms后重试: {}",
                                     taskDetailId, retryCount + 1, delayMs,
                                     ex != null ? ex.getMessage() : result.getError());
 
