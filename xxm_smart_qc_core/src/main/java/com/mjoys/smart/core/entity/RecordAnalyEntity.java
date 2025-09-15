@@ -31,7 +31,7 @@ public class RecordAnalyEntity {
      * 任务详情id
      */
     @TableField(value = "task_detail_id")
-    private Integer taskDetailId;
+    private Long taskDetailId;
 
     /**
      * 录音内容

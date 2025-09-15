@@ -3,8 +3,8 @@ package com.mjoys.smart.core.mq.consumer;
 import com.alibaba.fastjson.JSON;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
-import com.mjoys.smart.core.dto.AiSmartQcMsg;
-import com.mjoys.smart.core.dto.DialResultMsg;
+import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
+import com.mjoys.smart.core.dto.Msg.DialResultMsg;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
@@ -130,7 +130,7 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
         try {
             rocketMQTemplate.send(RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
                     MessageBuilder
-                            .withPayload(new AiSmartQcMsg(dialId,map, content,aiQcTaskIdAndQCStatus))
+                            .withPayload(new AiSmartDialQcMsg(dialId,map, content,aiQcTaskIdAndQCStatus))
                             .build()
             );
         } catch (Exception e) {

@@ -152,8 +152,8 @@ public class TaskManageController {
     /**
      * 新建质检任务
      */
-    @PostMapping("/addTask")
-    public MessageBeanT addTask(@RequestBody SmartQCTaskRequest smartQCTaskRequest){
+    @PostMapping("/addDialTask")
+    public MessageBeanT addDialTask(@RequestBody SmartQCTaskRequest smartQCTaskRequest){
         //获取需要的数据
         TaskDTO taskDTO = smartQCTaskRequest.getTaskDTO();
         List<ConditionGroup> conditionGroups = smartQCTaskRequest.getConditionGroups();
@@ -186,13 +186,36 @@ public class TaskManageController {
         if (count>BusinessConstants.TaskDetailConstants.TASK_DETAIL_Max_DATA_COUNT){
             return MessageBeanT.fail("数据量超出最大值");
         }
-        Boolean result = taskManageService.addTask(taskDTO, conditionGroups, whereSql,count);
+        Boolean result = taskManageService.addDialTask(taskDTO, conditionGroups, whereSql,count);
         if ( !result){
             log.error("新建质检任务{}失败",taskDTO.getTaskName());
             return MessageBeanT.fail("新建质检任务失败");
         }
         log.error("新建质检任务{}成功",taskDTO.getTaskName());
         return MessageBeanT.success();
+    }
+    /**
+     * 新建质检任务（手动上传录音）
+     */
+    @PostMapping("/addUploadTask")
+    public MessageBeanT addUploadTask(@RequestBody SmartQCTaskRequest smartQCTaskRequest){
+        TaskDTO taskDTO = smartQCTaskRequest.getTaskDTO();
+        List<String> filePathList = smartQCTaskRequest.getFilePathList();
+        if (smartQCTaskRequest== null|| smartQCTaskRequest.getTaskDTO() == null|| filePathList == null||filePathList.size()==0){
+            log.error("参数不能为空");
+            return MessageBeanT.fail("参数不能为空");
+        }
+        if (taskManageService.getTasksByName(taskDTO.getTaskName())!=null){
+            log.error("质检任务已存在");
+            return MessageBeanT.fail("质检任务名称已存在");
+        }
+        //判断选取的模型是否存在
+        if (!modelManageService.getModelById(smartQCTaskRequest.getTaskDTO().getModelId())){
+            log.error("模型不存在");
+            return MessageBeanT.fail("模型不存在");
+        }
+        Boolean result=taskManageService.addUploadTask(taskDTO,filePathList);
+        return result? MessageBeanT.success() : MessageBeanT.fail("新建质检任务失败(手动上传录音)");
     }
     /**
      *分页查询质检任务

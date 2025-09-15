@@ -1,15 +1,12 @@
 package com.mjoys.smart.core.service.biz;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.constants.RocketmqConstant;
-import com.mjoys.smart.core.dto.AiSmartQcMsg;
+import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
-import com.mjoys.smart.core.mapper.TaskDetailMapper;
 import com.mjoys.smart.core.service.db.RecordAnalyService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.vo.TaskDetailVO;
@@ -212,7 +209,7 @@ public class TaskDetailManageService {
     public void retry(TaskDetailEntity taskDetail) {
         HashMap<Integer, Long> map = new HashMap<>();
         map.put(taskDetail.getTaskId(), taskDetail.getId());
-        AiSmartQcMsg aiSmartQcMsg = new AiSmartQcMsg();
+        AiSmartDialQcMsg aiSmartQcMsg = new AiSmartDialQcMsg();
         aiSmartQcMsg.setDialId(taskDetail.getResId());
         aiSmartQcMsg.setContent(getRecordAnalyByCallId(taskDetail.getResId()));
         aiSmartQcMsg.setMap(map);

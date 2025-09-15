@@ -1,4 +1,4 @@
-package com.mjoys.smart.core.dto;
+package com.mjoys.smart.core.dto.Msg;
 
 import cn.hutool.json.JSONObject;
 import com.alibaba.fastjson2.annotation.JSONField;
@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 import java.util.Date;
-
+//接收人工外呼数据
 @Data
 @Accessors(chain = true)
 public class CallLogMsg {

@@ -1,8 +1,7 @@
 package com.mjoys.smart.core.service.biz;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
-import com.mjoys.smart.core.mapper.RecordAnalyMapper;
+import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.service.db.RecordAnalyService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -36,6 +35,19 @@ public class RecordAnalyManageService {
         }
         RecordAnalyEntity recordAnalyEntity = recordByDetailId.get(0);
         return recordAnalyEntity.getContent();
+    }
+    public List<RecordAnalyEntity> generateRecordAnalyList(List<TaskDetailEntity> taskDetailEntityList,List<String> sourceFilePathList) {
+        List<RecordAnalyEntity> recordAnalyEntityList = new ArrayList<>();
+        for (int i = 0; i < taskDetailEntityList.size(); i++){
+            TaskDetailEntity taskDetailEntity = taskDetailEntityList.get(i);
+            String filePath = sourceFilePathList.get(i);
+            RecordAnalyEntity recordAnalyEntity = new RecordAnalyEntity();
+            recordAnalyEntity.setTaskId(taskDetailEntity.getTaskId())
+                    .setTaskDetailId(taskDetailEntity.getId())
+                    .setFilePath(filePath);
+            recordAnalyEntityList.add(recordAnalyEntity);
+        }
+        return recordAnalyService.saveBatch(recordAnalyEntityList) ? recordAnalyEntityList : null;
     }
 }
 

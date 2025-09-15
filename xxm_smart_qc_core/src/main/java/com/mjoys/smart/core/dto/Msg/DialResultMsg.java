@@ -1,4 +1,4 @@
-package com.mjoys.smart.core.dto;
+package com.mjoys.smart.core.dto.Msg;
 
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.annotation.JSONField;
@@ -12,7 +12,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-
+//接收AI外呼数据
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)

@@ -20,11 +20,11 @@ import com.mjoys.smart.core.service.db.TaskConditionService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.service.db.TaskService;
 import com.mjoys.smart.core.vo.TaskQueryVO;
-import com.mjoys.smart.core.vo.TaskVO;
 import com.mjoys.smart.entity.ConditionGroup;
 import com.mjoys.smart.entity.DialContentVo;
 import com.mjoys.smart.entity.DialResultVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
+import com.mjoys.smart.utils.FileUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -88,6 +88,9 @@ public class TaskManageService {
 
     @Resource
     private RedissonClient redissonClient;
+    @Resource
+    private FileUtil fileUtil;
+
 
     public boolean updateTask(TaskDTO taskDTO) {
         LambdaUpdateWrapper<TaskEntity> updateWrapper = new LambdaUpdateWrapper<TaskEntity>()
@@ -273,7 +276,7 @@ public class TaskManageService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Boolean addTask(TaskDTO taskDTO, List<ConditionGroup> conditionGroups , String whereSql,Integer count) {
+    public Boolean addDialTask(TaskDTO taskDTO, List<ConditionGroup> conditionGroups , String whereSql,Integer count) {
         //TODO 待通用底座实现，添加用户信息
         TaskEntity taskEntity = taskDTO.toEntity()
                 .setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_WAIT)
@@ -292,10 +295,10 @@ public class TaskManageService {
         if (taskEntity.getQcObject() ==BusinessConstants.TaskConstants.AI_QC_Object){
             //TODO分批获取
             dialResultVos = fieldMetadataFeignClient.queryAiDialResult(whereSql, BusinessConstants.SecurityConstants.FROM_IN);
-            taskDetailList = generateTaskDetailList(dialResultVos, taskEntity);
+            taskDetailList = generateDialTaskDetailList(dialResultVos, taskEntity);
         }else if (taskEntity.getQcObject() == BusinessConstants.TaskConstants.MANUAL_QC_Object){
             dialResultVos = fieldMetadataFeignClient.queryCrmDialResult(whereSql, BusinessConstants.SecurityConstants.FROM_IN);
-            taskDetailList = generateTaskDetailList(dialResultVos, taskEntity);
+            taskDetailList = generateDialTaskDetailList(dialResultVos, taskEntity);
         }
 
         taskDetailService.saveBatch(taskDetailList);
@@ -318,6 +321,35 @@ public class TaskManageService {
         }
         //发送MQ消息进行
         dialBatchQualityAsyncSend(taskEntity, dialBatchQualityCheckRequests);
+
+        return true;
+    }
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean addUploadTask(TaskDTO taskDTO, List<String> filePathList) {
+        TaskEntity taskEntity = taskDTO.toEntity()
+                .setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_WAIT)
+                .setUserId(taskDTO.getUserId())
+                .setCreatedBy("admin");
+        taskService.save(taskEntity);
+        //拼接目标目录，并进行存储，存储完成后删除临时目录对应的文件
+        String sourcePatch="file"+File.separator+"upload"+File.separator+taskEntity.getId();
+        List<String> sourceFilePathList = fileUtil.temporaryFile(filePathList, sourcePatch);
+        //拼接质检任务详情
+        List<TaskDetailEntity> taskDetailEntityList = generateUploadTaskDetailList(sourceFilePathList, taskEntity);
+        taskDetailService.saveBatch(taskDetailEntityList);
+        //拼接录音分析表并保存
+        List<RecordAnalyEntity> recordAnalyEntities = recordAnalyManageService.generateRecordAnalyList(taskDetailEntityList, sourceFilePathList);
+        rocketMQTemplate.asyncSend(RocketmqConstant.RECORD_ANALY_TOPIC,recordAnalyEntities,new SendCallback() {
+            @Override
+            public void onSuccess(SendResult sendResult) {
+                log.info("任务{}向{}发送消息成功",taskEntity.getId(),RocketmqConstant.RECORD_ANALY_TOPIC);
+            }
+
+            @Override
+            public void onException(Throwable throwable) {
+                log.info("任务{}向{}发送消息失败",taskEntity.getId(),RocketmqConstant.RECORD_ANALY_TOPIC);
+            }
+        });
 
         return true;
     }
@@ -344,7 +376,7 @@ public class TaskManageService {
         return dialBatchQualityCheckRequests;
     }
 
-    public List<TaskDetailEntity> generateTaskDetailList(List<DialResultVo> dialResultVos, TaskEntity taskEntity) {
+    public List<TaskDetailEntity> generateDialTaskDetailList(List<DialResultVo> dialResultVos, TaskEntity taskEntity) {
         List<TaskDetailEntity> taskDetailList = new ArrayList<>();
         if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.AI_QC_TYPE){
             dialResultVos.stream().forEach(dialResultVo -> {
@@ -371,6 +403,23 @@ public class TaskManageService {
                         .setQcObject(taskEntity.getQcObject());
                 taskDetailList.add(taskDetailEntity);
             });
+        }
+        return taskDetailList;
+    }
+    public List<TaskDetailEntity> generateUploadTaskDetailList(List<String> filePathList, TaskEntity taskEntity){
+        List<TaskDetailEntity> taskDetailList = new ArrayList<>();
+        for (int i=0;i<filePathList.size();i++){
+            TaskDetailEntity taskDetailEntity = new TaskDetailEntity()
+                    .setTaskId(taskEntity.getId())
+                    .setQcCrmStatus(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING)
+                    .setCreatedBy("admin")
+                    .setQcType(taskEntity.getQcType())
+                    .setQcObject(taskEntity.getQcObject());
+            if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.AI_QC_TYPE){
+                taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
+                        .setIsManualModified(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY);
+            }
+            taskDetailList.add(taskDetailEntity);
         }
         return taskDetailList;
     }

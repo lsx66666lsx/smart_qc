@@ -3,7 +3,7 @@ package com.mjoys.smart.core.mq.consumer;
 import com.alibaba.fastjson.JSON;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
-import com.mjoys.smart.core.dto.AiSmartQcMsg;
+import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailResultManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
@@ -45,9 +45,9 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
     public void onMessage(String message) {
         log.info("DialQualityCheckListener收到AI质检的数据信息msg:{}", message);
         //获取追加或重试数据的信息
-        AiSmartQcMsg aiSmartQcMsg = JSON.parseObject(message, AiSmartQcMsg.class);
+        AiSmartDialQcMsg aiSmartQcMsg = JSON.parseObject(message, AiSmartDialQcMsg.class);
         Map<Integer, Long> map = aiSmartQcMsg.getMap();
-        Integer dialId = aiSmartQcMsg.getDialId();
+        Long taskDetailId = map.get(0).longValue();
 
         List<RuleCheckResult> ruleCheckResults = null;
         int maxRetries = 3;
@@ -61,7 +61,7 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
                     break; // 成功获取结果，跳出循环
                 }
             } catch (Exception e) {
-                log.warn("话单{}第{}次调用difyUtil.dialogAgent失败，错误信息：{}",dialId ,retryCount + 1, e.getMessage());
+                log.warn("任务详情{}第{}次调用difyUtil.dialogAgent失败，错误信息：{}",taskDetailId ,retryCount + 1, e.getMessage());
                 retryCount++;
                 if (retryCount < maxRetries) {
                     try {
@@ -75,17 +75,17 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
         }
 
         if (ruleCheckResults == null) {
-            log.error("调用difyUtil.dialogAgent失败，已重试{}次，话单ID：{}", maxRetries, dialId);
+            log.error("调用difyUtil.dialogAgent失败，已重试{}次，任务详情ID：{}", maxRetries, taskDetailId);
             taskDetailManageService.updateBatchFailTaskDetail(map);
             return;
         }
 
-        log.info("话单：{}进行AI质检完成",dialId);
+        log.info("任务详情：{}进行AI质检完成",taskDetailId);
         taskDetailResultManageService.updateQcResult(map, ruleCheckResults);
         //将原先任务完成因数据追加后改为进行中的数据，重新改为已完成
         if (aiSmartQcMsg.getAiQcTaskIdAndQCStatus() != null&& aiSmartQcMsg.getAiQcTaskIdAndQCStatus().size() > 0){
             taskManageService.updateBatchTask(aiSmartQcMsg.getAiQcTaskIdAndQCStatus(), BusinessConstants.TaskConstants.TASK_STATUS_FINISH);
         }
-        log.info("话单：{}更新质检详情以及保存该话单质检结果{}操作执行成功",dialId,ruleCheckResults);
+        log.info("任务详情：{}更新质检详情以及保存该话单质检结果{}操作执行成功",taskDetailId,ruleCheckResults);
     }
 }
