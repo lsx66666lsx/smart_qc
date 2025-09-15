@@ -73,7 +73,7 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
     public List<TaskDetailEntity> getTaskDetailByQCStatus(Integer taskId,Integer qcAiStatus) {
         QueryWrapper<TaskDetailEntity> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("task_id", taskId)
-                .eq("qc_ai_status", qcAiStatus);
+                .ne("qc_ai_status", qcAiStatus);
         List<TaskDetailEntity> list = list(queryWrapper);
         return list;
     }

@@ -55,9 +55,9 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
                     return list;
                 })
                 .thenAccept(resultList -> {
-                    //判断该任务下的所有任务详情是否都是质检完成，是的话修改任务状态为已完成
+                    //判断某任务下的任务详情是否还存在未完成或已经失败的数据
                     Integer taskId = resultList.get(0).getTaskId();
-                    if(taskDetailManageService.getTaskDetailByQCStatus(taskId,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL)){
+                    if(taskDetailManageService.getTaskDetailByQCStatus(taskId,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)){
                         taskManageService.updateTask(new TaskDTO().setId(taskId).setQcStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH));
                     }
                     log.info("累计处理任务{}条", resultList.size());
