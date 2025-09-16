@@ -1,7 +1,12 @@
 package com.mjoys.smart.utils;
 
+import com.alibaba.fastjson.JSON;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mjoys.smart.entity.AsrAnalyResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.*;
@@ -9,6 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @Slf4j
@@ -19,6 +27,9 @@ public class AsrUtil {
 
     @Resource
     private RestTemplate restTemplate;
+
+    @Autowired
+    private ObjectMapper objectMapper;
     /**
      * 调用分析服务的核心方法
      */
@@ -43,11 +54,118 @@ public class AsrUtil {
                 String.class
         );
 
+        JsonNode responseJson = objectMapper.readTree(response.getBody());
+        JsonNode stampSents = responseJson.get("stamp_sents");
+        List<AsrAnalyResult> stampSentsResults = JSON.parseArray(stampSents.toString(), AsrAnalyResult.class);
+        JsonNode stampSentsChannelTwo = responseJson.get("stamp_sents_channel_two");
+        List<AsrAnalyResult> stampSentsChannelTwoResults = JSON.parseArray(stampSentsChannelTwo.toString(), AsrAnalyResult.class);
+
+        List<AsrAnalyResult> userAnalyResults = spliceStampTexts(stampSentsResults);
+        List<AsrAnalyResult> robotAnalyResults = spliceStampTexts(stampSentsChannelTwoResults);
+        String result = unionAnalyResult(userAnalyResults, robotAnalyResults);
         // 检查响应状态
         if (response.getStatusCode().is2xxSuccessful()) {
             return response.getBody();
         } else {
             throw new RuntimeException("分析服务返回错误状态: " + response.getStatusCode());
         }
+    }
+    public String unionAnalyResult(List<AsrAnalyResult> userAnalyResults, List<AsrAnalyResult> robotAnalyResults) {
+        StringBuilder userText = new StringBuilder();
+        int userIndex=0,robotIndex=0;
+        String lineSeparator = System.lineSeparator();
+        for (int i=0;i<userAnalyResults.size()+robotAnalyResults.size();i++){
+            AsrAnalyResult userAnalyResult;
+            AsrAnalyResult robotAsrAnalyResult;
+            if (robotIndex==robotAnalyResults.size()&&userIndex<userAnalyResults.size()){
+                userText.append("客户："+lineSeparator+userAnalyResults.get(userIndex).getText_seg()+lineSeparator);
+                userIndex++;
+                continue;
+            }else if (userIndex==userAnalyResults.size()&&robotIndex<robotAnalyResults.size()) {
+                userText.append("机器人："+lineSeparator+robotAnalyResults.get(robotIndex).getText_seg()+lineSeparator);
+                robotIndex++;
+                continue;
+            }else if (userIndex==userAnalyResults.size()&&robotIndex==robotAnalyResults.size()){
+                break;
+            }
+            userAnalyResult =userAnalyResults.get(userIndex);
+            robotAsrAnalyResult = robotAnalyResults.get(robotIndex);
+            if (robotIndex==0&&userIndex==0){
+                userText.append("机器人："+lineSeparator+robotAsrAnalyResult.getText_seg()+lineSeparator);
+                userText.append("客户："+lineSeparator+userAnalyResult.getText_seg()+lineSeparator);
+                robotIndex++;
+                userIndex++;
+                continue;
+            }
+
+            if (userAnalyResult.getStart()>=robotAsrAnalyResult.getStart()){
+                userText.append("机器人："+lineSeparator+robotAsrAnalyResult.getText_seg()+lineSeparator);
+                robotIndex++;
+            }else {
+                userText.append("客户："+lineSeparator+userAnalyResult.getText_seg()+lineSeparator);
+                userIndex++;
+            }
+        }
+        return userText.toString();
+    }
+    /**
+     * 核心拼接方法：按规则处理单个StampSent列表
+     * @param originalList 原始未拼接的列表
+     * @return 拼接后的列表
+     */
+    private List<AsrAnalyResult> spliceStampTexts(List<AsrAnalyResult> originalList) {
+        List<AsrAnalyResult> result = new ArrayList<>();
+        if (originalList == null || originalList.isEmpty()) {
+            return result;
+        }
+
+        // 步骤2：遍历排序后的列表，按规则拼接
+        AsrAnalyResult currentSpliced = new AsrAnalyResult(); // 临时保存正在拼接的元素
+        // 初始化第一个元素（深拷贝，避免修改原对象）
+        AsrAnalyResult first = originalList.get(0);
+        currentSpliced.setStart(first.getStart());
+        currentSpliced.setEnd(first.getEnd());
+        currentSpliced.setPunc(first.getPunc());
+        currentSpliced.setText_seg(first.getText_seg());
+
+        // 从第二个元素开始遍历
+        for (int i = 1; i < originalList.size(); i++) {
+            AsrAnalyResult next = originalList.get(i);
+
+            int i1 = currentSpliced.getEnd().intValue();
+            int i2= next.getStart().intValue();
+            // 判定2：若当前拼接元素的end == 下一个元素的start，触发拼接
+            if (next.getText_seg().contains("停 顿")||i1 == i2) {
+                // 拼接文本（保留原空格格式，用空格连接）
+                String newText = currentSpliced.getText_seg() + currentSpliced.getPunc() + next.getText_seg();
+                currentSpliced.setText_seg(newText);
+                // 更新end为下一个元素的end
+                currentSpliced.setEnd(next.getEnd());
+                // 标点取最后一个元素的（可选，此处保留原逻辑）
+                currentSpliced.setPunc(next.getPunc());
+
+                // 判定3：无法拼接（end≠start或start>end），加入结果后重置current
+            } else {
+                result.add(copyStampSent(currentSpliced));
+                currentSpliced = copyStampSent(next);
+            }
+            // 判定：若下一个元素自身start>end，直接终止当前拼接，加入结果后更新current
+            if (next.getStart() > next.getEnd()) {
+                result.add(copyStampSent(currentSpliced));
+                currentSpliced = copyStampSent(originalList.get(++i));      // 重置为当前异常元素
+            }
+        }
+
+        // 步骤3：加入最后一个正在拼接的元素
+        result.add(currentSpliced);
+        return result;
+    }
+    private static AsrAnalyResult copyStampSent(AsrAnalyResult source) {
+        AsrAnalyResult copy = new AsrAnalyResult();
+        copy.setStart(source.getStart());
+        copy.setEnd(source.getEnd());
+        copy.setPunc(source.getPunc());
+        copy.setText_seg(source.getText_seg());
+        return copy;
     }
 }
