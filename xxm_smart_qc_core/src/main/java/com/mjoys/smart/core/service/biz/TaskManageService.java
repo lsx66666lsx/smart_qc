@@ -331,7 +331,7 @@ public class TaskManageService {
         taskDetailService.saveBatch(taskDetailEntityList);
         //拼接录音分析表并保存
         List<RecordAnalyEntity> recordAnalyEntities = recordAnalyManageService.generateRecordAnalyList(taskDetailEntityList, sourceFilePathList);
-        rocketMQTemplate.asyncSend(RocketmqConstant.RECORD_ANALY_TOPIC,recordAnalyEntities,new SendCallback() {
+        rocketMQTemplate.asyncSend(RocketmqConstant.RECORD_BATCH_ANALY_TOPIC,recordAnalyEntities,new SendCallback() {
             @Override
             public void onSuccess(SendResult sendResult) {
                 log.info("任务{}向{}发送消息成功",taskEntity.getId(),RocketmqConstant.RECORD_ANALY_TOPIC);

@@ -208,6 +208,13 @@ public class TaskDetailManageService {
     }
 
     public void retry(TaskDetailEntity taskDetail) {
+        if (taskDetail.getQcObject()==BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object){
+            rocketMQTemplate.send(RocketmqConstant.RECORD_ANALY_TOPIC,
+                    MessageBuilder
+                    .withPayload(taskDetail)
+                    .build());
+            return;
+        }
         HashMap<Integer, Long> map = new HashMap<>();
         map.put(taskDetail.getTaskId(), taskDetail.getId());
         AiSmartDialQcMsg aiSmartQcMsg = new AiSmartDialQcMsg();
