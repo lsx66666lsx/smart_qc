@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
+import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailResultManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
@@ -47,7 +48,8 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
         //获取追加或重试数据的信息
         AiSmartDialQcMsg aiSmartQcMsg = JSON.parseObject(message, AiSmartDialQcMsg.class);
         Map<Integer, Long> map = aiSmartQcMsg.getMap();
-        Long taskDetailId = map.get(0).longValue();
+        Integer taskId = map.keySet().iterator().next();
+        Long taskDetailId = map.values().iterator().next();
 
         List<RuleCheckResult> ruleCheckResults = null;
         int maxRetries = 3;
@@ -85,7 +87,11 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
         //将原先任务完成因数据追加后改为进行中的数据，重新改为已完成
         if (aiSmartQcMsg.getAiQcTaskIdAndQCStatus() != null&& aiSmartQcMsg.getAiQcTaskIdAndQCStatus().size() > 0){
             taskManageService.updateBatchTask(aiSmartQcMsg.getAiQcTaskIdAndQCStatus(), BusinessConstants.TaskConstants.TASK_STATUS_FINISH);
+        }else if(taskDetailManageService.getTaskDetailByQCStatus(taskId,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)){
+            //针对重试的任务详情质检后，判断任务是否全部完成质检，并修改状态
+            taskManageService.updateTask(new TaskDTO().setId(taskId).setQcStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH));
         }
+        //TODO单挑数据质检完成后，判断任务是否需要修改状态
         log.info("任务详情：{}更新质检详情以及保存该话单质检结果{}操作执行成功",taskDetailId,ruleCheckResults);
     }
 }

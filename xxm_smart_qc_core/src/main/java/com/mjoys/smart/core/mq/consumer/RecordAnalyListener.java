@@ -56,11 +56,11 @@ public class RecordAnalyListener implements RocketMQListener<String> {
         while (retryCount < maxRetries) {
             try {
                 result = asrUtil.callAnalysisService(recordAnalyEntity.getFilePath());
-                if (StringUtils.isBlank( result)) {
+                if (!StringUtils.isBlank( result)) {
                     break; // 成功获取结果，跳出循环
                 }
             } catch (Exception e) {
-                log.warn("任务{}任务详情{}第{}次调用difyUtil.dialogAgent失败，错误信息：{}",
+                log.warn("任务{}任务详情{}第{}次调用ASR接口失败，错误信息：{}",
                         recordAnalyEntity.getTaskId(),
                         recordAnalyEntity.getTaskDetailId() ,
                         retryCount + 1,
@@ -81,14 +81,14 @@ public class RecordAnalyListener implements RocketMQListener<String> {
         //并保存到数据库
         Boolean success = recordAnalyService.saveOrUpdate(recordAnalyEntity);
         //判断是否是AI质检，组装并发送到dialQualityCheckTopic中进行AI质检
-        AiSmartDialQcMsg aiSmartDialQcMsg = new AiSmartDialQcMsg();
-        HashMap<Integer, Long> map = new HashMap<>();
-        map.put(recordAnalyEntity.getTaskId(), recordAnalyEntity.getTaskDetailId());
-        aiSmartDialQcMsg.setContent( result);
-        aiSmartDialQcMsg.setMap(map);
         TaskEntity task = taskService.getById(recordAnalyEntity.getTaskId());
         if (success&&task.getQcType()==BusinessConstants.TaskConstants.AI_QC_TYPE){
-            rocketMQTemplate.asyncSend(RocketmqConstant.RECORD_QUALITY_CHECK_TOPIC, aiSmartDialQcMsg, new SendCallback() {
+            AiSmartDialQcMsg aiSmartDialQcMsg = new AiSmartDialQcMsg();
+            HashMap<Integer, Long> map = new HashMap<>();
+            map.put(recordAnalyEntity.getTaskId(), recordAnalyEntity.getTaskDetailId());
+            aiSmartDialQcMsg.setContent( result);
+            aiSmartDialQcMsg.setMap(map);
+            rocketMQTemplate.asyncSend(RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC, aiSmartDialQcMsg, new SendCallback() {
                 @Override
                 public void onSuccess(SendResult sendResult) {
                     //发送成功后证明该任务进行AI质检
