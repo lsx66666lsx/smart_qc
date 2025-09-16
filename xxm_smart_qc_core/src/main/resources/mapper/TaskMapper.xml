@@ -10,7 +10,7 @@
             #{item}
         </foreach>
     </update>
-    <update id="updateSQLTask">
+    <update id="updateTaskById">
         UPDATE t_qc_task
         <set>
             <if test="taskDTO.taskName != null and taskDTO.taskName != ''">

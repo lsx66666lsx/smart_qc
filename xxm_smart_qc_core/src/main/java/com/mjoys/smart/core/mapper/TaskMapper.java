@@ -13,7 +13,7 @@ public interface TaskMapper extends BaseMapper<TaskEntity> {
     Boolean updateBatchTask(@Param("list") List<Integer> aiQcTaskIdAndQCStatus,
                             @Param("qcStatus") Integer qcStatus);
 
-    Boolean updateSQLTask(@Param("taskDTO") TaskDTO taskDTO);
+    Boolean updateTaskById(@Param("taskDTO") TaskDTO taskDTO);
 }
 
 

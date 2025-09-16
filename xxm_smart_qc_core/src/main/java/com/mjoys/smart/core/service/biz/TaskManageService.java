@@ -92,8 +92,8 @@ public class TaskManageService {
     private FileUtil fileUtil;
 
 
-    public boolean updateTask(TaskDTO taskDTO) {
-        return taskService.updateSQLTask(taskDTO);
+    public boolean updateTaskById(TaskDTO taskDTO) {
+        return taskService.updateTaskById(taskDTO);
     }
 
     @Transactional(rollbackFor = Exception.class)

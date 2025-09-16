@@ -67,7 +67,7 @@ public class TaskManageController {
         }
         //TODO 获取当前登录用户
         log.info("用户：{} 编辑id为{}的任务", "admin", taskDTO.getId());
-        return taskManageService.updateTask(taskDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新任务失败");
+        return taskManageService.updateTaskById(taskDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新任务失败");
     }
     /**
      * 删除质检任务

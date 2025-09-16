@@ -35,8 +35,8 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity>
     }
 
     @Override
-    public Boolean updateSQLTask(TaskDTO taskDTO) {
-        return taskMapper.updateSQLTask(taskDTO);
+    public Boolean updateTaskById(TaskDTO taskDTO) {
+        return taskMapper.updateTaskById(taskDTO);
     }
 }
 

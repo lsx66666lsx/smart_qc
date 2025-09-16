@@ -13,5 +13,5 @@ public interface TaskService extends IService<TaskEntity> {
 
     Boolean updateBatchTask(List<Integer> aiQcTaskIdAndQCStatus, Integer qcStatus);
 
-    Boolean updateSQLTask(TaskDTO taskDTO);
+    Boolean updateTaskById(TaskDTO taskDTO);
 }
