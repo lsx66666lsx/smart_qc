@@ -127,4 +127,10 @@ public class RuleManageService{
             return ruleVO;
         }).toList();
     }
+
+    public RuleEntity getRuleByCode(String ruleCode) {
+        return ruleService.getOne(new LambdaQueryWrapper<RuleEntity>()
+                .eq(RuleEntity::getRuleCode, ruleCode)
+                .eq(RuleEntity::getIsDeleted, BusinessConstants.RuleConstants.RULE_ENABLE_STATUS));
+    }
 }

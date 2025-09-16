@@ -1,6 +1,7 @@
 package com.mjoys.smart.core.service.biz;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
@@ -217,5 +218,14 @@ public class TaskDetailManageService {
                 MessageBuilder
                         .withPayload(aiSmartQcMsg)
                         .build());
+    }
+
+    public void updateTaskDetailByResult(Long taskDetailId, Integer qcType, String qcComment) {
+        LambdaUpdateWrapper<TaskDetailEntity> queryWrapper = new LambdaUpdateWrapper<TaskDetailEntity>()
+                .eq(TaskDetailEntity::getId, taskDetailId)
+                .set(TaskDetailEntity::getQcComment, qcComment)
+                .set(TaskDetailEntity::getQcCrmStatus, BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH)
+                .set(qcType.equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE), TaskDetailEntity::getIsManualModified, BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_MODIFY);
+        taskDetailService.update(queryWrapper);
     }
 }

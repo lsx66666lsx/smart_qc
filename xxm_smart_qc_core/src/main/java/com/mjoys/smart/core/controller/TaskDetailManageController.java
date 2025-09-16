@@ -6,6 +6,7 @@ import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.dto.TaskDetailResultDTO;
+import com.mjoys.smart.core.dto.request.TaskDetailResultRequest;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.service.biz.RecordAnalyManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
@@ -166,13 +167,20 @@ public class TaskDetailManageController {
      * 保存某任务详情的人工审核结果
      */
     @PostMapping("/saveResult")
-    public MessageBeanT saveResult(@RequestBody List<TaskDetailResultDTO> taskDetailResultDTOList){
+    public MessageBeanT saveResult(@RequestBody TaskDetailResultRequest taskDetailResultRequest){
         log.info("保存任务详情人工审核结果");
+        List<TaskDetailResultDTO> taskDetailResultDTOList = taskDetailResultRequest.getTaskDetailResultDTOList();
+        String qcComment = taskDetailResultRequest.getQcComment();
+
         if(taskDetailResultDTOList == null || taskDetailResultDTOList.isEmpty()){
             log.error("任务详情质检结果不能为空");
             return MessageBeanT.fail("任务详情质检结果不能为空");
         }
-        if(!taskDetailResultManageService.saveBatchTaskDetailManualResult(taskDetailResultDTOList)){
+        if(StringUtils.isBlank(qcComment)){
+            log.error("质检总结不能为空");
+            return MessageBeanT.fail("质检总结不能为空");
+        }
+        if(!taskDetailResultManageService.saveBatchTaskDetailManualResult(taskDetailResultDTOList,qcComment)){
              log.error("保存任务详情人工审核结果失败");
             return MessageBeanT.fail("保存任务详情人工审核结果失败");
         }
@@ -183,13 +191,19 @@ public class TaskDetailManageController {
      * 更新某任务详情的人工审核结果
      */
     @PostMapping("/updateResult")
-    public MessageBeanT updateResult(@RequestBody List<TaskDetailResultDTO> taskDetailResultDTOList){
+    public MessageBeanT updateResult(@RequestBody TaskDetailResultRequest taskDetailResultRequest){
         log.info("更新任务详情人工审核结果");
+        List<TaskDetailResultDTO> taskDetailResultDTOList = taskDetailResultRequest.getTaskDetailResultDTOList();
+        String qcComment = taskDetailResultRequest.getQcComment();
         if(taskDetailResultDTOList == null || taskDetailResultDTOList.isEmpty()){
             log.error("任务详情质检结果不能为空");
             return MessageBeanT.fail("任务详情质检结果不能为空");
         }
-        if(!taskDetailResultManageService.updateBatchTaskDetailManualResult(taskDetailResultDTOList)){
+        if(StringUtils.isBlank(qcComment)){
+            log.error("质检总结不能为空");
+            return MessageBeanT.fail("质检总结不能为空");
+        }
+        if(!taskDetailResultManageService.updateBatchTaskDetailManualResult(taskDetailResultDTOList, qcComment)){
             log.error("更新任务详情人工审核结果失败");
             return MessageBeanT.fail("更新任务详情人工审核结果失败");
         }
