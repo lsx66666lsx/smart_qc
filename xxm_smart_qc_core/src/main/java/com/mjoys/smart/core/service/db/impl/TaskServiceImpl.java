@@ -2,6 +2,7 @@ package com.mjoys.smart.core.service.db.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.db.TaskService;
 import com.mjoys.smart.core.mapper.TaskMapper;
@@ -31,6 +32,11 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity>
     public Boolean updateBatchTask(List<Integer> aiQcTaskIdAndQCStatus, Integer qcStatus) {
         Boolean saveBatch =taskMapper.updateBatchTask(aiQcTaskIdAndQCStatus, qcStatus);
         return saveBatch;
+    }
+
+    @Override
+    public Boolean updateSQLTask(TaskDTO taskDTO) {
+        return taskMapper.updateSQLTask(taskDTO);
     }
 }
 

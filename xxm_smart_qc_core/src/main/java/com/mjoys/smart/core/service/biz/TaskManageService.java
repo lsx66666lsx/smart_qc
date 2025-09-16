@@ -93,15 +93,7 @@ public class TaskManageService {
 
 
     public boolean updateTask(TaskDTO taskDTO) {
-        LambdaUpdateWrapper<TaskEntity> updateWrapper = new LambdaUpdateWrapper<TaskEntity>()
-                .set(StringUtils.isNotBlank(taskDTO.getTaskName()),TaskEntity::getTaskName, taskDTO.getTaskName())
-                .set(StringUtils.isNotBlank(taskDTO.getTaskDes()),TaskEntity::getTaskDes, taskDTO.getTaskDes())
-                .set(taskDTO.getUserId()!= null,TaskEntity::getUserId, taskDTO.getUserId())
-                .set(taskDTO.getIsAdditional()!= null,TaskEntity::getIsAdditional, taskDTO.getIsAdditional())
-                .set(TaskEntity::getUpdateTime, LocalDateTime.now())
-                .eq(taskDTO.getIsAdditional()!= null,TaskEntity::getId, taskDTO.getId())
-                .set(taskDTO.getQcStatus()!= null, TaskEntity::getQcStatus,taskDTO.getQcStatus());
-        return taskService.update(updateWrapper);
+        return taskService.updateSQLTask(taskDTO);
     }
 
     @Transactional(rollbackFor = Exception.class)

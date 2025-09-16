@@ -10,4 +10,26 @@
             #{item}
         </foreach>
     </update>
+    <update id="updateSQLTask">
+        UPDATE t_qc_task
+        <set>
+            <if test="taskDTO.taskName != null and taskDTO.taskName != ''">
+                task_name = #{taskDTO.taskName},
+            </if>
+            <if test="taskDTO.taskDes != null and taskDTO.taskDes != ''">
+                task_des = #{taskDTO.taskDes},
+            </if>
+            <if test="taskDTO.userId != null">
+                user_id = #{taskDTO.userId},
+            </if>
+            <if test="taskDTO.isAdditional != null">
+                is_additional = #{taskDTO.isAdditional},
+            </if>
+            <if test="taskDTO.qcStatus != null">
+                qc_status = #{taskDTO.qcStatus},
+            </if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{taskDTO.id}
+    </update>
 </mapper>
