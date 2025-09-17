@@ -1,8 +1,7 @@
 package com.mjoys.smart.core.service.biz;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
-import com.mjoys.smart.entity.QualityCheckResult;
+import com.mjoys.smart.entity.QualityCheckResponse;
 import com.mjoys.smart.entity.RuleCheckResult;
 import com.mjoys.smart.utils.DifyUtil;
 import jakarta.annotation.Resource;
@@ -84,14 +83,14 @@ public class AsyncDifyBatchService {
      * @param maxRetries 单个任务最大重试次数
      * @return 总结果Map的异步Future
      */
-    public CompletableFuture<List<QualityCheckResult>> batchQualityCheckWithPartition(
+    public CompletableFuture<List<QualityCheckResponse>> batchQualityCheckWithPartition(
             List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests, String userInfo, long timeoutMillis, int maxRetries) {
 
         // 1. 第一步：拆分任务为20条/批
         List<List<DialBatchQualityCheckRequest>> lists = partitionMap(dialBatchQualityCheckRequests, BATCH_SIZE);
 
         // 2. 第二步：初始化全局总结果Map（并发安全，避免批次合并时线程安全问题）
-        List<QualityCheckResult> concurrentList = new CopyOnWriteArrayList<>();
+        List<QualityCheckResponse> concurrentList = new CopyOnWriteArrayList<>();
 
         // 3. 第三步：构建批次链式Future（前一批完成→下一批执行）
         // 初始用"已完成的空Future"启动链式调用
@@ -130,7 +129,7 @@ public class AsyncDifyBatchService {
      * @param maxRetries 最大重试次数
      * @return 质检结果Map<质检任务详情ID, 质检结果>
      */
-    public CompletableFuture<List<QualityCheckResult>> batchQualityCheck(
+    public CompletableFuture<List<QualityCheckResponse>> batchQualityCheck(
             List<DialBatchQualityCheckRequest> taskRecordings, String userInfo, long timeoutMillis, int maxRetries) {
         //判断质检任务是否暂停
         Boolean isStart = taskManageService.taskStartStop(taskRecordings.get(0).getTaskId());
@@ -140,7 +139,7 @@ public class AsyncDifyBatchService {
         }
 
         // 为每个任务创建异步调用
-        List<CompletableFuture<QualityCheckResult>> futures = taskRecordings.stream()
+        List<CompletableFuture<QualityCheckResponse>> futures = taskRecordings.stream()
                 .map(entry -> callWithRetry(
                         entry.getTaskId(),
                         entry.getTaskDetailId(),
@@ -155,11 +154,11 @@ public class AsyncDifyBatchService {
         // 等待所有调用完成
         return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
                 .thenApply(v -> {
-                    List<QualityCheckResult> list = new ArrayList<>();
+                    List<QualityCheckResponse> list = new ArrayList<>();
                     futures.forEach(future -> {
                         try {
-                            QualityCheckResult qualityCheckResult = future.get();
-                            list.add(qualityCheckResult);
+                            QualityCheckResponse QualityCheckResponse = future.get();
+                            list.add(QualityCheckResponse);
                         } catch (Exception e) {
                             log.error("获取任务结果失败", e);
                         }
@@ -171,7 +170,7 @@ public class AsyncDifyBatchService {
     /**
      * 带重试机制的单个质检调用
      */
-    private CompletableFuture<QualityCheckResult> callWithRetry(Integer taskId,Long taskDetailId, String recording, String userInfo, long timeoutMillis, int maxRetries, int retryCount) {
+    private CompletableFuture<QualityCheckResponse> callWithRetry(Integer taskId,Long taskDetailId, String recording, String userInfo, long timeoutMillis, int maxRetries, int retryCount) {
 
         return makeDifyRequest(taskId,taskDetailId, recording, userInfo, timeoutMillis)
                 .handle((result, ex) -> {
@@ -186,7 +185,7 @@ public class AsyncDifyBatchService {
                                     ex != null ? ex.getMessage() : result.getError());
 
                             // 创建延迟重试的Future
-                            CompletableFuture<QualityCheckResult> retryFuture = new CompletableFuture<>();
+                            CompletableFuture<QualityCheckResponse> retryFuture = new CompletableFuture<>();
                             scheduler.schedule(() -> {
                                 callWithRetry(taskId,taskDetailId, recording, userInfo, timeoutMillis, maxRetries, retryCount + 1)
                                         .whenComplete((retryResult, retryEx) -> {
@@ -205,7 +204,7 @@ public class AsyncDifyBatchService {
                                     "Exception: " + ex.getMessage() :
                                     "Remote error after " + retryCount + " retries: " + result.getError();
                             return CompletableFuture.completedFuture(
-                                    new QualityCheckResult(taskId,taskDetailId, recording, null, errorMsg, retryCount));
+                                    new QualityCheckResponse(taskId,taskDetailId, recording, null, errorMsg, retryCount));
                         }
                     }
                 })
@@ -215,7 +214,7 @@ public class AsyncDifyBatchService {
     /**
      * 执行单个Dify请求
      */
-    private CompletableFuture<QualityCheckResult> makeDifyRequest(
+    private CompletableFuture<QualityCheckResponse> makeDifyRequest(
             Integer taskId,Long taskDetailId, String recording, String userInfo, long timeoutMillis) {
 
         return CompletableFuture.supplyAsync(() -> {
@@ -227,9 +226,9 @@ public class AsyncDifyBatchService {
                 // 调用Dify工作流接口
                 List<RuleCheckResult> results = difyUtil.workflow(inputs, "mjoys", dialogAgentApiKey);
                 log.info("任务{}中的任务详情{}的质检结果results:{}",taskId,taskDetailId,results);
-                return new QualityCheckResult(taskId,taskDetailId, recording, results, null, 0);
+                return new QualityCheckResponse(taskId,taskDetailId, recording, results, null, 0);
             } catch (Exception e) {
-                return new QualityCheckResult(taskId,taskDetailId, recording, null, "Exception: " + e.getMessage(), 0);
+                return new QualityCheckResponse(taskId,taskDetailId, recording, null, "Exception: " + e.getMessage(), 0);
             }
         }, executor);
     }
@@ -237,7 +236,7 @@ public class AsyncDifyBatchService {
     /**
      * 保存结果到数据库（示例）
      */
-    private void saveResultsToDatabase(Map<Long, QualityCheckResult> resultMap) {
+    private void saveResultsToDatabase(Map<Long, QualityCheckResponse> resultMap) {
         log.info("开始保存结果到数据库...");
         // 这里实现数据库保存逻辑
         resultMap.forEach((taskId, result) -> {

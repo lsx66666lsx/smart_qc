@@ -334,6 +334,8 @@ public class TaskManageService {
         rocketMQTemplate.asyncSend(RocketmqConstant.RECORD_BATCH_ANALY_TOPIC,recordAnalyEntities,new SendCallback() {
             @Override
             public void onSuccess(SendResult sendResult) {
+                taskEntity.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
+                taskService.saveOrUpdate(taskEntity);
                 log.info("任务{}向{}发送消息成功",taskEntity.getId(),RocketmqConstant.RECORD_ANALY_TOPIC);
             }
 

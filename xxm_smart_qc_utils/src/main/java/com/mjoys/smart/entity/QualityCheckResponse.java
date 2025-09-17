@@ -9,7 +9,7 @@ import java.util.List;
  * 质检结果包装类
  */
 @Data
-public class QualityCheckResult {
+public class QualityCheckResponse {
     private Integer taskId;
     private final Long taskDetailId;
     private final String recording;
@@ -17,7 +17,7 @@ public class QualityCheckResult {
     private final String error;
     private final int retryCount;
 
-    public QualityCheckResult(Integer taskId,Long taskDetailId, String recording, List<RuleCheckResult> results, String error, int retryCount) {
+    public QualityCheckResponse(Integer taskId, Long taskDetailId, String recording, List<RuleCheckResult> results, String error, int retryCount) {
         this.taskId = taskId;
         this.taskDetailId = taskDetailId;
         this.recording = recording;

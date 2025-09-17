@@ -12,7 +12,7 @@ import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskDetailResultEntity;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
-import com.mjoys.smart.entity.QualityCheckResult;
+import com.mjoys.smart.entity.QualityCheckResponse;
 import com.mjoys.smart.entity.RuleCheckResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -20,12 +20,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -60,7 +57,7 @@ public class TaskDetailResultManageService {
      * @return
      */
     @Transactional(rollbackFor = Exception.class)
-    public Boolean saveBatchTaskDetailResult(List<QualityCheckResult> resultList) {
+    public Boolean saveBatchTaskDetailResult(List<QualityCheckResponse> resultList) {
 
         List<Long> listSuccess = new ArrayList<>();
         List<Long> listFail = new ArrayList<>();

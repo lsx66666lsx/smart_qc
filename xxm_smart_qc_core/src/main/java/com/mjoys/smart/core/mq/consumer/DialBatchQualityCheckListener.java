@@ -7,7 +7,7 @@ import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
-import com.mjoys.smart.entity.QualityCheckResult;
+import com.mjoys.smart.entity.QualityCheckResponse;
 import com.mjoys.smart.core.service.biz.AsyncDifyBatchService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +37,7 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
         //TODO任务中的所有任务详情
         log.info("DialBatchQualityCheckListener接收到质检数据 {}", message);
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = JSON.parseArray(message, DialBatchQualityCheckRequest.class);
-        CompletableFuture<List<QualityCheckResult>> batchFutureChain = asyncDifyBatchService.
+        CompletableFuture<List<QualityCheckResponse>> batchFutureChain = asyncDifyBatchService.
                 batchQualityCheckWithPartition(dialBatchQualityCheckRequests, "user", 5000, BusinessConstants.TaskDetailConstants.TASK_DETAIL_MAX_RETRIES);
 
         // 添加结果处理链
@@ -48,7 +48,7 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
 
                     // 统计成功和合格数量
                     long successCount = list.stream()
-                            .filter(QualityCheckResult::isSuccess).count();
+                            .filter(QualityCheckResponse::isSuccess).count();
 
                     System.out.printf("成功率: %.1f%%%n", successCount * 100.0 / list.size());
 

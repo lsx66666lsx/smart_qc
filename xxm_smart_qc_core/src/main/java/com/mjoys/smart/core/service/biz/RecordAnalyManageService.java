@@ -1,10 +1,16 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.mjoys.smart.common.constants.BusinessConstants;
+import com.mjoys.smart.common.enums.CodeEnum;
+import com.mjoys.smart.common.exception.BusinessException;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.service.db.RecordAnalyService;
+import com.mjoys.smart.core.service.db.TaskDetailService;
+import com.mjoys.smart.entity.AsrRecordAnalyResponse;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +25,12 @@ public class RecordAnalyManageService {
 
     @Resource
     private RecordAnalyService recordAnalyService;
+
+    @Resource
+    private TaskDetailManageService taskDetailManageService;
+
+    @Resource
+    private TaskDetailService taskDetailService;
 
     public List<RecordAnalyEntity> getRecordByDetailId(List<Long> taskDetailList) {
         List<RecordAnalyEntity> recordAnalyList =recordAnalyService.getRecordByDetailId(taskDetailList);
@@ -48,6 +60,31 @@ public class RecordAnalyManageService {
             recordAnalyEntityList.add(recordAnalyEntity);
         }
         return recordAnalyService.saveBatch(recordAnalyEntityList) ? recordAnalyEntityList : null;
+    }
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean updateBatchRecordAnaly(List<AsrRecordAnalyResponse> resultList) {
+        List<RecordAnalyEntity> updateList= new ArrayList<>();
+        List<TaskDetailEntity> taskDetailList= new ArrayList<>();
+        resultList.stream().forEach(result -> {
+            if (result.isSuccess()){
+                RecordAnalyEntity recordAnalyEntity = new RecordAnalyEntity();
+                recordAnalyEntity.setId(result.getId())
+                        .setContent(result.getRecording());
+                updateList.add(recordAnalyEntity);
+            }else {
+                TaskDetailEntity taskDetailEntity = new TaskDetailEntity();
+                taskDetailEntity.setId(result.getTaskDetailId())
+                        .setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL)
+                        .setQcComment(result.getError());
+                taskDetailList.add(taskDetailEntity);
+            }
+        });
+        Boolean result=recordAnalyService.updateBatchById(updateList);
+        if (!result) {
+            throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新录音分析失败");
+        }
+        Boolean result1=taskDetailService.updateBatchById(taskDetailList);
+        return result1;
     }
 }
 

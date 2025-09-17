@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mjoys.smart.entity.AsrAnalyResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -64,8 +65,8 @@ public class AsrUtil {
         List<AsrAnalyResult> robotAnalyResults = spliceStampTexts(stampSentsChannelTwoResults);
         String result = unionAnalyResult(userAnalyResults, robotAnalyResults);
         // 检查响应状态
-        if (response.getStatusCode().is2xxSuccessful()) {
-            return response.getBody();
+        if (!StringUtils.isBlank(result)) {
+            return result;
         } else {
             throw new RuntimeException("分析服务返回错误状态: " + response.getStatusCode());
         }
