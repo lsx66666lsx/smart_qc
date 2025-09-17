@@ -457,7 +457,7 @@ public class TaskManageService {
         TaskEntity task = taskService.getById(taskId);
         List<TaskDetailEntity> taskDetailByQCStatus = taskDetailService.getTaskDetailByQCStatus(taskId, BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH);
         List<Integer> resIdList = taskDetailByQCStatus.stream().map(taskDetailEntity -> taskDetailEntity.getResId()).collect(Collectors.toList());
-
+        redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).setIfExists(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
         //rocketmq发送消息的载体
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = new ArrayList<>();
         if (task.getQcType()==BusinessConstants.TaskConstants.AI_QC_TYPE){
