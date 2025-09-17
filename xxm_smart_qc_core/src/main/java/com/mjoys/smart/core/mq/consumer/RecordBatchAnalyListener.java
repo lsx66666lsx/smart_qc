@@ -62,6 +62,9 @@ public class RecordBatchAnalyListener implements RocketMQListener<String> {
                                 .setDialContentVo(dialContentVo);
                         return dialBatchQualityCheckRequest;
                     }).collect(Collectors.toList());
+                    if (checkRequests.size() == 0){
+                        return;
+                    }
                     try {
                         rocketMQTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
                                 MessageBuilder

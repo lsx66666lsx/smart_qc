@@ -79,12 +79,16 @@ public class RecordAnalyManageService {
                 taskDetailList.add(taskDetailEntity);
             }
         });
-        Boolean result=recordAnalyService.updateBatchById(updateList);
-        if (!result) {
-            throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新录音分析失败");
+        if (!updateList.isEmpty()){
+            Boolean result=recordAnalyService.updateBatchById(updateList);
+            if (!result) {
+                throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新录音分析失败");
+            }
         }
-        Boolean result1=taskDetailService.updateBatchById(taskDetailList);
-        return result1;
+        if (!taskDetailList.isEmpty()){
+            Boolean result1=taskDetailService.updateBatchById(taskDetailList);
+        }
+        return true;
     }
 }
 

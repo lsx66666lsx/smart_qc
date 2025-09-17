@@ -42,12 +42,13 @@ public class FileUtil {
                 try {
                     copyFile(sourceFile, targetFile);
                     resultFilePaths.add(targetFile.getAbsolutePath());
-                    // 删除临时文件
-                    sourceFile.delete();
+
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
             }
+            // 删除临时文件
+            sourceFile.delete();
         }
 
         return resultFilePaths;
@@ -76,77 +77,44 @@ public class FileUtil {
         List<String> unzippedFiles = new ArrayList<>();
         File zipFile = new File(zipFilePath);
 
-        // 验证ZIP文件是否存在且有效
         if (!zipFile.exists() || !zipFile.isFile()) {
             System.err.println("ZIP文件不存在或不是有效的文件: " + zipFilePath);
             return unzippedFiles;
         }
 
-        try (ZipFile zip = new ZipFile(zipFile, Charset.defaultCharset())) { // 使用系统默认编码
+        // 尝试使用GBK编码解压（适配中文环境）
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(zipFile, Charset.forName("GBK"))) {
             Enumeration<? extends ZipEntry> entries = zip.entries();
-
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
-                try {
-                    String entryName = entry.getName();
-                    // 处理可能的编码问题，替换无效字符
-                    entryName = cleanFileName(entryName);
+                String filePath = destDirectory + File.separator + entry.getName();
 
-                    String filePath = destDirectory + File.separator + entryName;
-                    File destFile = new File(filePath);
-
+                if (entry.isDirectory()) {
+                    new File(filePath).mkdirs();
+                } else {
                     // 确保父目录存在
-                    if (destFile.getParentFile() != null && !destFile.getParentFile().exists()) {
-                        destFile.getParentFile().mkdirs();
-                    }
+                    File parent = new File(filePath).getParentFile();
+                    if (!parent.exists()) parent.mkdirs();
 
-                    if (!entry.isDirectory()) {
-                        // 提取文件
-                        try (InputStream in = zip.getInputStream(entry);
-                             OutputStream out = new FileOutputStream(destFile)) {
-
-                            byte[] buffer = new byte[1024];
-                            int len;
-                            while ((len = in.read(buffer)) > 0) {
-                                out.write(buffer, 0, len);
-                            }
-                        }
-
-                        // 检查文件扩展名
-                        String fileExtension = getFileExtension(filePath);
-                        if (allowedExtensions.contains(fileExtension.toLowerCase())) {
-                            unzippedFiles.add(filePath);
-                        } else {
-                            // 删除不允许的文件
-                            if (destFile.exists() && !destFile.delete()) {
-                                System.err.println("无法删除不允许的文件: " + filePath);
-                            }
-                        }
-                    } else {
-                        // 创建目录
-                        if (!destFile.exists() && !destFile.mkdirs()) {
-                            System.err.println("无法创建目录: " + filePath);
+                    // 解压文件
+                    try (InputStream is = zip.getInputStream(entry);
+                         BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(filePath))) {
+                        byte[] buffer = new byte[BUFFER_SIZE];
+                        int len;
+                        while ((len = is.read(buffer)) > 0) {
+                            bos.write(buffer, 0, len);
                         }
                     }
-                } catch (IOException e) {
-                    System.err.println("处理ZIP条目时出错: " + entry.getName() + ", 错误: " + e.getMessage());
-                    // 继续处理下一个条目，而不是中断整个解压过程
-                    continue;
+                    unzippedFiles.add(filePath); // 记录解压的文件路径
                 }
             }
         } catch (IOException e) {
             System.err.println("解压文件时发生错误: " + e.getMessage());
             e.printStackTrace();
         }
-
         return unzippedFiles;
     }
 
-    // 清理文件名中的无效字符
-    private String cleanFileName(String fileName) {
-        // 替换可能引起问题的字符
-        return fileName.replaceAll("[^a-zA-Z0-9_\\-\\.\\/\\\\]", "_");
-    }
     /**
      * 提取文件
      * @param zipIn
@@ -154,6 +122,13 @@ public class FileUtil {
      * @throws IOException
      */
     private void extractFile(ZipInputStream zipIn, String filePath) throws IOException {
+        // 创建父目录（如果需要）
+        File file = new File(filePath);
+        File parentDir = file.getParentFile();
+        if (parentDir != null && !parentDir.exists()) {
+            parentDir.mkdirs();
+        }
+
         try (BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(filePath))) {
             byte[] bytesIn = new byte[BUFFER_SIZE];
             int read;

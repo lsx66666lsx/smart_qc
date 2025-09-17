@@ -50,7 +50,7 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
                     long successCount = list.stream()
                             .filter(QualityCheckResponse::isSuccess).count();
 
-                    System.out.printf("成功率: %.1f%%%n", successCount * 100.0 / list.size());
+                    System.out.printf("任务详情进行AI质检的成功率: %.1f%%%n", successCount * 100.0 / list.size());
 
                     return list;
                 })

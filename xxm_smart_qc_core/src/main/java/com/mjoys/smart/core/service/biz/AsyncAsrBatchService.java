@@ -60,7 +60,7 @@ public class AsyncAsrBatchService {
             count++;
 
             // 条件1：当前批满10条 → 加入批次列表；条件2：遍历到最后一条 → 加入批次列表（避免遗漏）
-            if (count == batchSize || recordAnalyEntities.equals(recordAnalyEntities.stream().reduce((first, last) -> last).orElse(null))) {
+            if (count == batchSize || recordAnalyEntity.equals(recordAnalyEntities.stream().reduce((first, last) -> last).orElse(null))) {
                 taskPartitions.add(currentBatch);
                 currentBatch = new ArrayList<>(); // 重置为新批
                 count = 0;
@@ -83,7 +83,7 @@ public class AsyncAsrBatchService {
     public CompletableFuture<List<AsrRecordAnalyResponse>> batchQualityCheckWithPartition(
             List<RecordAnalyEntity> recordAnalyEntities, String userInfo, long timeoutMillis, int maxRetries) {
 
-        // 1. 第一步：拆分任务为20条/批
+        // 1. 第一步：拆分任务为10条/批
         List<List<RecordAnalyEntity>> lists = partitionMap(recordAnalyEntities, BATCH_SIZE);
 
         // 2. 第二步：初始化全局总结果Map（并发安全，避免批次合并时线程安全问题）
@@ -155,7 +155,7 @@ public class AsyncAsrBatchService {
                             AsrRecordAnalyResponse AsrRecordAnalyResponse = future.get();
                             list.add(AsrRecordAnalyResponse);
                         } catch (Exception e) {
-                            log.error("获取任务结果失败", e);
+                            log.error("获取任务的录音分析文本失败", e);
                         }
                     });
                     return list;
@@ -175,7 +175,7 @@ public class AsyncAsrBatchService {
                         if (retryCount < maxRetries) {
                             // 计算延迟时间（指数退避）
                             long delayMs = (long) (1000 * Math.pow(2, retryCount));
-                            log.warn("任务详情{} 第 {} 次调用失败，{}ms后重试: {}",
+                            log.warn("任务详情{} 第 {} 次调用ASR接口失败，{}ms后重试: {}",
                                     recordAnaly.getTaskDetailId(), retryCount + 1, delayMs,
                                     ex != null ? ex.getMessage() : result.getError());
 
@@ -207,7 +207,7 @@ public class AsyncAsrBatchService {
     }
 
     /**
-     * 执行单个Dify请求
+     * 执行单个ASR请求
      */
     private CompletableFuture<AsrRecordAnalyResponse> makeAsrRequest(
             RecordAnalyEntity recordAnaly, String userInfo, long timeoutMillis) {
@@ -218,8 +218,8 @@ public class AsyncAsrBatchService {
         String filePath = recordAnaly.getFilePath();
         return CompletableFuture.supplyAsync(() -> {
             try {
-                log.info("任务{}中的任务详情{}的开始调用dify接口进行AI质检",taskId,taskDetailId);
-                // 调用Dify工作流接口
+                log.info("任务{}中的任务详情{}的开始调用ASR接口进行录音分析",taskId,taskDetailId);
+
                 String result = asrUtil.callAnalysisService(filePath);
 
                 log.info("任务{}中的任务详情{}的ASR结果results:{}",taskId,taskDetailId,result);
