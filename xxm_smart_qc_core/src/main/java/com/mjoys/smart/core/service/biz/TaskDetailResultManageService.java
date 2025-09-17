@@ -82,13 +82,13 @@ public class TaskDetailResultManageService {
                 listFail.add(result.getTaskDetailId());
             }
         });
-        if (taskDetailResultEntities.isEmpty()){
+        if (!taskDetailResultEntities.isEmpty()){
             Boolean result=taskDetailManageService.updateBatchTaskDetail(resultList.get(0).getTaskId(),listSuccess,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH);
             if (!result) {
                 throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新任务详情失败");
             }
         }
-        if (taskDetailResultEntities.isEmpty()){
+        if (!taskDetailResultEntities.isEmpty()){
             Boolean result1=taskDetailManageService.updateBatchTaskDetail(resultList.get(0).getTaskId(),listFail,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL);
             if (!result1){
                 throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新任务详情失败");

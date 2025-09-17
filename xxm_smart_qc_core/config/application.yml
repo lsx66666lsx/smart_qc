@@ -5,7 +5,7 @@ server:
 spring:
   config:
     activate:
-      on-profile: dev
+      on-profile: k3s
   # 主配置中定义公共属性
   application:
     name: xxm_smart_qc
