@@ -20,7 +20,7 @@ rocketmq:
   # 异步发送失败重试次数
   retry-times-when-send-async-failed: 6
   retry-times-when-send-failed: 6
-#MYSQL
+#MYSQL url
 spring:
   datasource:
     url: jdbc:mysql://192.168.191.63:3306/xxm_smart_qc?allowMultiQueries=true&useLocalSessionState=true&useOldAliasMetadataBehavior=true&useSSL=false&useTimezone=true&useLegacyDatetimeCode=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8
