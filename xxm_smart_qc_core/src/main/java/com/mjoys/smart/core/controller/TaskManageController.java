@@ -111,7 +111,7 @@ public class TaskManageController {
             log.info("任务已完成，无需暂停");
             return MessageBeanT.success("任务已完成，无需暂停");
         }
-        return taskManageService.stopTask(id) ? MessageBeanT.success() : MessageBeanT.success("暂停任务成功");
+        return taskManageService.stopTask(id) ? MessageBeanT.success("暂停任务成功") : MessageBeanT.fail("暂停任务失败");
     }
     @GetMapping("/startTask")
     public MessageBeanT startTask(@RequestParam("id") Integer taskId){

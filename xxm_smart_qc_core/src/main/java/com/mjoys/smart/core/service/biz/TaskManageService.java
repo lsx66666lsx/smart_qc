@@ -481,7 +481,7 @@ public class TaskManageService {
         List<RecordAnalyEntity> recordAnalyList = recordAnalyManageService.getRecordByDetailId(taskDetailList);
         //TODO发送MQ消息进行ASR分析和智能质检
 
-        log.info("启动之间任务{}成功", task.getTaskName());
+        log.info("启动质检任务{}成功", task.getTaskName());
         return true;
     }
 
