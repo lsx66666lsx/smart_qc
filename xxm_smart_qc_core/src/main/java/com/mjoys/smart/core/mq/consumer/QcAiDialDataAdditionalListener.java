@@ -126,7 +126,7 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
             }
         });
         String content = fieldMetadataFeignClient.queryAiDialContent(dialId, BusinessConstants.SecurityConstants.FROM_IN).getContent();
-
+        log.info("话单{}数据追加完成",dialId);
         try {
             rocketMQTemplate.send(RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
                     MessageBuilder
