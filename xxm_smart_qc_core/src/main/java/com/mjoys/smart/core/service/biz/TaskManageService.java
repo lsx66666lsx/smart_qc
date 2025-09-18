@@ -91,6 +91,10 @@ public class TaskManageService {
     @Resource
     private FileUtil fileUtil;
 
+    public List<TaskEntity> getTaskInfo(TaskDTO taskDTO) {
+        List<TaskEntity> taskEntityList=taskService.getTaskInfo(taskDTO);
+        return taskEntityList;
+    }
 
     public boolean updateTaskById(TaskDTO taskDTO) {
         return taskService.updateTaskById(taskDTO);

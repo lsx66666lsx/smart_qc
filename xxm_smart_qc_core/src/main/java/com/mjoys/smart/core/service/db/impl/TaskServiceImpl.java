@@ -38,6 +38,15 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity>
     public Boolean updateTaskById(TaskDTO taskDTO) {
         return taskMapper.updateTaskById(taskDTO);
     }
+
+    @Override
+    public List<TaskEntity> getTaskInfo(TaskDTO taskDTO) {
+        List<TaskEntity> taskInfoList =taskMapper.getTaskInfo(taskDTO);
+        if (taskInfoList == null && taskInfoList.size() == 0){
+            return List.of();
+        }
+        return taskInfoList;
+    }
 }
 
 
