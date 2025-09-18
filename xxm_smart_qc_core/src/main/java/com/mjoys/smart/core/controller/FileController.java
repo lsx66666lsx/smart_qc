@@ -167,7 +167,7 @@ public class FileController {
                 UPLOAD_INFO_MAP.put(identifier, uploadInfo);
             }
 
-            // 保存分片文件
+            // 保存分片文件的路径地址
             String chunkDirPath = getChunkDirectoryPath(rootPath, identifier);
             Path chunkDir = Paths.get(chunkDirPath);
             if (!Files.exists(chunkDir)) {

@@ -224,7 +224,7 @@ public class AsyncDifyBatchService {
                 log.info("任务{}中的任务详情{}的开始调用dify接口进行AI质检",taskId,taskDetailId);
                 // 调用Dify工作流接口
                 List<RuleCheckResult> results = difyUtil.workflow(inputs, "mjoys", dialogAgentApiKey);
-                log.info("任务{}中的任务详情{}的质检结果results:{}",taskId,taskDetailId,results);
+                log.info("任务{}中的任务详情{}的质检完成",taskId,taskDetailId);
                 return new QualityCheckResponse(taskId,taskDetailId, recording, results, null, 0);
             } catch (Exception e) {
                 return new QualityCheckResponse(taskId,taskDetailId, recording, null, "Exception: " + e.getMessage(), 0);
