@@ -44,7 +44,6 @@ public class TaskManageController {
      */
     @PostMapping("/updateTask")
     public MessageBeanT updateTask(@RequestBody TaskDTO taskDTO){
-        log.info("编辑质检任务");
         if(taskDTO.getId() == null){
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
@@ -65,6 +64,7 @@ public class TaskManageController {
             log.error("任务名称已存在");
             return MessageBeanT.fail("任务名称已存在");
         }
+        log.info("编辑质检任务{}",taskDTO.getId());
         //TODO 获取当前登录用户
         log.info("用户：{} 编辑id为{}的任务", "admin", taskDTO.getId());
         return taskManageService.updateTaskById(taskDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新任务失败");
@@ -74,7 +74,6 @@ public class TaskManageController {
      */
     @GetMapping("/delTask")
     public MessageBeanT delTask(@RequestParam("id") Integer id) throws IOException {
-        log.info("删除id为{}的任务", id);
         if(id == null){
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
@@ -88,6 +87,7 @@ public class TaskManageController {
             log.error("任务正在执行中,请先将任务暂停");
             return MessageBeanT.fail("任务正在执行中，请先将任务暂停");
         }
+        log.info("删除id为{}的任务", id);
         // TODO 获取当前登录用户
         log.info("用户：{} 删除id为{}的任务", "admin", id);
         return taskManageService.delTask(id) ? MessageBeanT.success() : MessageBeanT.fail("删除任务失败");
@@ -97,7 +97,6 @@ public class TaskManageController {
      */
     @GetMapping("/stopTask")
     public MessageBeanT stopTask(@RequestParam("id") Integer id){
-        log.info("暂停id为{}的任务", id);
         if(id == null){
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
@@ -111,6 +110,7 @@ public class TaskManageController {
             log.info("任务已完成，无需暂停");
             return MessageBeanT.success("任务已完成，无需暂停");
         }
+        log.info("暂停id为{}的任务", id);
         return taskManageService.stopTask(id) ? MessageBeanT.success("暂停任务成功") : MessageBeanT.fail("暂停任务失败");
     }
     @GetMapping("/startTask")
@@ -159,7 +159,6 @@ public class TaskManageController {
         List<ConditionGroup> conditionGroups = smartQCTaskRequest.getConditionGroups();
         Integer qcType = taskDTO.getQcType();
 
-        log.info("开始新建质检任务" + smartQCTaskRequest);
         //对参数进行判空
         if (smartQCTaskRequest== null&& taskDTO == null
                 && conditionGroups== null&& conditionGroups.size() == 0){
@@ -175,6 +174,7 @@ public class TaskManageController {
             log.error("模型不存在");
             return MessageBeanT.fail("模型不存在");
         }
+        log.info("开始新建质检任务(外呼)" + smartQCTaskRequest);
         //根据质检类型获取对应的SQL语句，并查询对应的数据量（判断数据量是否达到最大值）
         String whereSql = fieldMetadataManageService.generateWhereSql(conditionGroups, qcType);
         Integer count=0;
@@ -222,7 +222,6 @@ public class TaskManageController {
      */
     @PostMapping("/getTasks")
     public MessageBeanT getTasks(@RequestBody TaskQueryDTO taskQueryDTO){
-        log.info("分页查询质检任务");
         if(taskQueryDTO.getQcType() == null){
             log.error("质检类型不能为空");
             return MessageBeanT.fail("质检类型不能为空");

@@ -23,6 +23,7 @@ import com.mjoys.smart.core.vo.TaskQueryVO;
 import com.mjoys.smart.entity.ConditionGroup;
 import com.mjoys.smart.entity.DialContentVo;
 import com.mjoys.smart.entity.DialResultVo;
+import com.mjoys.smart.entity.UacUserSmartVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.utils.FileUtil;
 import jakarta.annotation.Resource;
@@ -217,6 +218,8 @@ public class TaskManageService {
             }
             //计算质检百分比
             taskQueryVO.setQcPercent(totalCount > 0 ? qcedCount.doubleValue() / totalCount.doubleValue() : 0.0);
+            List<UacUserSmartVo> uacUserSmartVos = fieldMetadataFeignClient.queryAllUsers(BusinessConstants.SecurityConstants.FROM_IN);
+            taskQueryVO.setUserName(uacUserSmartVos.stream().filter(uacUserSmartVo -> uacUserSmartVo.getUserId().equals(taskEntity.getUserId())).findFirst().map(UacUserSmartVo::getUsername).orElse(""));
             BeanUtil.copyProperties(taskEntity, taskQueryVO);
             taskQueryVO.setModelName(modelNameById);
             taskQueryVO.setQcedCount(qcedCount);

@@ -9,4 +9,6 @@ public class TaskQueryVO extends TaskVO{
     private Integer totalCount;
     private Integer manualStatus;
     private Double qcPercent;
+    //用户名称
+    private String userName;
 }
