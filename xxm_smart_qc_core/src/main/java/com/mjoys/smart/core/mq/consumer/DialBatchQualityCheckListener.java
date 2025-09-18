@@ -34,7 +34,7 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
     @Resource
     private TaskManageService taskManageService;
     public void onMessage(String message) {
-        //TODO任务中的所有任务详情
+        //质检任务中的所有任务详情
         log.info("DialBatchQualityCheckListener接收到质检数据 {}", message);
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = JSON.parseArray(message, DialBatchQualityCheckRequest.class);
         CompletableFuture<List<QualityCheckResponse>> batchFutureChain = asyncDifyBatchService.

@@ -46,7 +46,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(SQLSyntaxErrorException.class)
     public MessageBeanT handleSQLSyntaxError(SQLSyntaxErrorException ex) {
         log.error("SQL 语法错误：", ex);
-        return MessageBeanT.fail(CodeEnum.EXCEPTION.getCode(),"系统异常，请联系管理员");
+        return MessageBeanT.fail(CodeEnum.EXCEPTION.getCode(),"SQL 语法错误");
     }
 
 
