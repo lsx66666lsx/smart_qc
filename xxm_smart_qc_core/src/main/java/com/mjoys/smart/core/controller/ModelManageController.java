@@ -4,6 +4,8 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.ModelDTO;
+import com.mjoys.smart.core.dto.TaskDTO;
+import com.mjoys.smart.core.dto.TaskQueryDTO;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
@@ -61,23 +63,28 @@ public class ModelManageController {
      */
     @GetMapping("/deleteModel")
     public MessageBeanT deleteModel(@RequestParam("id") Integer id){
-        log.info("开始删除id为{}的模型", id);
         if(id == null){
             log.error("模型id不能为空");
             return MessageBeanT.fail("模型id不能为空");
         }
-        TaskEntity task = taskManageService.getTaskById(id);
-        if(task.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING)){
-            log.error("模型下有任务在执行，不能删除");
-            return MessageBeanT.fail("模型下有任务在执行，不能删除");
+        List<TaskEntity> taskInfo = taskManageService.getTaskInfo(new TaskDTO().setModelId(id));
+        if (taskInfo.size() > 0){
+            for (TaskEntity taskEntity : taskInfo){
+                if(taskEntity.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING)){
+                    log.error("模型正在被使用，请先停止该模型下的质检任务");
+                    return MessageBeanT.fail("模型正在被使用，请先停止该模型下的质检任务");
+                }
+            }
         }
         if(!modelManageService.getModelById(id)){
             log.error("模型不存在");
             return MessageBeanT.fail("模型不存在");
         }
+        log.info("开始删除id为{}的模型", id);
+        boolean result = modelManageService.deleteModelById(id);
         //TODO 获取当前登录用户
         log.info("用户：{} 删除id为{}的模型", "admin", id);
-        return modelManageService.deleteModelById(id)? MessageBeanT.success() :MessageBeanT.fail("删除模型失败");
+        return result? MessageBeanT.success() :MessageBeanT.fail("删除模型失败");
     }
     /**
      * 更新模型
