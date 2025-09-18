@@ -58,7 +58,7 @@ public class TaskDetailResultManageService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Boolean saveBatchTaskDetailResult(List<QualityCheckResponse> resultList) {
-
+        log.info("开始保存AI质检任务详情结果并更新AI质检任务详情状态");
         List<Long> listSuccess = new ArrayList<>();
         List<Long> listFail = new ArrayList<>();
         List<TaskDetailResultEntity> taskDetailResultEntities = new ArrayList<>();
@@ -82,21 +82,25 @@ public class TaskDetailResultManageService {
                 listFail.add(result.getTaskDetailId());
             }
         });
-        if (!taskDetailResultEntities.isEmpty()){
+        if (!listSuccess.isEmpty()){
             Boolean result=taskDetailManageService.updateBatchTaskDetail(resultList.get(0).getTaskId(),listSuccess,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH);
             if (!result) {
-                throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新任务详情失败");
+                throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新AI质检执行成功的任务详情数据的状态失败");
             }
+            log.info("更新AI质检执行成功的任务详情数据的状态成功");
         }
-        if (!taskDetailResultEntities.isEmpty()){
+        if (!listFail.isEmpty()){
             Boolean result1=taskDetailManageService.updateBatchTaskDetail(resultList.get(0).getTaskId(),listFail,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL);
             if (!result1){
-                throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新任务详情失败");
+                throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新AI质检执行失败的任务详情数据的状态失败");
             }
+            log.info("更新AI质检执行失败的任务详情数据的状态成功");
         }
         if (!taskDetailResultEntities.isEmpty()){
             taskDetailResultService.saveBatch(taskDetailResultEntities);
+            log.info("批量保存AI质检结果成功");
         }
+        log.info("保存AI质检任务详情结果并更新AI质检任务详情状态结束");
         return true;
     }
 
