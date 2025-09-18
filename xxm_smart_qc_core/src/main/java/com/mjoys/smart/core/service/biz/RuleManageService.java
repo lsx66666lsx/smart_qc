@@ -26,7 +26,7 @@ public class RuleManageService{
      */
     public boolean isRuleCodeExist(RuleDTO ruleDTO) {
         LambdaQueryWrapper<RuleEntity> queryWrapper =new LambdaQueryWrapper<RuleEntity>()
-                .ne(ruleDTO.getId() == null, RuleEntity::getId, ruleDTO.getId())
+                .ne(ruleDTO.getId() != null, RuleEntity::getId, ruleDTO.getId())
                 .eq(RuleEntity::getRuleCode, ruleDTO.getRuleCode())
                 .eq(RuleEntity::getModelId, ruleDTO.getModelId())
                 .eq(RuleEntity::getIsDeleted, BusinessConstants.RuleConstants.RULE_ENABLE_STATUS);
@@ -41,7 +41,7 @@ public class RuleManageService{
      */
     public boolean isRuleNameExist(RuleDTO ruleDTO) {
         LambdaQueryWrapper<RuleEntity> queryWrapper = new LambdaQueryWrapper<RuleEntity>()
-                .ne(ruleDTO.getId() == null, RuleEntity::getId, ruleDTO.getId())
+                .ne(ruleDTO.getId() != null, RuleEntity::getId, ruleDTO.getId())
                 .eq(RuleEntity::getRuleName, ruleDTO.getRuleName())
                 .eq(RuleEntity::getModelId, ruleDTO.getModelId())
                 .eq(RuleEntity::getIsDeleted, BusinessConstants.RuleConstants.RULE_ENABLE_STATUS);
