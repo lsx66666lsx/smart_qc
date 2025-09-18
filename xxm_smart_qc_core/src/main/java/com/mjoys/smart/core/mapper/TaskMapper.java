@@ -15,7 +15,7 @@ public interface TaskMapper extends BaseMapper<TaskEntity> {
 
     Boolean updateTaskById(@Param("taskDTO") TaskDTO taskDTO);
 
-    List<TaskEntity> getTaskInfo(TaskDTO taskDTO);
+    List<TaskEntity> getTaskInfo(@Param("taskDTO") TaskDTO taskDTO);
 }
 
 

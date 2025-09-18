@@ -36,26 +36,26 @@
         select *
         from t_qc_task
         where 1=1
-        <if test="taskQueryDTO.id != null">
+        <if test="taskDTO.id != null">
             and id = #{taskDTO.id}
         </if>
         <if test="taskDTO.taskName != null and taskDTO.taskName != ''">
-            and task_name = #{taskDTO.taskName},
+            and task_name = #{taskDTO.taskName}
         </if>
         <if test="taskDTO.modelId != null">
-            and model_id = #{taskDTO.modelId},
+            and model_id = #{taskDTO.modelId}
         </if>
         <if test="taskDTO.taskDes != null and taskDTO.taskDes != ''">
-            and task_des = #{taskDTO.taskDes},
+            and task_des = #{taskDTO.taskDes}
         </if>
         <if test="taskDTO.userId != null">
-            and user_id = #{taskDTO.userId},
+            and user_id = #{taskDTO.userId}
         </if>
         <if test="taskDTO.isAdditional != null">
-            and is_additional = #{taskDTO.isAdditional},
+            and is_additional = #{taskDTO.isAdditional}
         </if>
         <if test="taskDTO.qcStatus != null">
-            and qc_status = #{taskDTO.qcStatus},
+            and qc_status = #{taskDTO.qcStatus}
         </if>
     </select>
 </mapper>
