@@ -28,12 +28,11 @@ public class FeignController {
 
     /**
      * 获取所有用户
-     * @param request
      * @return
      */
     @GetMapping("/getUserList")
-    public MessageBeanT getUserList(HttpServletRequest request) {
-        List<UacUserSmartVo> uacUserVos = fieldMetadataFeignClient.queryAllUsers(request.getHeader(BusinessConstants.SecurityConstants.FROM));
+    public MessageBeanT getUserList() {
+        List<UacUserSmartVo> uacUserVos = fieldMetadataFeignClient.queryAllUsers(BusinessConstants.SecurityConstants.FROM_IN);
         return MessageBeanT.success(uacUserVos);
     }
 
@@ -42,14 +41,14 @@ public class FeignController {
      * @return
      */
     @GetMapping("/queryAllSeat")
-    public MessageBeanT queryAllSeat(@RequestHeader("from") String form){
-        List<UacUserSmartVo> uacUsers = fieldMetadataFeignClient.queryAllSeat(form);
+    public MessageBeanT queryAllSeat(){
+        List<UacUserSmartVo> uacUsers = fieldMetadataFeignClient.queryAllSeat(BusinessConstants.SecurityConstants.FROM_IN);
         return MessageBeanT.success(uacUsers);
     }
 
     @GetMapping("/getDialResultCount")
-    public MessageBeanT getDialResultCount(@RequestBody SmartQCTaskRequest request,
-                                               @RequestHeader("from") String form){
+    public MessageBeanT getDialResultCount(@RequestBody SmartQCTaskRequest request){
+        String form = BusinessConstants.SecurityConstants.FROM_IN;
         List<ConditionGroup> conditionGroups = request.getConditionGroups();
         Integer qcObject = request.getTaskDTO().getQcObject();
         log.info("开始拼接条件SQL");
