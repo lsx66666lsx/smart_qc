@@ -220,7 +220,7 @@ public class TaskManageController {
     /**
      *分页查询质检任务
      */
-    @GetMapping("/getTasks")
+    @PostMapping("/getTasks")
     public MessageBeanT getTasks(@RequestBody TaskQueryDTO taskQueryDTO){
         log.info("分页查询质检任务");
         if(taskQueryDTO.getQcType() == null){
