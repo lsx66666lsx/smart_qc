@@ -23,7 +23,7 @@ public class TodayController {
      * @return
      */
     @GetMapping("/statistics")
-    public MessageBeanT getTodayStatistics(@RequestParam(value = "userId") Long userId) {//TODO 获取登录用户
+    public MessageBeanT getTodayStatistics(@RequestParam(value = "userId") Integer userId) {//TODO 获取登录用户
         StatisticsVO statisticsVO = todayManageService.getTodayStatistics(userId);
         return MessageBeanT.success(statisticsVO);
     }
@@ -32,7 +32,7 @@ public class TodayController {
      * 获取今日待办数据
      */
     @PostMapping("/getTodayTodoList")
-    public MessageBeanT getTodayTodoList(@RequestBody TodayQueryDTO todayQueryDTO, @RequestParam(value = "userId") Long userId){// TODO 获取登录用户
+    public MessageBeanT getTodayTodoList(@RequestBody TodayQueryDTO todayQueryDTO, @RequestParam(value = "userId") Integer userId){// TODO 获取登录用户
         List<TodoVO> todoVOList = todayManageService.getTodoList(todayQueryDTO,userId);
         return MessageBeanT.success(todoVOList);
     }

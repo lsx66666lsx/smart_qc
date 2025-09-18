@@ -24,7 +24,7 @@ public class WorkbenchController {
      * @return
      */
     @PostMapping("/workbench")
-    public MessageBeanT workbench(@RequestBody WorkbenchQueryDTO workbenchQueryDTO, @RequestParam("userId") Long userId){ //TODO 获取当前用户信息
+    public MessageBeanT workbench(@RequestBody WorkbenchQueryDTO workbenchQueryDTO, @RequestParam("userId") Integer userId){ //TODO 获取当前用户信息
         log.info("开始获取工作台信息");
         if(workbenchQueryDTO.getTaskType() == null){
             log.error("任务类型不能为空");

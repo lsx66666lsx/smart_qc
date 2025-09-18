@@ -25,7 +25,7 @@ public class TodayManageService {
      * @return StatisticsVO 统计信息对象，包含AI质检任务数、人工质检任务数、我的质检任务总数、
      *         质检完成率、今日已质检通话数、剩余质检通话数等信息
      */
-    public StatisticsVO getTodayStatistics(Long userId) {
+    public StatisticsVO getTodayStatistics(Integer userId) {
         StatisticsVO statisticsVO = new StatisticsVO();
 
         // 获取用户的所有任务列表
@@ -69,7 +69,7 @@ public class TodayManageService {
      * @param todayQueryDTO 今日查询条件DTO
      * @return 待办事项VO列表，包含任务信息和质检相关统计
      */
-    public List<TodoVO> getTodoList(TodayQueryDTO todayQueryDTO, Long userId) {
+    public List<TodoVO> getTodoList(TodayQueryDTO todayQueryDTO, Integer userId) {
 
         List<TaskEntity> tasks = Optional.ofNullable(taskManageService.getTasksByUserIdAndQcType(userId, todayQueryDTO)).orElse(Collections.emptyList());
         if(!tasks.isEmpty()) {

@@ -230,7 +230,7 @@ public class TaskManageService {
         return pageVO;
     }
 
-    public List<TaskEntity> getTasksByUserId(Long userId) {
+    public List<TaskEntity> getTasksByUserId(Integer userId) {
         LocalDate today = LocalDate.now();
         LocalDateTime startTime = today.atStartOfDay();
         LocalDateTime endTime = today.atTime(23, 59, 59);
@@ -242,7 +242,7 @@ public class TaskManageService {
         return taskService.list(queryWrapper);
     }
 
-    public List<TaskEntity> getTasksByUserIdAndQcType(Long userId, TodayQueryDTO todayQueryDTO) {
+    public List<TaskEntity> getTasksByUserIdAndQcType(Integer userId, TodayQueryDTO todayQueryDTO) {
         Page<TaskEntity> page = new Page<>(todayQueryDTO.getPage(), todayQueryDTO.getPageSize());
         LocalDate today = LocalDate.now();
         LocalDateTime startTime = today.atStartOfDay();
@@ -256,7 +256,7 @@ public class TaskManageService {
         return taskService.page(page, queryWrapper).getRecords();
     }
 
-    public List<TaskEntity> getTasksByNameAndUserId(WorkbenchQueryDTO workbenchQueryDTO, Long userId) {
+    public List<TaskEntity> getTasksByNameAndUserId(WorkbenchQueryDTO workbenchQueryDTO, Integer userId) {
         Page<TaskEntity> page = new Page<>(workbenchQueryDTO.getPage(), workbenchQueryDTO.getPageSize());
 
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()

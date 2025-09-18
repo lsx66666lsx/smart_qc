@@ -20,7 +20,7 @@ public class WorkbenchManageService {
     private ModelManageService modelManageService;
     @Autowired
     private TaskDetailManageService taskDetailManageService;
-    public List<WorkbenchVO> queryWorkbench(WorkbenchQueryDTO workbenchQueryDTO, Long userId) {
+    public List<WorkbenchVO> queryWorkbench(WorkbenchQueryDTO workbenchQueryDTO, Integer userId) {
         List<TaskEntity> tasks = Optional.ofNullable(taskManageService.getTasksByNameAndUserId(workbenchQueryDTO, userId)).orElse(Collections.emptyList());
         if(!tasks.isEmpty()){
             return tasks.stream().map( task -> {
