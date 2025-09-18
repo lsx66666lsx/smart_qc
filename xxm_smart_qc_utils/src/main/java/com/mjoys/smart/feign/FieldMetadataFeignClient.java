@@ -65,6 +65,10 @@ public interface FieldMetadataFeignClient {
     List<DialResultVo> queryCrmDialResult(@RequestBody String result,
                                    @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 
+
+    @PostMapping("/queryNewAiDialResult")
+    DialResultVo queryNewAiDialResult(@RequestBody String result,
+                                             @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
     /**
      * 获取某任务筛选的AI转人工数据内容
      * @param dialId

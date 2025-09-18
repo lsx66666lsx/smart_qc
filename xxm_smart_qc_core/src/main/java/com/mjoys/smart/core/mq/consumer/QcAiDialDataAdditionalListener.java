@@ -85,15 +85,15 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
             String result = fieldMetadataManageService.generateWhereSql(conditionGroupByTaskId, BusinessConstants.TaskConstants.AI_QC_Object);
             String whereSql = result+"and t1.id="+dialId;
             //增加话单
-            List<DialResultVo> dialResultVos = fieldMetadataFeignClient.queryAiDialResult(whereSql, BusinessConstants.SecurityConstants.FROM_IN);
+            DialResultVo dialResultVo = fieldMetadataFeignClient.queryNewAiDialResult(whereSql, BusinessConstants.SecurityConstants.FROM_IN);
 
-            if (dialResultVos== null|| dialResultVos.size()==0){
+            if (dialResultVo== null|| dialResultVo.getCustReceiver()== null){
                 log.info("该话单{}不符合质检任务{}的条件要求",dialId,task.getTaskName());
                 continue;
             }
             TaskDetailEntity taskDetailEntity = new TaskDetailEntity().setTaskId(task.getId())
                     .setResId(dialId)
-                    .setCustReceiver(dialResultVos.get(0).getCustReceiver())
+                    .setCustReceiver(dialResultVo.getCustReceiver())
                     .setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
                     .setQcCrmStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
                     .setIsManualModified(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY)
