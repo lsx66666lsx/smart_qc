@@ -1,18 +1,12 @@
 package com.mjoys.smart.core.controller;
 
-import com.mjoys.TokenManager;
-import com.mjoys.annotations.TokenVerification;
-import com.mjoys.dto.MjoysUser;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.core.dto.WorkbenchQueryDTO;
 import com.mjoys.smart.core.service.biz.WorkbenchManageService;
 import com.mjoys.smart.core.vo.WorkbenchVO;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.List;
 
@@ -30,7 +24,7 @@ public class WorkbenchController {
      * @param workbenchQueryDTO
      * @return
      */
-    @TokenVerification
+//    @TokenVerification
     @PostMapping("/workbench")
     public MessageBeanT workbench(@RequestBody WorkbenchQueryDTO workbenchQueryDTO, @RequestParam("userId") Integer userId){ //TODO 获取当前用户信息
 /*        HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
