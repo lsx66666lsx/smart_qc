@@ -218,8 +218,10 @@ public class TaskManageService {
                 totalCount = collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING, 0L).intValue()
                         + collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL, 0L).intValue()
                         + qcedCount;
+                //AI质检时获取人工质检的质检情况
+                Integer size = taskDetailService.getTaskCrmByQCStatus(taskEntity.getId(), BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH).size();
+                taskQueryVO.setManualStatus(qcedCount.equals(totalCount) && size ==totalCount  ? 1 : 0);
             }
-            Integer size = taskDetailService.getTaskCrmByQCStatus(taskEntity.getId(), BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH).size();
             //计算质检百分比
             taskQueryVO.setQcPercent(totalCount > 0 ? qcedCount.doubleValue() / totalCount.doubleValue() : 0.0);
             //将UserId转换为用户名
@@ -229,7 +231,7 @@ public class TaskManageService {
             taskQueryVO.setModelName(modelNameById);
             taskQueryVO.setQcedCount(qcedCount);
             taskQueryVO.setTotalCount(totalCount);
-            taskQueryVO.setManualStatus(qcedCount.equals(totalCount) && size ==totalCount  ? 1 : 0);
+
             return taskQueryVO;
         }).toList();
         //根据 manualStatus 筛选任务列表
