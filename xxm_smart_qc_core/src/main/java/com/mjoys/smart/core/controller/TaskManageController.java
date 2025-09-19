@@ -128,6 +128,10 @@ public class TaskManageController {
             log.error("任务未暂停");
             return MessageBeanT.fail("任务未暂停");
         }
+        if (taskById.getQcStatus()==BusinessConstants.TaskConstants.TASK_STATUS_FINISH){
+            log.error("任务已完成,无需暂停");
+            return MessageBeanT.fail("任务已完成,无需暂停");
+        }
         Boolean result =taskManageService.startTask(taskId);
         return result ? MessageBeanT.success() : MessageBeanT.fail("启动任务失败");
     }
