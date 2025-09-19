@@ -15,6 +15,7 @@ import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
 import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -58,7 +59,9 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
                     //判断某任务下的任务详情是否还存在未完成或已经失败的数据
                     Integer taskId = resultList.get(0).getTaskId();
                     if(taskDetailManageService.getTaskDetailByQCStatus(taskId,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)){
-                        taskManageService.updateTaskById(new TaskDTO().setId(taskId).setQcStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH));
+                        taskManageService.updateTaskById(new TaskDTO().setId(taskId)
+                                .setQcStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)
+                                .setFinishTime(LocalDateTime.now()));
                     }
                     log.info("累计处理任务{}条", resultList.size());
                 })
