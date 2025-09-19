@@ -23,7 +23,7 @@ rocketmq:
 #MYSQL url
 spring:
   datasource:
-    url: jdbc:mysql://192.168.191.63:3306/xxm_smart_qc?allowMultiQueries=true&useLocalSessionState=true&useOldAliasMetadataBehavior=true&useSSL=false&useTimezone=true&useLegacyDatetimeCode=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8
+    url: jdbc:mysql://192.168.187.113:3306/xxm_smart_qc?allowMultiQueries=true&useLocalSessionState=true&useOldAliasMetadataBehavior=true&useSSL=false&useTimezone=true&useLegacyDatetimeCode=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8
     username: root
     password: Mjoys@123
     type: com.alibaba.druid.pool.DruidDataSource
@@ -71,3 +71,6 @@ dify:
   dialog_agent_api_key: app-NisfmIxJbePpEnu7NrEAcJMp
 asr:
   addr: http://192.168.187.73:10095
+
+assess_control:
+  token_enabled: false
