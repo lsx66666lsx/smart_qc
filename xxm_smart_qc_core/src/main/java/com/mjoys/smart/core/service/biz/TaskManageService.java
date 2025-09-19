@@ -187,7 +187,6 @@ public class TaskManageService {
             //获取模型名称
             String modelNameById = modelManageService.getModelNameById(taskEntity.getModelId());
 
-
             Integer qcedCount = 0;
             Integer totalCount = 0;
             //获得已质检数和总数
@@ -213,18 +212,24 @@ public class TaskManageService {
                         map -> (Integer)map.get("qc_ai_status"),
                         map -> ((Number)map.get("count")).longValue())
                 );
+                //查询AI质检完成的数量
                 qcedCount = collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH, 0L).intValue() ;
-                totalCount = collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING, 0L).intValue() + collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL, 0L).intValue() + qcedCount;
+                //查询AI质检的数量（没有未开启状态的）
+                totalCount = collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING, 0L).intValue()
+                        + collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL, 0L).intValue()
+                        + qcedCount;
             }
+            Integer size = taskDetailService.getTaskDetailByQCStatus(taskEntity.getId(), BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH).size();
             //计算质检百分比
             taskQueryVO.setQcPercent(totalCount > 0 ? qcedCount.doubleValue() / totalCount.doubleValue() : 0.0);
+            //将UserId转换为用户名
             List<UacUserSmartVo> uacUserSmartVos = fieldMetadataFeignClient.queryAllUsers(BusinessConstants.SecurityConstants.FROM_IN);
             taskQueryVO.setUserName(uacUserSmartVos.stream().filter(uacUserSmartVo -> uacUserSmartVo.getUserId().equals(taskEntity.getUserId())).findFirst().map(UacUserSmartVo::getUsername).orElse(""));
             BeanUtil.copyProperties(taskEntity, taskQueryVO);
             taskQueryVO.setModelName(modelNameById);
             taskQueryVO.setQcedCount(qcedCount);
             taskQueryVO.setTotalCount(totalCount);
-            taskQueryVO.setManualStatus(qcedCount.equals(totalCount) && totalCount > 0 ? 1 : 0);
+            taskQueryVO.setManualStatus(qcedCount.equals(totalCount) && size ==totalCount  ? 1 : 0);
             return taskQueryVO;
         }).toList();
         //根据 manualStatus 筛选任务列表
