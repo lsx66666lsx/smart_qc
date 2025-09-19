@@ -161,7 +161,7 @@ public class TaskManageController {
         //获取需要的数据
         TaskDTO taskDTO = smartQCTaskRequest.getTaskDTO();
         List<ConditionGroup> conditionGroups = smartQCTaskRequest.getConditionGroups();
-        Integer qcType = taskDTO.getQcType();
+        Integer qcObject = taskDTO.getQcObject();
 
         //对参数进行判空
         if (smartQCTaskRequest== null&& taskDTO == null
@@ -180,11 +180,11 @@ public class TaskManageController {
         }
         log.info("开始新建质检任务(外呼)" + smartQCTaskRequest);
         //根据质检类型获取对应的SQL语句，并查询对应的数据量（判断数据量是否达到最大值）
-        String whereSql = fieldMetadataManageService.generateWhereSql(conditionGroups, qcType);
+        String whereSql = fieldMetadataManageService.generateWhereSql(conditionGroups, qcObject);
         Integer count=0;
-        if (qcType== BusinessConstants.TaskConstants.AI_QC_Object){
+        if (qcObject == BusinessConstants.TaskConstants.AI_QC_Object){
             count=fieldMetadataFeignClient.queryAiDialCount(whereSql, BusinessConstants.SecurityConstants.FROM_IN).getCount();
-        }else if (qcType== BusinessConstants.TaskConstants.MANUAL_QC_Object){
+        }else if (qcObject == BusinessConstants.TaskConstants.MANUAL_QC_Object){
             count=fieldMetadataFeignClient.queryCrmDialCount(whereSql,BusinessConstants.SecurityConstants.FROM_IN).getCount();
         }
         if (count>BusinessConstants.TaskDetailConstants.TASK_DETAIL_Max_DATA_COUNT||count==0){
