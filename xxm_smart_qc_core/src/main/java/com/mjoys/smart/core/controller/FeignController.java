@@ -46,7 +46,7 @@ public class FeignController {
         return MessageBeanT.success(uacUsers);
     }
 
-    @GetMapping("/getDialResultCount")
+    @PostMapping("/getDialResultCount")
     public MessageBeanT getDialResultCount(@RequestBody SmartQCTaskRequest request){
         String form = BusinessConstants.SecurityConstants.FROM_IN;
         List<ConditionGroup> conditionGroups = request.getConditionGroups();
