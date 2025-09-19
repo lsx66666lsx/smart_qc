@@ -6,9 +6,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.ComponentScan;
 
-@EnableFeignClients(basePackages = {"com.mjoys.smart.feign"})
+@EnableFeignClients(basePackages = {"com.mjoys.smart.feign", "com.mjoys.feign"})
 @SpringBootApplication
-@ComponentScan(basePackages = "com.mjoys.smart.*")
+@ComponentScan(basePackages =  {"com.mjoys","com.mjoys.smart.*"})
 @MapperScan("com.mjoys.smart.core.mapper")
 public class Application {
 
