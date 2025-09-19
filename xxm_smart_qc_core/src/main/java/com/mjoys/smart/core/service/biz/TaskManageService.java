@@ -219,7 +219,7 @@ public class TaskManageService {
                         + collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL, 0L).intValue()
                         + qcedCount;
             }
-            Integer size = taskDetailService.getTaskDetailByQCStatus(taskEntity.getId(), BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH).size();
+            Integer size = taskDetailService.getTaskCrmByQCStatus(taskEntity.getId(), BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH).size();
             //计算质检百分比
             taskQueryVO.setQcPercent(totalCount > 0 ? qcedCount.doubleValue() / totalCount.doubleValue() : 0.0);
             //将UserId转换为用户名

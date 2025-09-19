@@ -26,4 +26,6 @@ public interface TaskDetailService extends IService<TaskDetailEntity> {
     List<Map<String, Object>> countByQcAiStatus(Integer taskId);
 
     List<TaskDetailEntity> getTaskDetailByQCStatus(Integer taskId,Integer qcAiStatus);
+
+    List<TaskDetailEntity> getTaskCrmByQCStatus(Integer taskId,Integer qcCrmStatus);
 }

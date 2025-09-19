@@ -76,11 +76,31 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
         return taskDetailMapper.countByQcAiStatus(taskId);
     }
 
+    /**
+     * 根据AI质检状态获取质检详情列表
+     * @param taskId
+     * @param qcAiStatus
+     * @return
+     */
     @Override
     public List<TaskDetailEntity> getTaskDetailByQCStatus(Integer taskId,Integer qcAiStatus) {
         QueryWrapper<TaskDetailEntity> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("task_id", taskId)
                 .ne("qc_ai_status", qcAiStatus);
+        List<TaskDetailEntity> list = list(queryWrapper);
+        return list;
+    }
+    /**
+     * 根据AI质检状态获取质检详情列表
+     * @param taskId
+     * @param qcCrmStatus
+     * @return
+     */
+    @Override
+    public List<TaskDetailEntity> getTaskCrmByQCStatus(Integer taskId,Integer qcCrmStatus) {
+        QueryWrapper<TaskDetailEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("task_id", taskId)
+                .eq("qc_crm_status", qcCrmStatus);
         List<TaskDetailEntity> list = list(queryWrapper);
         return list;
     }
