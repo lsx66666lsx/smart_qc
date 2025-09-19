@@ -67,6 +67,10 @@ public class ModelManageController {
             log.error("模型id不能为空");
             return MessageBeanT.fail("模型id不能为空");
         }
+        if (id==1||id==2||id==3){
+            log.error("系统内置模型，不允许删除");
+            return MessageBeanT.fail("系统内置模型，不允许删除");
+        }
         List<TaskEntity> taskInfo = taskManageService.getTaskInfo(new TaskDTO().setModelId(id));
         if (taskInfo.size() > 0){
             for (TaskEntity taskEntity : taskInfo){
