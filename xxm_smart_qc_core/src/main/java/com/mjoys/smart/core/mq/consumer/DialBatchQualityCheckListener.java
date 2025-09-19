@@ -60,7 +60,7 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
                     Integer taskId = resultList.get(0).getTaskId();
                     if(taskDetailManageService.getTaskDetailByQCStatus(taskId,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)){
                         taskManageService.updateTaskById(new TaskDTO().setId(taskId)
-                                .setQcStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)
+                                .setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_FINISH)
                                 .setFinishTime(LocalDateTime.now()));
                     }
                     log.info("累计处理任务{}条", resultList.size());

@@ -16,6 +16,7 @@ import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
 import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -90,7 +91,9 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
         }else if(taskDetailManageService.getTaskDetailByQCStatus(taskId,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)){
             //单个数据质检完成后，判断任务是否需要修改状态
             //针对重试的任务详情质检后，判断任务是否全部完成质检，并修改状态
-            taskManageService.updateTaskById(new TaskDTO().setId(taskId).setQcStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH));
+            taskManageService.updateTaskById(new TaskDTO().setId(taskId)
+                    .setQcStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)
+                    .setFinishTime(LocalDateTime.now()));
         }
         log.info("任务详情：{}更新质检详情以及保存该话单质检结果{}操作执行成功",taskDetailId,ruleCheckResults);
     }
