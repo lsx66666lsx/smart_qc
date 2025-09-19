@@ -112,6 +112,21 @@ public class ConditionEnum {
             return null;
         }
     }
+    @Getter
+    public enum AiDialCallType {
+        AI_DIAL(2, "AI外呼转人工"),
+        ARTIFICIAL_DIAL(3, "人工主动介入");
+
+
+        private final Integer key;
+        private final String desc;
+
+
+        AiDialCallType(Integer key, String desc) {
+            this.key = key;
+            this.desc = desc;
+        }
+    }
 
     @Getter
     public enum CrmQCObject {

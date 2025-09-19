@@ -6,6 +6,7 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.enums.ConditionEnum;
 import com.mjoys.smart.core.entity.FieldMetadataEntity;
 import com.mjoys.smart.core.service.db.FieldMetadataService;
+import com.mjoys.smart.core.vo.AiDialCallTypeResponse;
 import com.mjoys.smart.core.vo.FieldMetadataVO;
 import com.mjoys.smart.core.vo.OperatorsResponse;
 import com.mjoys.smart.entity.Condition;
@@ -13,9 +14,7 @@ import com.mjoys.smart.entity.ConditionGroup;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -194,5 +193,15 @@ public class FieldMetadataManageService {
             return "";
         }
         return value.toString().replace("'", "''");
+    }
+
+    public List<AiDialCallTypeResponse> getAiDialType() {
+        ConditionEnum.AiDialCallType[] values = ConditionEnum.AiDialCallType.values();
+        List<AiDialCallTypeResponse> list = new ArrayList<>();
+        for (ConditionEnum.AiDialCallType value : values) {
+            AiDialCallTypeResponse aiDialCallTypeResponse = new AiDialCallTypeResponse().setId(value.getKey()).setName(value.getDesc());
+            list.add(aiDialCallTypeResponse);
+        }
+        return list;
     }
 }

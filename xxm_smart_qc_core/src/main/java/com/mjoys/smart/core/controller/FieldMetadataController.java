@@ -1,7 +1,10 @@
 package com.mjoys.smart.core.controller;
 
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
+import com.mjoys.smart.common.enums.ConditionEnum;
 import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
+import com.mjoys.smart.core.vo.AiDialCallTypeResponse;
 import com.mjoys.smart.core.vo.FieldMetadataVO;
 import com.mjoys.smart.core.vo.OperatorsResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/fieldMetadata/Manage")
@@ -45,4 +49,13 @@ public class FieldMetadataController {
         return MessageBeanT.success(list);
     }
 
+    /**
+     * 获取AI外呼通话类型
+     */
+    @GetMapping("/getAiDialType")
+    public MessageBeanT getAiDialType(){
+        log.info("开始获取AI外呼通话类型");
+        List<AiDialCallTypeResponse> list = manageService.getAiDialType();
+        return MessageBeanT.success(list);
+    }
 }
