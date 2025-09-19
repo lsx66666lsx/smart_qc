@@ -109,7 +109,7 @@ public class TaskConditionGroupManageService {
                 callRange=callRange+"\n或\n";
             }
             TaskConditionGroupEntity taskConditionGroupEntity = new TaskConditionGroupEntity();
-            taskConditionGroupEntity.setPriority(priority)
+            taskConditionGroupEntity.setPriority(priority++)
                     .setTaskId(taskEntity.getId());
             //获取该规则组下的条件集合
             List<Condition> conditions = conditionGroup.getConditions();
@@ -137,7 +137,7 @@ public class TaskConditionGroupManageService {
                 TaskConditionEntity taskConditionEntity = new TaskConditionEntity().setConditionGroupId(taskConditionGroupEntity.getId())
                         .setPriority(conditionPriority++)
                         .setFieldId(fieldMetadataEntity.getId())
-                        .setOperator(BusinessConstants.FieldMetadataConstants.OPERABLE)
+                        .setOperator(condition.getOperator())
                         .setValue(condition.getValue());
                 boolean save1 = taskConditionService.save(taskConditionEntity);
                 if (!save1){
