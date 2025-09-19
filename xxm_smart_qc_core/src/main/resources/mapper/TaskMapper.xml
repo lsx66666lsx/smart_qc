@@ -28,6 +28,9 @@
             <if test="taskDTO.qcStatus != null">
                 qc_status = #{taskDTO.qcStatus},
             </if>
+            <if test="taskDTO.finishTime != null">
+                finish_time = #{taskDTO.finishTime},
+            </if>
             update_time = NOW()
         </set>
         WHERE id = #{taskDTO.id}
