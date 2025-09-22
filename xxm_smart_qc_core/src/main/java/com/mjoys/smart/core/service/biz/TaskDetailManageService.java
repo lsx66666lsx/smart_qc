@@ -7,8 +7,11 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
+import com.mjoys.smart.core.dto.TaskDetailResultDTO;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
+import com.mjoys.smart.core.entity.TaskDetailResultEntity;
 import com.mjoys.smart.core.service.db.RecordAnalyService;
+import com.mjoys.smart.core.service.db.TaskDetailResultService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.entity.DialFilePathVo;
@@ -44,6 +47,9 @@ public class TaskDetailManageService {
     @Resource
     private RocketMQTemplate rocketMQTemplate;
 
+    @Autowired
+    private TaskDetailResultService taskDetailResultService;
+
     public Page<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
         Page<TaskDetailVO> taskDetailVO = taskDetailService.getTaskDetailList(taskDetailDTO);
         return taskDetailVO;
@@ -58,16 +64,16 @@ public class TaskDetailManageService {
     }
 
     public String getRecordFile(TaskDetailEntity taskDetail) {
-        if (taskDetail.getQcObject()==BusinessConstants.TaskDetailConstants.AI_QC_Object){
+        if (taskDetail.getQcObject() == BusinessConstants.TaskDetailConstants.AI_QC_Object) {
             //根据任务详情中通话记录id去t_dial_result表中查询录音文件存储位置
             DialFilePathVo dialFilePathVo = fieldMetadataFeignClient.queryAiDialRecordFilePath(taskDetail.getResId(), BusinessConstants.SecurityConstants.FROM_IN);
             return dialFilePathVo.getFilePath();
-        }else if (taskDetail.getQcObject()==BusinessConstants.TaskDetailConstants.MANUAL_QC_Object){
+        } else if (taskDetail.getQcObject() == BusinessConstants.TaskDetailConstants.MANUAL_QC_Object) {
             //TODO 根据任务详情中通话记录id去t_crm_call_log表中查询录音文件存储位置
             return null;
-        }else if (taskDetail.getQcObject()==BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object){
-            String recordFilePath =recordAnalyService.getRecordFile(taskDetail.getId());
-            if(StringUtils.isBlank(recordFilePath)){
+        } else if (taskDetail.getQcObject() == BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object) {
+            String recordFilePath = recordAnalyService.getRecordFile(taskDetail.getId());
+            if (StringUtils.isBlank(recordFilePath)) {
                 log.error("录音文件不存在");
                 return "";
             }
@@ -77,13 +83,11 @@ public class TaskDetailManageService {
     }
 
 
-
     public void delTaskDetailsByTaskId(Integer id) {
         LambdaQueryWrapper<TaskDetailEntity> queryWrapper = new LambdaQueryWrapper<TaskDetailEntity>()
                 .eq(TaskDetailEntity::getTaskId, id);
         taskDetailService.remove(queryWrapper);
     }
-
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -99,7 +103,7 @@ public class TaskDetailManageService {
         LocalDateTime endTime = today.atTime(23, 59, 59);
 
         List<Map<String, Object>> results = taskDetailService.listMapsByTaskIds(taskIds, startTime, endTime);
-        if(results == null || results.isEmpty()){
+        if (results == null || results.isEmpty()) {
             return Collections.emptyMap();
         }
         // 处理结果转换为 Map<Integer, Long>
@@ -122,7 +126,7 @@ public class TaskDetailManageService {
 
         List<Integer> taskIds = Collections.singletonList(taskId);
         List<Map<String, Object>> results = taskDetailService.listMapsByTaskIds(taskIds, startTime, endTime);
-        if(results == null || results.isEmpty()){
+        if (results == null || results.isEmpty()) {
             return Collections.emptyMap();
         }
         Map<Integer, Long> resultMap = results.stream()
@@ -140,10 +144,11 @@ public class TaskDetailManageService {
     /**
      * 针对数据追加的任务详情处理
      * qcAiStatus=1,map的任务详情执行失败，qcAiStatus=2，map的任务详情执行成功
+     *
      * @param map
      * @return
      */
-    public Boolean updateBatchTaskDetailAdditional(Map<Integer, Long> map,Integer qcAiStatus) {
+    public Boolean updateBatchTaskDetailAdditional(Map<Integer, Long> map, Integer qcAiStatus) {
         List<TaskDetailEntity> taskDetailList = map.entrySet().stream()
                 .map(entry -> new TaskDetailEntity()
                         .setId(entry.getValue())
@@ -157,10 +162,11 @@ public class TaskDetailManageService {
     /**
      * 针对数据追加的任务详情处理
      * qcAiStatus=1,map的任务详情执行失败，qcAiStatus=2，map的任务详情执行成功
+     *
      * @param
      * @return
      */
-    public Boolean updateBatchTaskDetail(Integer taskId,List<Long> taskDetailIds,Integer qcAiStatus) {
+    public Boolean updateBatchTaskDetail(Integer taskId, List<Long> taskDetailIds, Integer qcAiStatus) {
         List<TaskDetailEntity> taskDetailList = taskDetailIds.stream()
                 .map(taskDetailId -> new TaskDetailEntity()
                         .setId(taskDetailId)
@@ -181,22 +187,26 @@ public class TaskDetailManageService {
                 .collect(Collectors.toList());
         taskDetailService.updateBatchById(taskDetailList);
     }
+
     /**
      * 判断某任务下的任务详情是否还存在未完成或已经失败的数据
+     *
      * @param taskId
      * @return
      */
     public Boolean getTaskDetailByQCStatus(Integer taskId, Integer qcAiStatus) {
-        List<TaskDetailEntity> taskDetailList=taskDetailService.getTaskDetailByQCStatus(taskId,qcAiStatus);
-        if (taskDetailList==null||taskDetailList.isEmpty()){
+        List<TaskDetailEntity> taskDetailList = taskDetailService.getTaskDetailByQCStatus(taskId, qcAiStatus);
+        if (taskDetailList == null || taskDetailList.isEmpty()) {
             return true;
         }
         return false;
     }
+
     public Integer countByTaskId(Integer taskId) {
-        Integer count=taskDetailService.countByTaskId(taskId);
+        Integer count = taskDetailService.countByTaskId(taskId);
         return count;
     }
+
     public List<Map<String, Object>> countByQcAiStatus(Integer taskId) {
         return taskDetailService.countByQcAiStatus(taskId);
     }
@@ -208,11 +218,11 @@ public class TaskDetailManageService {
     }
 
     public void retry(TaskDetailEntity taskDetail) {
-        if (taskDetail.getQcObject()==BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object){
+        if (taskDetail.getQcObject() == BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object) {
             rocketMQTemplate.send(RocketmqConstant.RECORD_ANALY_TOPIC,
                     MessageBuilder
-                    .withPayload(taskDetail)
-                    .build());
+                            .withPayload(taskDetail)
+                            .build());
             return;
         }
         HashMap<Integer, Long> map = new HashMap<>();
@@ -227,12 +237,27 @@ public class TaskDetailManageService {
                         .build());
     }
 
-    public void updateTaskDetailByResult(Long taskDetailId, Integer qcType, String qcComment) {
+    public void updateTaskDetailByResult(List<TaskDetailResultDTO> taskDetailResultDTOList, String qcComment) {
+        Long taskDetailId = taskDetailResultDTOList.get(0).getTaskDetailId();
+        Integer qcType = taskDetailResultDTOList.get(0).getQcResultType();
         LambdaUpdateWrapper<TaskDetailEntity> queryWrapper = new LambdaUpdateWrapper<TaskDetailEntity>()
                 .eq(TaskDetailEntity::getId, taskDetailId)
                 .set(TaskDetailEntity::getQcComment, qcComment)
                 .set(TaskDetailEntity::getQcCrmStatus, BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH)
-                .set(qcType.equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE), TaskDetailEntity::getIsManualModified, BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_MODIFY);
+                .set(qcType.equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE) && isManualModified(taskDetailResultDTOList), TaskDetailEntity::getIsManualModified, BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_MODIFY);
         taskDetailService.update(queryWrapper);
+    }
+    public boolean isManualModified(List<TaskDetailResultDTO> taskDetailResultDTOList) {
+        for (TaskDetailResultDTO taskDetailResultDTO : taskDetailResultDTOList) {
+            LambdaUpdateWrapper<TaskDetailResultEntity> queryWrapper = new LambdaUpdateWrapper<TaskDetailResultEntity>()
+                    .eq(TaskDetailResultEntity::getTaskDetailId, taskDetailResultDTO.getTaskDetailId())
+                    .eq(TaskDetailResultEntity::getRuleCode, taskDetailResultDTO.getRuleCode())
+                    .eq(TaskDetailResultEntity::getExcRecord, taskDetailResultDTO.getExcRecord())
+                    .eq(TaskDetailResultEntity::getComment, taskDetailResultDTO.getComment());
+            if (!taskDetailResultService.exists(queryWrapper)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

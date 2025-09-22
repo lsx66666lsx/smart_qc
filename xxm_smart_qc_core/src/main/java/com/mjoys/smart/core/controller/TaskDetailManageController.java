@@ -168,7 +168,6 @@ public class TaskDetailManageController {
      */
     @PostMapping("/saveResult")
     public MessageBeanT saveResult(@RequestBody TaskDetailResultRequest taskDetailResultRequest){
-        log.info("保存任务详情人工审核结果");
         List<TaskDetailResultDTO> taskDetailResultDTOList = taskDetailResultRequest.getTaskDetailResultDTOList();
         String qcComment = taskDetailResultRequest.getQcComment();
 
@@ -180,6 +179,7 @@ public class TaskDetailManageController {
             log.error("质检总结不能为空");
             return MessageBeanT.fail("质检总结不能为空");
         }
+        log.info("保存任务详情人工审核结果");
         if(!taskDetailResultManageService.saveBatchTaskDetailManualResult(taskDetailResultDTOList,qcComment)){
              log.error("保存任务详情人工审核结果失败");
             return MessageBeanT.fail("保存任务详情人工审核结果失败");

@@ -150,7 +150,7 @@ public class TaskDetailResultManageService {
             return false;
         }
         //更新详情表中的人工审核状态及是否人工修改,更新质检总结
-        taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList.get(0).getTaskDetailId(), taskDetailResultDTOList.get(0).getQcResultType(), qcComment);
+        taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment);
 
         return taskDetailResultService.saveBatch(list);
     }
@@ -164,7 +164,7 @@ public class TaskDetailResultManageService {
         List<TaskDetailResultEntity> list = getTaskDetailResultList(taskDetailResultDTOList);
 
         //TODO更新质检总结
-        taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList.get(0).getTaskDetailId(), taskDetailResultDTOList.get(0).getQcResultType(), qcComment);
+        taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment);
         return taskDetailResultService.saveBatch(list);
     }
 
