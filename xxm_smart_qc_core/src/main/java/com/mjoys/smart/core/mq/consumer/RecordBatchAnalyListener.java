@@ -27,7 +27,9 @@ import java.util.stream.Collectors;
 @Component
 @RocketMQMessageListener(
         topic = RocketmqConstant.RECORD_BATCH_ANALY_TOPIC,
-        consumerGroup = "record-batch-analy-consumer-group"
+        consumerGroup = "record-batch-analy-consumer-group",
+        consumeThreadMax = 1,
+        consumeThreadNumber = 1
 )
 public class RecordBatchAnalyListener implements RocketMQListener<String> {
     @Resource

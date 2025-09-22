@@ -31,7 +31,9 @@ import java.util.Map;
 @Component
 @RocketMQMessageListener(
         topic = RocketmqConstant.RECORD_ANALY_TOPIC,
-        consumerGroup = "record-analy-consumer-group"
+        consumerGroup = "record-analy-consumer-group",
+        consumeThreadMax = 1,
+        consumeThreadNumber = 1
 )
 public class RecordAnalyListener implements RocketMQListener<String> {
     @Resource

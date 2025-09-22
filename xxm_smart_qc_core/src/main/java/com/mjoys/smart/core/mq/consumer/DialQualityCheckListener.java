@@ -28,7 +28,9 @@ import java.util.Map;
 @Component
 @RocketMQMessageListener(
         topic = RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
-        consumerGroup = "dial-quality-check-consumer-group"
+        consumerGroup = "dial-quality-check-consumer-group",
+        consumeThreadMax = 1,
+        consumeThreadNumber = 1
 )
 public class DialQualityCheckListener implements RocketMQListener<String> {
 

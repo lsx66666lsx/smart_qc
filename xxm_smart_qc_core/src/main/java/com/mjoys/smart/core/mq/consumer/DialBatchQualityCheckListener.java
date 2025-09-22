@@ -23,7 +23,9 @@ import java.util.concurrent.CompletableFuture;
 @Component
 @RocketMQMessageListener(
         topic = RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
-        consumerGroup = "dial-batch-quality-check-consumer-group"
+        consumerGroup = "dial-batch-quality-check-consumer-group",
+        consumeThreadMax = 1,
+        consumeThreadNumber = 1
 )
 public class DialBatchQualityCheckListener implements RocketMQListener<String> {
     @Resource
