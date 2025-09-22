@@ -43,7 +43,6 @@ public class FileController {
     /**
      * 统一文件上传接口（针对音频文件优化，后端校验文件大小）
      * @param file 文件（小文件直接上传时使用）
-     * @param chunkFile 分片文件（分片上传时使用）
      * @param identifier 文件唯一标识符（分片上传时使用）
      * @param chunkNumber 分片序号（从0开始，分片上传时使用）
      * @param totalChunks 总分片数（分片上传时使用）
@@ -52,8 +51,7 @@ public class FileController {
      * @return
      */
     @PostMapping("/upload")
-    public MessageBeanT upload(@RequestParam(value = "file", required = false) MultipartFile file,
-                               @RequestParam(value = "chunkFile", required = false) MultipartFile chunkFile,
+    public MessageBeanT upload(@RequestParam(value = "file") MultipartFile file,
                                @RequestParam(value = "identifier", required = false) String identifier,
                                @RequestParam(value = "chunkNumber", defaultValue = "-1") Integer chunkNumber,
                                @RequestParam(value = "totalChunks", defaultValue = "-1") Integer totalChunks,
@@ -61,25 +59,21 @@ public class FileController {
                                @RequestParam(value = "fileName", required = false) String fileName) {
 
         try {
-            // 处理小文件直接上传
-            if (file != null && !file.isEmpty()) {
+            if (file == null || file.isEmpty()) {
+                return MessageBeanT.fail("上传文件不能为空");
+            }
+
+            // 处理小文件直接上传（当没有分片参数时）
+            if (identifier == null && chunkNumber == -1 && totalChunks == -1) {
                 log.info("音频文件直接上传开始，文件大小: {} bytes", file.getSize());
                 return handleDirectUpload(file);
             }
 
             // 处理分片上传
-            if (chunkFile != null && !chunkFile.isEmpty()) {
+            if (identifier != null && chunkNumber >= 0 && totalChunks > 0) {
                 // 完善分片上传参数校验
-                if (identifier == null || identifier.trim().isEmpty()) {
+                if (identifier.trim().isEmpty()) {
                     return MessageBeanT.fail("分片上传时文件标识符不能为空");
-                }
-
-                if (chunkNumber < 0) {
-                    return MessageBeanT.fail("分片编号必须大于等于0");
-                }
-
-                if (totalChunks <= 0) {
-                    return MessageBeanT.fail("总分片数必须大于0");
                 }
 
                 if (chunkNumber >= totalChunks) {
@@ -91,7 +85,7 @@ public class FileController {
                 }
 
                 // 校验分片大小
-                if (chunkFile.getSize() > CHUNK_SIZE_THRESHOLD) {
+                if (file.getSize() > CHUNK_SIZE_THRESHOLD) {
                     return MessageBeanT.fail("单个分片大小超过限制");
                 }
 
@@ -101,7 +95,7 @@ public class FileController {
                 }
 
                 log.info("音频文件分片上传开始: identifier={}, chunkNumber={}, totalChunks={}", identifier, chunkNumber, totalChunks);
-                return handleChunkUpload(chunkFile, identifier, chunkNumber, totalChunks, totalSize, fileName);
+                return handleChunkUpload(file, identifier, chunkNumber, totalChunks, totalSize, fileName);
             }
 
             return MessageBeanT.fail("上传参数不正确");
