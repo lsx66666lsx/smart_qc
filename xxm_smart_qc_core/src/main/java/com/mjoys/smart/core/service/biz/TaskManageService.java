@@ -1,6 +1,7 @@
 package com.mjoys.smart.core.service.biz;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -26,6 +27,7 @@ import com.mjoys.smart.entity.DialResultVo;
 import com.mjoys.smart.entity.UacUserSmartVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.utils.FileUtil;
+import com.mjoys.smart.utils.StringCompressUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -40,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -502,7 +505,11 @@ public class TaskManageService {
     }
 
     private void dialBatchQualityAsyncSend(TaskEntity task, List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests) {
-        rocketMQTemplate.asyncSend(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, dialBatchQualityCheckRequests, new SendCallback() {
+        System.out.println(dialBatchQualityCheckRequests.toString().getBytes(StandardCharsets.UTF_8).length);
+        String compress = StringCompressUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests));
+        System.out.println(compress.getBytes(StandardCharsets.UTF_8).length);
+
+        rocketMQTemplate.asyncSend(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, compress, new SendCallback() {
             @Override
             public void onSuccess(SendResult sendResult) {
                 task.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
