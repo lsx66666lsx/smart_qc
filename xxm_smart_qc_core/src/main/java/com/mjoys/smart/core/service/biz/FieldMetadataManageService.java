@@ -177,7 +177,11 @@ public class FieldMetadataManageService {
                 } else {
                     return "1 = 0";
                 }
-
+            case "range":
+                if (value != null && value.toString().trim().length() > 0) {
+                    String[] values = value.toString().split(",");
+                    return field + " BETWEEN '" + escapeValue(values[0]) + "' AND '" + escapeValue(values[1]) + "'";
+                }
             default:
                 return "1 = 0";
         }

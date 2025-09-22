@@ -16,7 +16,8 @@ public class ConditionEnum {
         CONTAINS("contains", "包含"),
         NOT_CONTAINS("not_contains", "不包含"),
         GREATER_THAN("greater_than", "大于"),
-        LESS_THAN("less_than", "小于");
+        LESS_THAN("less_than", "小于"),
+        RANGE("range", "介于");
 
 
         private final String code;
