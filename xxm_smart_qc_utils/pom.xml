@@ -9,7 +9,7 @@
 
     <modelVersion>4.0.0</modelVersion>
     <artifactId>xxm_smart_qc_utils</artifactId>
-    <version>1.0.14</version>
+    <version>1.0.15</version>
     <packaging>jar</packaging>
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
@@ -20,7 +20,7 @@
         <dependency>
             <groupId>com.mjoys</groupId>
             <artifactId>xxm_smart_qc_common</artifactId>
-            <version>1.0.14</version>
+            <version>1.0.15</version>
             <scope>compile</scope>
         </dependency>
     </dependencies>

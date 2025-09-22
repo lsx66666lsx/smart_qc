@@ -157,7 +157,7 @@ public class FileUtil {
 
     public String getProjectRootPath(Object obj) {
         ApplicationHome applicationHome = new ApplicationHome(obj.getClass());
-        return applicationHome.getSource().getParentFile().getParentFile().getParent();
+        return applicationHome.getSource().getParentFile().getParent();
     }
 
     /**
