@@ -39,8 +39,17 @@ public class AsyncAsrBatchService {
 
     // 线程池配置
     private static final int BATCH_SIZE = 10; // 每批处理数量（核心参数）
-    private final ExecutorService executor = Executors.newFixedThreadPool(Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2));
-    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(5);
+    private final ExecutorService executor = new ThreadPoolExecutor(
+            Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2), // 核心线程数
+            Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2), // 最大线程数
+            60L, TimeUnit.SECONDS, // 空闲线程存活时间
+            new LinkedBlockingQueue<>(100), // 阻塞队列大小
+            new ThreadPoolExecutor.CallerRunsPolicy() // 拒绝策略
+    );
+    //定时线程池
+    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(
+            Math.max(5, Runtime.getRuntime().availableProcessors())
+    );
 
 
     /**

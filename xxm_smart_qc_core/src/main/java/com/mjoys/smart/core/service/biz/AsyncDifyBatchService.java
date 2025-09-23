@@ -38,11 +38,22 @@ public class AsyncDifyBatchService {
     @Resource
     private TaskManageService taskManageService;
 
-
     // 线程池配置
     private static final int BATCH_SIZE = 20; // 每批处理数量（核心参数）
-    private final ExecutorService executor = Executors.newFixedThreadPool(Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2));
-    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(5);
+
+    // 根据可用处理器核心数计算线程池大小，最多不超过BATCH_SIZE个线程
+    // 通常设置为CPU核心数的2倍，以充分利用CPU资源并减少线程上下文切换开销
+    private final ExecutorService executor = new ThreadPoolExecutor(
+            Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2), // 核心线程数
+            Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2), // 最大线程数
+            60L, TimeUnit.SECONDS, // 空闲线程存活时间
+            new LinkedBlockingQueue<>(100), // 阻塞队列大小
+            new ThreadPoolExecutor.CallerRunsPolicy() // 拒绝策略
+    );
+    //定时线程池
+    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(
+            Math.max(5, Runtime.getRuntime().availableProcessors())
+    );
 
 
     /**
@@ -215,7 +226,8 @@ public class AsyncDifyBatchService {
      */
     private CompletableFuture<QualityCheckResponse> makeDifyRequest(
             Integer taskId,Long taskDetailId, String recording, String userInfo, long timeoutMillis) {
-
+        //日志记录线程池的信息
+        monitorThreadPool();
         return CompletableFuture.supplyAsync(() -> {
             try {
                 Map<String, Object> inputs = new HashMap<>();
@@ -230,6 +242,14 @@ public class AsyncDifyBatchService {
                 return new QualityCheckResponse(taskId,taskDetailId, recording, null, "Exception: " + e.getMessage(), 0);
             }
         }, executor);
+    }
+    private void monitorThreadPool() {
+        ThreadPoolExecutor threadPoolExecutor = (ThreadPoolExecutor) executor;
+        log.info("线程池状态: 活跃线程数={}, 队列长度={}, 完成任务数={}",
+                threadPoolExecutor.getActiveCount(),
+                threadPoolExecutor.getQueue().size(),
+                threadPoolExecutor.getCompletedTaskCount()
+        );
     }
 
     /**
