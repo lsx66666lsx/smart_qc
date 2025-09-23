@@ -341,7 +341,8 @@ public class TaskManageService {
                 .setCreatedBy("admin");
         taskService.save(taskEntity);
         //拼接目标目录，并进行存储，存储完成后删除临时目录对应的文件
-        String sourcePatch="file"+File.separator+"upload"+File.separator+taskEntity.getId();
+        String rootPath = fileUtil.getProjectRootPath(this);
+        String sourcePatch=rootPath+File.separator+"file"+File.separator+"upload"+File.separator+taskEntity.getId();
         List<String> sourceFilePathList = fileUtil.temporaryFile(filePathList, sourcePatch);
         //拼接质检任务详情
         List<TaskDetailEntity> taskDetailEntityList = generateUploadTaskDetailList(sourceFilePathList, taskEntity);
