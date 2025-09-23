@@ -152,6 +152,7 @@ public class TaskDetailResultManageService {
         //更新详情表中的人工审核状态及是否人工修改,更新质检总结
         taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment);
 
+        //TODO 如果任务对应的所有任务详情都人工审核完成，则更新任务状态为已完成，并保存完成时间
         return taskDetailResultService.saveBatch(list);
     }
 
