@@ -55,7 +55,7 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
             log.info("没有AI外呼质检任务");
         }
         AiSmartDialQcMsg aiSmartDialQcMsg = dataAdditionalManageService.dialDataAdditional(dialId, taskList);
-        if (aiSmartDialQcMsg==null||aiSmartDialQcMsg.getAiQcTaskIdAndQCStatus().size()==0){
+        if (aiSmartDialQcMsg==null||aiSmartDialQcMsg.getAiQcTaskIdAndQCStatus()==null||aiSmartDialQcMsg.getAiQcTaskIdAndQCStatus().size()==0){
             return;
         }
         String content = fieldMetadataFeignClient.queryAiDialContent(dialId, BusinessConstants.SecurityConstants.FROM_IN).getContent();
