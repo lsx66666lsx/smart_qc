@@ -27,7 +27,6 @@ public class RuleManageController {
      */
     @PostMapping("/addRule")
     public MessageBeanT addRule(@RequestBody RuleDTO ruleDTO){
-        log.info("添加质检规则" + ruleDTO);
         //校验规则编号是否唯一
         boolean isCodeExist = ruleManageService.isRuleCodeExist(ruleDTO);
         if(isCodeExist){
@@ -44,8 +43,11 @@ public class RuleManageController {
             log.error("模型不存在");
             return MessageBeanT.fail("模型不存在");
         }
+        // TODO 获取当前登录用户
         log.info("用户：{}添加质检规则:{}", "admin", ruleDTO.getRuleName());
-        return ruleManageService.addRule(ruleDTO) ? MessageBeanT.success() : MessageBeanT.fail("添加规则失败");
+        boolean result = ruleManageService.addRule(ruleDTO);
+        log.info("用户：{}添加质检规则{}", "admin", result?"成功":"失败");
+        return  result? MessageBeanT.success() : MessageBeanT.fail("添加规则失败");
     }
     /**
      * 删除质检规则
@@ -53,7 +55,6 @@ public class RuleManageController {
      */
     @GetMapping("/deleteRule")
     public MessageBeanT deleteRule(@RequestParam("id") Integer id){
-        log.info("删除质检规则" + id);
         if(id == null){
             log.error("规则id不能为空");
             return MessageBeanT.fail("规则id不能为空");
@@ -65,7 +66,9 @@ public class RuleManageController {
         }
         // TODO 获取当前登录用户
         log.info("用户：{}删除id为{}的质检规则", "admin", id);
-        return ruleManageService.deleteRuleById(id)? MessageBeanT.success() : MessageBeanT.fail("删除规则失败");
+        boolean result = ruleManageService.deleteRuleById(id);
+        log.info("用户：{}删除id为{}的质检规则{}", "admin", id,result?"成功":"失败");
+        return result? MessageBeanT.success() : MessageBeanT.fail("删除规则失败");
     }
     /**
      * 编辑质检规则
@@ -73,7 +76,6 @@ public class RuleManageController {
      */
     @PostMapping("/updateRule")
     public MessageBeanT updateRule(@RequestBody RuleDTO ruleDTO){
-        log.info("编辑质检规则" + ruleDTO);
         if(ruleDTO.getId() == null){
             log.error("规则id不能为空");
             return MessageBeanT.fail("规则id不能为空");
@@ -100,7 +102,9 @@ public class RuleManageController {
         }
         // TODO 获取当前登录用户
         log.info("用户：{}编辑id为{}的质检规则", "admin", ruleDTO.getId());
-        return ruleManageService.updateRule(ruleDTO) ? MessageBeanT.success() : MessageBeanT.fail("更新质检规则失败");
+        boolean result = ruleManageService.updateRule(ruleDTO);
+        log.info("用户：{}编辑id为{}的质检规则{}", "admin", ruleDTO.getId(), result?"成功":"失败");
+        return result ? MessageBeanT.success() : MessageBeanT.fail("更新质检规则失败");
     }
     /**
      * 查询某模型下的质检规则
@@ -108,7 +112,6 @@ public class RuleManageController {
      */
     @GetMapping("/getRules")
     public MessageBeanT getRules(@RequestParam("modelId") Integer modelId){
-        log.info("查询模型id:{}的质检规则", modelId);
         if(modelId == null){
             log.error("模型id不能为空");
             return MessageBeanT.fail("模型id不能为空");
