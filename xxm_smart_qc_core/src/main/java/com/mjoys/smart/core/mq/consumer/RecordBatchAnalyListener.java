@@ -1,16 +1,16 @@
 package com.mjoys.smart.core.mq.consumer;
 
-import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson2.JSON;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
-import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
-import com.mjoys.smart.core.dto.TaskDTO;
+
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
 import com.mjoys.smart.core.service.biz.AsyncAsrBatchService;
 import com.mjoys.smart.entity.AsrRecordAnalyResponse;
 import com.mjoys.smart.entity.DialContentVo;
 import com.mjoys.smart.entity.QualityCheckResponse;
+import com.mjoys.smart.utils.StringCompressUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
@@ -70,7 +70,7 @@ public class RecordBatchAnalyListener implements RocketMQListener<String> {
                     try {
                         rocketMQTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
                                 MessageBuilder
-                                        .withPayload(checkRequests)
+                                        .withPayload(StringCompressUtils.compress(JSON.toJSONString(checkRequests)))
                                         .build()
                         );
                     } catch (Exception e) {
