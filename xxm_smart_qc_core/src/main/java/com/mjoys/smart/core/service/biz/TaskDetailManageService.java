@@ -70,7 +70,8 @@ public class TaskDetailManageService {
             return dialFilePathVo.getFilePath();
         } else if (taskDetail.getQcObject() == BusinessConstants.TaskDetailConstants.MANUAL_QC_Object) {
             //TODO 根据任务详情中通话记录id去t_crm_call_log表中查询录音文件存储位置
-            return null;
+            DialFilePathVo dialFilePathVo = fieldMetadataFeignClient.queryCrmDialRecordFilePath(taskDetail.getResId(), BusinessConstants.SecurityConstants.FROM_IN);
+            return dialFilePathVo.getFilePath();
         } else if (taskDetail.getQcObject() == BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object) {
             String recordFilePath = recordAnalyService.getRecordFile(taskDetail.getId());
             if (StringUtils.isBlank(recordFilePath)) {

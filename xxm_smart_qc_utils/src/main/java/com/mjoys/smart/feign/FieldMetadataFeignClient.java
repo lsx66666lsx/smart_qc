@@ -93,4 +93,8 @@ public interface FieldMetadataFeignClient {
     @GetMapping("/v1/qcSmart/queryAiDialRecordFilePath")
     DialFilePathVo queryAiDialRecordFilePath(@RequestParam("dialId") Integer dialId,
                                              @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
+
+    @GetMapping("/v1/qcSmart/queryCrmDialRecordFilePath")
+    DialFilePathVo queryCrmDialRecordFilePath(@RequestParam("crmDialId") Integer crmDialId,
+                                              @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 }

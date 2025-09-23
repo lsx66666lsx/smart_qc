@@ -187,7 +187,7 @@ public class TaskManageController {
         }else if (qcObject == BusinessConstants.TaskConstants.MANUAL_QC_Object){
             count=fieldMetadataFeignClient.queryCrmDialCount(whereSql,BusinessConstants.SecurityConstants.FROM_IN).getCount();
         }
-        if (count>BusinessConstants.TaskDetailConstants.TASK_DETAIL_Max_DATA_COUNT||count==0){
+        if (count==null||count>BusinessConstants.TaskDetailConstants.TASK_DETAIL_Max_DATA_COUNT||count==0){
             return MessageBeanT.fail("数据量超出最大值或没有符合条件的数据");
         }
         Boolean result = taskManageService.addDialTask(taskDTO, conditionGroups, whereSql,count);
