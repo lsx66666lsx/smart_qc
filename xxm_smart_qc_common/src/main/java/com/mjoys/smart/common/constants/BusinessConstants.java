@@ -80,5 +80,14 @@ public class BusinessConstants {
         public static final Integer AI_QC_RESULT_TYPE = 0;
         public static final Integer MANUAL_QC_RESULT_TYPE = 1;
     }
-
+    public final class FileUploadConstants {
+        // 允许上传的文件扩展名
+        public static final String[] ALLOWED_FILE_EXTENSIONS = {"zip", "mp3", "wav"};
+        // 音频文件最大大小限制（500MB）
+        public static final long MAX_FILE_SIZE = 500 * 1024 * 1024; // 500MB
+        // 音频文件分片大小阈值（10MB）
+        public static final long CHUNK_SIZE_THRESHOLD = 10 * 1024 * 1024; // 10MB
+        // 音频文件分片大小（10MB）
+        public static final long CHUNK_SIZE = 10 * 1024 * 1024; // 10MB
+    }
 }

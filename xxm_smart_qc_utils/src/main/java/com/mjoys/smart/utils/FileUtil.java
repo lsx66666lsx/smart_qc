@@ -1,10 +1,18 @@
 package com.mjoys.smart.utils;
 
+import com.mjoys.smart.common.constants.BusinessConstants;
+import com.mjoys.smart.common.constants.MessageBeanT;
+import com.mjoys.smart.common.enums.CodeEnum;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.system.ApplicationHome;
 import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
 import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Enumeration;
@@ -14,6 +22,7 @@ import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 
 @Component
+@Slf4j
 public class FileUtil {
     private static final int BUFFER_SIZE = 4096;
 
@@ -171,4 +180,98 @@ public class FileUtil {
         }
         return fileName.substring(fileName.lastIndexOf(".") + 1);
     }
+    /**
+     * 合并所有分片
+     * @param rootPath 项目根路径
+     * @param identifier 文件标识符
+     * @param fileName 文件名
+     * @param totalChunks 总分片数
+     * @return 合并后的文件路径
+     * @throws IOException
+     */
+    public String mergeChunks(String rootPath, String identifier, String fileName, int totalChunks) throws IOException {
+        // 创建目标目录
+        String targetDirPath = rootPath + File.separator + "file" + File.separator + "temporary";
+        Path targetDir = Paths.get(targetDirPath);
+        if (!Files.exists(targetDir)) {
+            Files.createDirectories(targetDir);
+        }
+
+        // 目标文件路径
+        String targetFilePath = targetDirPath + File.separator + System.currentTimeMillis() + "_" + fileName;
+
+        // 合并分片
+        try (FileOutputStream fos = new FileOutputStream(targetFilePath)) {
+            for (int i = 0; i < totalChunks; i++) {
+                String chunkFilePath = getChunkDirectoryPath(rootPath, identifier) + File.separator + i;
+                Path chunkPath = Paths.get(chunkFilePath);
+
+                if (!Files.exists(chunkPath)) {
+                    throw new IOException("分片文件缺失: " + i);
+                }
+
+                Files.copy(chunkPath, fos);
+            }
+        }
+
+        return targetFilePath;
+    }
+
+    /**
+     * 清理上传相关的临时文件和信息
+     * @param chunkDirPath 项目根路径
+     * @throws IOException
+     */
+    public void cleanupUpload(String chunkDirPath) throws IOException {
+        // 删除分片目录
+        Path chunkDir = Paths.get(chunkDirPath);
+        if (Files.exists(chunkDir)) {
+            Files.walk(chunkDir)
+                    .sorted((a, b) -> b.compareTo(a)) // 逆序排列，先删除子文件再删除目录
+                    .forEach(path -> {
+                        try {
+                            Files.delete(path);
+                        } catch (IOException e) {
+                            log.warn("删除文件失败: {}", path, e);
+                        }
+                    });
+        }
+    }
+
+    /**
+     * 获取分片存储目录路径
+     * @param rootPath 项目根路径
+     * @param identifier 文件标识符
+     * @return 分片存储目录路径
+     */
+    public String getChunkDirectoryPath(String rootPath, String identifier) {
+        return rootPath + File.separator + "file" + File.separator + "temporary" + File.separator + "chunks" + identifier;
+    }
+
+    /**
+     * 获取文件扩展名
+     * @param fileName
+     * @return
+     */
+    public String getFileExtension1(String fileName) {
+        if (fileName == null || !fileName.contains(".")) {
+            return "";
+        }
+        return fileName.substring(fileName.lastIndexOf(".") + 1).toLowerCase();
+    }
+
+    /**
+     * 判断是否为允许上传的文件扩展名
+     * @param fileExtension
+     * @return
+     */
+    public boolean isAllowedFileExtension(String fileExtension) {
+        for (String allowedFileExtension : BusinessConstants.FileUploadConstants.ALLOWED_FILE_EXTENSIONS) {
+            if (allowedFileExtension.equals(fileExtension)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 }
