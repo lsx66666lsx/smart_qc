@@ -22,4 +22,10 @@ public class AiSmartDialQcMsg {
         this.content = content;
         this.aiQcTaskIdAndQCStatus = aiQcTaskIdAndQCStatus;
     }
+    public AiSmartDialQcMsg(Integer dialId, Map<Integer, Long> map, List<Integer> aiQcTaskIdAndQCStatus) {
+        this.dialId = dialId;
+        this.map = map;
+        this.aiQcTaskIdAndQCStatus = aiQcTaskIdAndQCStatus;
+    }
+
 }

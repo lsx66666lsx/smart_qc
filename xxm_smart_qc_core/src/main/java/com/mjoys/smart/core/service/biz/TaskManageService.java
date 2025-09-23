@@ -326,7 +326,7 @@ public class TaskManageService {
             //TODO根据taskDetailIds批量获取Ai转人工的录音文本
             dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, dialIdList, taskEntity, taskDetailMap, dialBatchQualityCheckRequests);
         }else{
-            //TODO根据taskDetailIds批量获取人工外呼录音文本
+            //TODO根据taskDetailIds批量获取人工外呼录音文本(人工外呼录音文本)
         }
         //发送MQ消息进行
         dialBatchQualityAsyncSend(taskEntity, dialBatchQualityCheckRequests);
