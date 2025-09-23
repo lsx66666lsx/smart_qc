@@ -239,7 +239,7 @@ public class TaskDetailManageService {
 
     public void updateTaskDetailByResult(List<TaskDetailResultDTO> taskDetailResultDTOList, String qcComment) {
         Long taskDetailId = taskDetailResultDTOList.get(0).getTaskDetailId();
-        Integer qcType = taskDetailResultDTOList.get(0).getQcResultType();
+        Integer qcType = taskDetailService.getById(taskDetailId).getQcType();
         LambdaUpdateWrapper<TaskDetailEntity> queryWrapper = new LambdaUpdateWrapper<TaskDetailEntity>()
                 .eq(TaskDetailEntity::getId, taskDetailId)
                 .set(TaskDetailEntity::getQcComment, qcComment)
@@ -251,9 +251,11 @@ public class TaskDetailManageService {
         for (TaskDetailResultDTO taskDetailResultDTO : taskDetailResultDTOList) {
             LambdaUpdateWrapper<TaskDetailResultEntity> queryWrapper = new LambdaUpdateWrapper<TaskDetailResultEntity>()
                     .eq(TaskDetailResultEntity::getTaskDetailId, taskDetailResultDTO.getTaskDetailId())
+                    .eq(TaskDetailResultEntity::getQcResultType, BusinessConstants.TaskDetailResultConstants.AI_QC_RESULT_TYPE)
                     .eq(TaskDetailResultEntity::getRuleCode, taskDetailResultDTO.getRuleCode())
                     .eq(TaskDetailResultEntity::getExcRecord, taskDetailResultDTO.getExcRecord())
                     .eq(TaskDetailResultEntity::getComment, taskDetailResultDTO.getComment());
+            //TODO 校验质检总结是否修改
             if (!taskDetailResultService.exists(queryWrapper)) {
                 return true;
             }

@@ -163,18 +163,18 @@ public class TaskDetailResultManageService {
 
         List<TaskDetailResultEntity> list = getTaskDetailResultList(taskDetailResultDTOList);
 
-        //TODO更新质检总结
+        //更新质检总结、是否人工修改
         taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment);
         return taskDetailResultService.saveBatch(list);
     }
 
     public List<TaskDetailResultEntity> getTaskDetailResultList(List<TaskDetailResultDTO> taskDetailResultDTOList){
-        //拿到详情对应的任务id
         TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(taskDetailResultDTOList.get(0).getTaskDetailId());
         if(taskDetail==null){
             log.error("任务详情不存在");
             return null;
         }
+        //拿到详情对应的任务id
         Integer taskId = taskDetail.getTaskId();
         //详情id
         Long taskDetailId = taskDetailResultDTOList.get(0).getTaskDetailId();
