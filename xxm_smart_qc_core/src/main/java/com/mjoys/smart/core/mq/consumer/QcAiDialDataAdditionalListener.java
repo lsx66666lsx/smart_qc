@@ -1,3 +1,4 @@
+/*
 package com.mjoys.smart.core.mq.consumer;
 
 import com.alibaba.fastjson.JSON;
@@ -18,9 +19,11 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+*/
 /**
  * AI外呼数据追加
- */
+ *//*
+
 @Slf4j
 @Component
 @RocketMQMessageListener(
@@ -72,3 +75,4 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
         }
     }
 }
+*/
