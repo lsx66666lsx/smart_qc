@@ -9,6 +9,8 @@ import com.mjoys.smart.core.vo.TodoVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -52,7 +54,9 @@ public class TodayManageService {
             Long remainQcCallCount = crmStatusMap.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING, 0L);
             double total = todayQcedCallCount.doubleValue() + remainQcCallCount.doubleValue();
             if(total > 0){
-                statisticsVO.setQcCompletionRate(todayQcedCallCount.doubleValue() / total);
+                // 转换为百分比，四舍五入保留两位小数
+                BigDecimal percentage = new BigDecimal((todayQcedCallCount.doubleValue() / total) * 100);
+                statisticsVO.setQcCompletionRate(percentage.setScale(2, RoundingMode.HALF_UP).doubleValue());
             } else {
                 statisticsVO.setQcCompletionRate(0.0);
             }
@@ -83,12 +87,17 @@ public class TodayManageService {
                 }
                 // 计算待质检通话数量和总通话数量
                 Long remainCallCount = qcCrmStatusMap.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING, 0L);
+                Long qcedCallCount = qcCrmStatusMap.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH, 0L);
+                Long callTotalCount = qcedCallCount + remainCallCount;
+
                 todoVO.setRemainCallCount(remainCallCount.intValue());
-                Long callTotalCount = qcCrmStatusMap.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH, 0L) + remainCallCount;
+                todoVO.setQcedCallCount(qcedCallCount.intValue());
                 todoVO.setCallTotalCount(callTotalCount.intValue());
                 // 计算质检率
                 if (callTotalCount > 0) {
-                    todoVO.setQcRate(remainCallCount.doubleValue() /callTotalCount.doubleValue());
+                    BigDecimal percentage = new BigDecimal((qcedCallCount.doubleValue() / callTotalCount.doubleValue()) * 100);
+                    // 转换为百分比，四舍五入保留两位小数
+                    todoVO.setQcRate(percentage.setScale(2, RoundingMode.HALF_UP).doubleValue());
                 } else {
                     todoVO.setQcRate(0.0);
                 }

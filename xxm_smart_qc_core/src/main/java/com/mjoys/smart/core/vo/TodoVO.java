@@ -25,6 +25,10 @@ public class TodoVO {
      */
     private Integer remainCallCount = 0;
     /**
+     * 已处理通话数
+     */
+    private Integer qcedCallCount = 0;
+    /**
      * 通话总数
      */
     private Integer callTotalCount = 0;
