@@ -30,11 +30,11 @@ public class WorkbenchController {
 /*        HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
         String authorization = request.getHeader("Authorization");
         MjoysUser user = tokenManager.getMjoysUserByToken(authorization);*/
-        log.info("开始获取工作台信息");
         if(workbenchQueryDTO.getTaskType() == null){
             log.error("任务类型不能为空");
             return MessageBeanT.fail("任务类型不能为空");
         }
+        log.info("开始获取工作台信息");
         List<WorkbenchVO> workbenchVOList = workbenchManageService.queryWorkbench(workbenchQueryDTO, userId);
         return MessageBeanT.success(workbenchVOList);
     }
