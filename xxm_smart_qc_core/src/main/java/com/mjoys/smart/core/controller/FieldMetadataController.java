@@ -29,7 +29,10 @@ public class FieldMetadataController {
      */
     @GetMapping("/getFieldMetadata")
     public MessageBeanT getFieldMetadata(@RequestParam("qcObject") Integer qcObject ){
-        log.info("开始查询所有条件字段信息");
+        if(qcObject == null){
+            log.error("质检对象不能为空");
+            return MessageBeanT.fail("质检对象不能为空");
+        }
         List<FieldMetadataVO> list = manageService.getFileMetadata(qcObject);
         if(list == null || list.isEmpty()){
             return MessageBeanT.noData();
@@ -41,7 +44,6 @@ public class FieldMetadataController {
      */
     @GetMapping("/getOperatorList")
     public MessageBeanT getOperatorList(){
-        log.info("开始获取所有操作符");
         List<OperatorsResponse> list = manageService.getOperatorList();
         if(list == null || list.isEmpty()){
             return MessageBeanT.noData();
@@ -54,7 +56,6 @@ public class FieldMetadataController {
      */
     @GetMapping("/getAiDialType")
     public MessageBeanT getAiDialType(){
-        log.info("开始获取AI外呼通话类型");
         List<AiDialCallTypeResponse> list = manageService.getAiDialType();
         return MessageBeanT.success(list);
     }

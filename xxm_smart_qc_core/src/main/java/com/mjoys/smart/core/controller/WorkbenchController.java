@@ -34,7 +34,6 @@ public class WorkbenchController {
             log.error("任务类型不能为空");
             return MessageBeanT.fail("任务类型不能为空");
         }
-        log.info("开始获取工作台信息");
         List<WorkbenchVO> workbenchVOList = workbenchManageService.queryWorkbench(workbenchQueryDTO, userId);
         return MessageBeanT.success(workbenchVOList);
     }
