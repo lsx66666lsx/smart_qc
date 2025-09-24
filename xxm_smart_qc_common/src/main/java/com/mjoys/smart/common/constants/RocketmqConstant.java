@@ -3,7 +3,6 @@ package com.mjoys.smart.common.constants;
 public class RocketmqConstant {
     //AI外呼数据追加
     public static final String AI_DIAL_DATA_ADDITIONAL_TOPIC = "robotDialResultMsgTopic";
-    public static final String AI_DIAL_DATA_ADDITIONAL_TEST_TOPIC = "robotDialResultMsgTestTopic";
     //人工外呼数据追加
     public static final String CRM_DIAL_DATA_ADDITIONAL_TOPIC = "manualDialResultTopic";
 
