@@ -78,6 +78,10 @@ public class RecordAnalyListener implements RocketMQListener<String> {
                 }
             }
         }
+        if (StringUtils.isBlank(result)){
+            log.warn("任务{}任务详情{}获取录音分析结果失败",recordAnalyEntity.getTaskId(), recordAnalyEntity.getTaskDetailId());
+            return;
+        }
         //对录音分析结果进行处理
         recordAnalyEntity.setContent(result);
         //并保存到数据库

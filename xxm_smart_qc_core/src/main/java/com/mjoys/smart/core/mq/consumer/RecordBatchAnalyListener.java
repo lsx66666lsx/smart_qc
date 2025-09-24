@@ -61,7 +61,7 @@ public class RecordBatchAnalyListener implements RocketMQListener<String> {
                     return list;
                 })
                 .thenAccept(resultList -> {
-                    if (task.getQcObject() != BusinessConstants.TaskDetailConstants.AI_QC_Object){
+                    if (task.getQcType() != BusinessConstants.TaskDetailConstants.AI_QC_TYPE){
                         return;
                     }
                     //筛选ASR录音分析成功的数据
