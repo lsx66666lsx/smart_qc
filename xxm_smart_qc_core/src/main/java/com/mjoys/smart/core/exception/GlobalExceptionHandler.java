@@ -5,11 +5,13 @@ import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
 import java.sql.SQLSyntaxErrorException;
@@ -64,6 +66,12 @@ public class GlobalExceptionHandler {
     public MessageBeanT<String> handleMissingServletRequestParameterException(MissingServletRequestParameterException ex) {
         log.warn("请求参数缺失或格式错误: {}", ex.getParameterName(), ex);
         return MessageBeanT.fail(HttpStatus.BAD_REQUEST.value(), "请求参数缺失或格式错误: " + ex.getParameterName());
+    }
+
+    // 处理文件上传大小超出限制
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<String> handleMaxSizeException(MaxUploadSizeExceededException exc) {
+        return ResponseEntity.status(400).body("上传文件大小超出限制，请上传小于10MB的文件。");
     }
     // 兜底处理所有未捕获异常
     @ExceptionHandler(Exception.class)
