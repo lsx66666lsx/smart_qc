@@ -6,10 +6,11 @@ import com.mjoys.smart.common.constants.RocketmqConstant;
 
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
+import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.AsyncAsrBatchService;
+import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.entity.AsrRecordAnalyResponse;
 import com.mjoys.smart.entity.DialContentVo;
-import com.mjoys.smart.entity.QualityCheckResponse;
 import com.mjoys.smart.utils.StringCompressUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -37,10 +38,15 @@ public class RecordBatchAnalyListener implements RocketMQListener<String> {
 
     @Resource
     private RocketMQTemplate rocketMQTemplate;
+
+    @Resource
+    private TaskManageService taskManageService;
     @Override
     public void onMessage(String message) {
         log.info("RecordBatchAnalyListener收到ASR的数据信息msg:{}", message);
         List<RecordAnalyEntity> recordAnalyEntities = JSON.parseArray(message, RecordAnalyEntity.class);
+        Integer taskId = recordAnalyEntities.get(0).getTaskId();
+        TaskEntity task = taskManageService.getTaskById(taskId);
         CompletableFuture<List<AsrRecordAnalyResponse>> batchFutureChain = asyncAsrBatchService.
                 batchQualityCheckWithPartition(recordAnalyEntities, "user", 5000, BusinessConstants.TaskDetailConstants.TASK_DETAIL_MAX_RETRIES);
         // 添加结果处理链
@@ -55,6 +61,10 @@ public class RecordBatchAnalyListener implements RocketMQListener<String> {
                     return list;
                 })
                 .thenAccept(resultList -> {
+                    if (task.getQcObject() != BusinessConstants.TaskDetailConstants.AI_QC_Object){
+                        return;
+                    }
+                    //筛选ASR录音分析成功的数据
                     List<DialBatchQualityCheckRequest> checkRequests = resultList.stream().filter(AsrRecordAnalyResponse::isSuccess).map(entity -> {
                         DialBatchQualityCheckRequest dialBatchQualityCheckRequest = new DialBatchQualityCheckRequest();
                         DialContentVo dialContentVo = new DialContentVo();
@@ -67,6 +77,7 @@ public class RecordBatchAnalyListener implements RocketMQListener<String> {
                     if (checkRequests.size() == 0){
                         return;
                     }
+                    //将ASR录音分析成功的数据发送进行AI质检
                     try {
                         rocketMQTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
                                 MessageBuilder

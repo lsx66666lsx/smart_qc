@@ -319,6 +319,8 @@ public class TaskManageService {
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = new ArrayList<>();
         //如果是人工质检，直接返回。
         if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE){
+            taskEntity.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
+            taskService.saveOrUpdate(taskEntity);
             return true;
         }
         Integer pageCount=getPageCount(count);
@@ -335,9 +337,11 @@ public class TaskManageService {
     }
     @Transactional(rollbackFor = Exception.class)
     public Boolean addUploadTask(TaskDTO taskDTO, List<String> filePathList) {
+        //手动上传录音不支持追加数据
         TaskEntity taskEntity = taskDTO.toEntity()
                 .setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_WAIT)
                 .setUserId(taskDTO.getUserId())
+                .setIsAdditional(BusinessConstants.TaskConstants.isNotAdditional)
                 .setCreatedBy("admin");
         taskService.save(taskEntity);
         //拼接目标目录，并进行存储，存储完成后删除临时目录对应的文件
@@ -354,12 +358,12 @@ public class TaskManageService {
             public void onSuccess(SendResult sendResult) {
                 taskEntity.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
                 taskService.saveOrUpdate(taskEntity);
-                log.info("任务{}向{}发送消息成功",taskEntity.getId(),RocketmqConstant.RECORD_ANALY_TOPIC);
+                log.info("任务{}向{}发送消息成功",taskEntity.getId(),RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
             }
 
             @Override
             public void onException(Throwable throwable) {
-                log.info("任务{}向{}发送消息失败",taskEntity.getId(),RocketmqConstant.RECORD_ANALY_TOPIC);
+                log.info("任务{}向{}发送消息失败",taskEntity.getId(),RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
             }
         });
 
