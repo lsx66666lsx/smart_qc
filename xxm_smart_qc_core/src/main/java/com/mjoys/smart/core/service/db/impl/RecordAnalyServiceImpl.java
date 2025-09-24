@@ -48,6 +48,14 @@ public class RecordAnalyServiceImpl extends ServiceImpl<RecordAnalyMapper, Recor
         }
         return recordAnalyEntity.getFilePath();
     }
+
+    @Override
+    public RecordAnalyEntity getRecordAnaly(RecordAnalyEntity recordAnaly) {
+        RecordAnalyEntity recordAnaly1 = recordAnalyMapper.getRecordAnaly(recordAnaly);
+        return recordAnaly1;
+    }
+
+
 }
 
 

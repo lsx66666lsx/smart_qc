@@ -4,4 +4,22 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.mjoys.smart.core.mapper.RecordAnalyMapper">
 
+    <select id="getRecordAnaly" resultType="com.mjoys.smart.core.entity.RecordAnalyEntity">
+        select *
+        from t_qc_record_analy
+        <where>
+            <if test="entity.id != null">
+                and id = #{entity.id}
+            </if>
+            <if test="entity.taskId != null">
+                and task_id = #{entity.taskId}
+            </if>
+            <if test="entity.taskDetailId != null">
+                and task_detail_id = #{entity.taskDetailId}
+            </if>
+            <if test="entity.createTime != null">
+                and create_time = #{entity.createTime}
+            </if>
+        </where>
+    </select>
 </mapper>

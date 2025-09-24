@@ -40,13 +40,12 @@ public class RecordAnalyManageService {
         return recordAnalyList;
     }
 
-    public String getRecordAnalyByDetailId(Long id) {
-        List<RecordAnalyEntity> recordByDetailId = recordAnalyService.getRecordByDetailId(List.of(id));
-        if (recordByDetailId.isEmpty()){
+    public String getRecordAnalyByDetailId(Long id, Integer taskId) {
+        RecordAnalyEntity recordAnaly = recordAnalyService.getRecordAnaly(new RecordAnalyEntity().setTaskDetailId(id).setTaskId(taskId));
+        if (recordAnaly==null){
             return "";
         }
-        RecordAnalyEntity recordAnalyEntity = recordByDetailId.get(0);
-        return recordAnalyEntity.getContent();
+        return recordAnaly.getContent();
     }
     public List<RecordAnalyEntity> generateRecordAnalyList(List<TaskDetailEntity> taskDetailEntityList,List<String> sourceFilePathList) {
         List<RecordAnalyEntity> recordAnalyEntityList = new ArrayList<>();

@@ -136,7 +136,7 @@ public class TaskDetailManageController {
             // TODO 获取人工外呼录音分析内容
 
         } else if(taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)){
-            recordAnalyContent = recordAnalyManageService.getRecordAnalyByDetailId(taskDetail.getId());
+            recordAnalyContent = recordAnalyManageService.getRecordAnalyByDetailId(taskDetail.getId(),taskDetail.getTaskId());
         } else {
             log.error("质检对象不支持");
             return MessageBeanT.fail("质检对象不支持");

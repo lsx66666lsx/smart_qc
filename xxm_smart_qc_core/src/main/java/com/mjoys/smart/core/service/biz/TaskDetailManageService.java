@@ -8,6 +8,7 @@ import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.dto.TaskDetailResultDTO;
+import com.mjoys.smart.core.entity.RecordAnalyEntity;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskDetailResultEntity;
 import com.mjoys.smart.core.service.db.RecordAnalyService;
@@ -220,9 +221,13 @@ public class TaskDetailManageService {
 
     public void retry(TaskDetailEntity taskDetail) {
         if (taskDetail.getQcObject() == BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object) {
+            RecordAnalyEntity recordAnaly = recordAnalyService.getRecordAnaly(new RecordAnalyEntity()
+                    .setTaskId(taskDetail.getTaskId())
+                    .setTaskDetailId(taskDetail.getId()));
+
             rocketMQTemplate.send(RocketmqConstant.RECORD_ANALY_TOPIC,
                     MessageBuilder
-                            .withPayload(taskDetail)
+                            .withPayload(recordAnaly)
                             .build());
             return;
         }

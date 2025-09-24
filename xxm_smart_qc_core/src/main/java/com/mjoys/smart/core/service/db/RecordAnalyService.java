@@ -17,4 +17,6 @@ public interface RecordAnalyService extends IService<RecordAnalyEntity> {
     String getRecordFile(Long id);
 
     String getRecordFileByTaskId(Integer id);
+
+    RecordAnalyEntity getRecordAnaly(RecordAnalyEntity recordAnaly);
 }
