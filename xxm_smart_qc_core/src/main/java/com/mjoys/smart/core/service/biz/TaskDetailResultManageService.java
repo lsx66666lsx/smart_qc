@@ -16,6 +16,7 @@ import com.mjoys.smart.entity.QualityCheckResponse;
 import com.mjoys.smart.entity.RuleCheckResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -145,12 +147,15 @@ public class TaskDetailResultManageService {
     @Transactional(rollbackFor = Exception.class)
     public boolean saveBatchTaskDetailManualResult(List<TaskDetailResultDTO> taskDetailResultDTOList, String qcComment) {
         List<TaskDetailResultEntity> list = getTaskDetailResultList(taskDetailResultDTOList);
-
-        if(list.isEmpty()){
+        if(list == null ){
             return false;
         }
-        //更新详情表中的人工审核状态及是否人工修改,更新质检总结
-        taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment);
+        //拼接触发质检规则，以顿号分隔
+        String ruleCodes = taskDetailResultDTOList.stream()
+                .map(TaskDetailResultDTO::getRuleCode)
+                .collect(Collectors.joining("、"));
+        //更新详情表中的人工审核状态及是否人工修改,更新质检总结、触发质检规则
+        taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment, ruleCodes);
 
         //TODO 如果任务对应的所有任务详情都人工审核完成，则更新任务状态为已完成，并保存完成时间
         return taskDetailResultService.saveBatch(list);
@@ -163,9 +168,15 @@ public class TaskDetailResultManageService {
                 .eq(TaskDetailResultEntity::getQcResultType, BusinessConstants.TaskDetailResultConstants.MANUAL_QC_RESULT_TYPE));
 
         List<TaskDetailResultEntity> list = getTaskDetailResultList(taskDetailResultDTOList);
-
+        if(list == null ){
+            return false;
+        }
+        //拼接触发质检规则，以顿号分隔
+        String ruleCodes = taskDetailResultDTOList.stream()
+                .map(TaskDetailResultDTO::getRuleCode)
+                .collect(Collectors.joining("、"));
         //更新质检总结、是否人工修改
-        taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment);
+        taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment, ruleCodes);
         return taskDetailResultService.saveBatch(list);
     }
 
@@ -184,16 +195,15 @@ public class TaskDetailResultManageService {
             TaskDetailResultEntity taskDetailResultEntity = new TaskDetailResultEntity();
 
             //获取规则编号对应的id
-            RuleEntity ruleByCode = ruleManageService.getRuleByCode(taskDetailResultDTO.getRuleCode());
-            Integer ruleId = ruleByCode.getId();
+            RuleEntity ruleById = ruleManageService.getRuleById(taskDetailResultDTO.getRuleId());
             //获取规则编号对应的描述
-            String ruleDesc = ruleByCode.getRuleDesc();
+            String ruleDesc = ruleById.getRuleDesc();
 
             taskDetailResultEntity.setTaskDetailId(taskDetailId)
                     .setTaskId(taskId)
                     .setRuleCode(taskDetailResultDTO.getRuleCode())
                     .setQcResultType(taskDetailResultDTO.getQcResultType())
-                    .setRuleId(ruleId)
+                    .setRuleId(taskDetailResultDTO.getRuleId())
                     .setExcRecord(taskDetailResultDTO.getExcRecord())
                     .setComment(taskDetailResultDTO.getComment())
                     .setRuleDesc(ruleDesc)

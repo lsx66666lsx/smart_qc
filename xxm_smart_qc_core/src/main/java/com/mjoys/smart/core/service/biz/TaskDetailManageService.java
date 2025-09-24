@@ -238,11 +238,12 @@ public class TaskDetailManageService {
                         .build());
     }
 
-    public void updateTaskDetailByResult(List<TaskDetailResultDTO> taskDetailResultDTOList, String qcComment) {
+    public void updateTaskDetailByResult(List<TaskDetailResultDTO> taskDetailResultDTOList, String qcComment, String triggerQcRules) {
         Long taskDetailId = taskDetailResultDTOList.get(0).getTaskDetailId();
         Integer qcType = taskDetailService.getById(taskDetailId).getQcType();
         LambdaUpdateWrapper<TaskDetailEntity> queryWrapper = new LambdaUpdateWrapper<TaskDetailEntity>()
                 .eq(TaskDetailEntity::getId, taskDetailId)
+                .set(TaskDetailEntity::getTriggerQualityRule, triggerQcRules)
                 .set(TaskDetailEntity::getQcComment, qcComment)
                 .set(TaskDetailEntity::getQcCrmStatus, BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH)
                 .set(qcType.equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE) && isManualModified(taskDetailResultDTOList), TaskDetailEntity::getIsManualModified, BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_MODIFY);
