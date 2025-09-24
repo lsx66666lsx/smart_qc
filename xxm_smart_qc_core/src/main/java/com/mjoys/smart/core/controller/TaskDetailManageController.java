@@ -13,7 +13,6 @@ import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailResultManageService;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
-import com.mjoys.smart.entity.DialFilePathVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -136,7 +135,7 @@ public class TaskDetailManageController {
             // TODO 获取人工外呼录音分析内容
 
         } else if(taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)){
-            recordAnalyContent = recordAnalyManageService.getRecordAnalyByDetailId(taskDetail.getId(),taskDetail.getTaskId());
+            recordAnalyContent = recordAnalyManageService.getRecordAnaly(taskDetail.getId(),taskDetail.getTaskId());
         } else {
             log.error("质检对象不支持");
             return MessageBeanT.fail("质检对象不支持");

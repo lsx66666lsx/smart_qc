@@ -40,7 +40,7 @@ public class RecordAnalyManageService {
         return recordAnalyList;
     }
 
-    public String getRecordAnalyByDetailId(Long id, Integer taskId) {
+    public String getRecordAnaly(Long id, Integer taskId) {
         RecordAnalyEntity recordAnaly = recordAnalyService.getRecordAnaly(new RecordAnalyEntity().setTaskDetailId(id).setTaskId(taskId));
         if (recordAnaly==null){
             return "";

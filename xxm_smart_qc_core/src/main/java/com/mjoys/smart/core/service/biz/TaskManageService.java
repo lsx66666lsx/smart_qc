@@ -325,14 +325,13 @@ public class TaskManageService {
         }
         Integer pageCount=getPageCount(count);
         if (taskEntity.getQcObject() ==BusinessConstants.TaskConstants.AI_QC_Object){
-            //TODO根据taskDetailIds批量获取Ai转人工的录音文本
+            //根据taskDetailIds批量获取Ai转人工的录音文本
             dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, dialIdList, taskEntity, taskDetailMap, dialBatchQualityCheckRequests);
         }else{
             //TODO根据taskDetailIds批量获取人工外呼录音文本(人工外呼录音文本)
         }
         //发送MQ消息进行
         dialBatchQualityAsyncSend(taskEntity, dialBatchQualityCheckRequests);
-
         return true;
     }
     @Transactional(rollbackFor = Exception.class)
@@ -353,20 +352,7 @@ public class TaskManageService {
         taskDetailService.saveBatch(taskDetailEntityList);
         //拼接录音分析表并保存
         List<RecordAnalyEntity> recordAnalyEntities = recordAnalyManageService.generateRecordAnalyList(taskDetailEntityList, sourceFilePathList);
-        rocketMQTemplate.asyncSend(RocketmqConstant.RECORD_BATCH_ANALY_TOPIC,recordAnalyEntities,new SendCallback() {
-            @Override
-            public void onSuccess(SendResult sendResult) {
-                taskEntity.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
-                taskService.saveOrUpdate(taskEntity);
-                log.info("任务{}向{}发送消息成功",taskEntity.getId(),RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
-            }
-
-            @Override
-            public void onException(Throwable throwable) {
-                log.info("任务{}向{}发送消息失败",taskEntity.getId(),RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
-            }
-        });
-
+        this.recordBatchAnalyAsyncSend(taskEntity,recordAnalyEntities);
         return true;
     }
 
@@ -503,8 +489,8 @@ public class TaskManageService {
         //不管是AI质检还是人工质检，都需要调用
         //使用taskDetailList查询质检任务录音
         List<RecordAnalyEntity> recordAnalyList = recordAnalyManageService.getRecordByDetailId(taskDetailList);
-        //TODO发送MQ消息进行ASR分析和智能质检
-
+        //发送MQ消息进行ASR分析和智能质检
+        this.recordBatchAnalyAsyncSend(task, recordAnalyList);
         log.info("启动质检任务{}成功", task.getTaskName());
         return true;
     }
@@ -529,6 +515,22 @@ public class TaskManageService {
             @Override
             public void onException(Throwable throwable) {
                 log.error("发送质检任务{}消息失败",task.getTaskName());
+            }
+        });
+    }
+
+    private void recordBatchAnalyAsyncSend(TaskEntity task, List<RecordAnalyEntity> recordAnalyEntities) {
+        rocketMQTemplate.asyncSend(RocketmqConstant.RECORD_BATCH_ANALY_TOPIC,recordAnalyEntities,new SendCallback() {
+            @Override
+            public void onSuccess(SendResult sendResult) {
+                task.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
+                taskService.saveOrUpdate(task);
+                log.info("任务{}向{}发送消息成功",task.getId(),RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
+            }
+
+            @Override
+            public void onException(Throwable throwable) {
+                log.info("任务{}向{}发送消息失败",task.getId(),RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
             }
         });
     }
