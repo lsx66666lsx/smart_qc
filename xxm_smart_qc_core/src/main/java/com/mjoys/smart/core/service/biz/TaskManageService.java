@@ -506,9 +506,9 @@ public class TaskManageService {
     }
 
     private void dialBatchQualityAsyncSend(TaskEntity task, List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests) {
-        System.out.println(dialBatchQualityCheckRequests.toString().getBytes(StandardCharsets.UTF_8).length);
+//        System.out.println(dialBatchQualityCheckRequests.toString().getBytes(StandardCharsets.UTF_8).length);
         String compress = StringCompressUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests));
-        System.out.println(compress.getBytes(StandardCharsets.UTF_8).length);
+//        System.out.println(compress.getBytes(StandardCharsets.UTF_8).length);
 
         rocketMQTemplate.asyncSend(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, compress, new SendCallback() {
             @Override

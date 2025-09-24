@@ -96,10 +96,13 @@ public class TaskDetailManageController {
         }
         TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(id);
         if( taskDetail== null||taskDetail.getQcAiStatus()==BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH){
-            log.error("任务详情不存在");
-            return MessageBeanT.fail("任务详情不存在");
+            log.error("该任务详情已完成，不可重试");
+            return MessageBeanT.fail("该任务详情已完成，不可重试");
         }
+        //TODO 等通用底座完成，修改用户信息
+        log.info("{}对任务{}中的任务详情{}进行重试操作","admin",taskDetail.getTaskId(),taskDetail.getId());
         taskDetailManageService.retry(taskDetail);
+        log.info("{}对任务{}中的任务详情{}进行重试操作完成","admin",taskDetail.getTaskId(),taskDetail.getId());
         return MessageBeanT.success();
     }
 
@@ -179,12 +182,12 @@ public class TaskDetailManageController {
             log.error("质检总结不能为空");
             return MessageBeanT.fail("质检总结不能为空");
         }
-        log.info("保存任务详情人工审核结果");
+        log.info("{}保存任务详情{}的人工审核结果","admin",taskDetailResultDTOList.get(0).getTaskDetailId());
         if(!taskDetailResultManageService.saveBatchTaskDetailManualResult(taskDetailResultDTOList,qcComment)){
              log.error("保存任务详情人工审核结果失败");
             return MessageBeanT.fail("保存任务详情人工审核结果失败");
         }
-        log.info("保存任务详情人工审核结果成功");
+        log.info("{}保存任务详情{}的人工审核结果完成","admin",taskDetailResultDTOList.get(0).getTaskDetailId());
         return MessageBeanT.success();
     }
     /**
@@ -192,7 +195,6 @@ public class TaskDetailManageController {
      */
     @PostMapping("/updateResult")
     public MessageBeanT updateResult(@RequestBody TaskDetailResultRequest taskDetailResultRequest){
-        log.info("更新任务详情人工审核结果");
         List<TaskDetailResultDTO> taskDetailResultDTOList = taskDetailResultRequest.getTaskDetailResultDTOList();
         String qcComment = taskDetailResultRequest.getQcComment();
         if(taskDetailResultDTOList == null || taskDetailResultDTOList.isEmpty()){
@@ -203,11 +205,12 @@ public class TaskDetailManageController {
             log.error("质检总结不能为空");
             return MessageBeanT.fail("质检总结不能为空");
         }
+        log.info("{}更新任务详情{}的人工审核结果","admin",taskDetailResultDTOList.get(0).getTaskDetailId());
         if(!taskDetailResultManageService.updateBatchTaskDetailManualResult(taskDetailResultDTOList, qcComment)){
             log.error("更新任务详情人工审核结果失败");
             return MessageBeanT.fail("更新任务详情人工审核结果失败");
         }
-        log.info("更新任务详情人工审核结果成功");
+        log.info("{}更新任务详情{}的人工审核结果完成","admin",taskDetailResultDTOList.get(0).getTaskDetailId());
         return MessageBeanT.success();
     }
 }
