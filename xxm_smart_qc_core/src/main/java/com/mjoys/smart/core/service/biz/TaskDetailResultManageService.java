@@ -151,8 +151,8 @@ public class TaskDetailResultManageService {
             return false;
         }
         //拼接触发质检规则，以顿号分隔
-        String ruleCodes = taskDetailResultDTOList.stream()
-                .map(TaskDetailResultDTO::getRuleCode)
+        String ruleCodes = list.stream()
+                .map(TaskDetailResultEntity::getRuleCode)
                 .collect(Collectors.joining("、"));
         //更新详情表中的人工审核状态及是否人工修改,更新质检总结、触发质检规则
         taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment, ruleCodes);
@@ -172,8 +172,8 @@ public class TaskDetailResultManageService {
             return false;
         }
         //拼接触发质检规则，以顿号分隔
-        String ruleCodes = taskDetailResultDTOList.stream()
-                .map(TaskDetailResultDTO::getRuleCode)
+        String ruleCodes = list.stream()
+                .map(TaskDetailResultEntity::getRuleCode)
                 .collect(Collectors.joining("、"));
         //更新质检总结、是否人工修改
         taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment, ruleCodes);
@@ -193,17 +193,23 @@ public class TaskDetailResultManageService {
 
         return taskDetailResultDTOList.stream().map(taskDetailResultDTO -> {
             TaskDetailResultEntity taskDetailResultEntity = new TaskDetailResultEntity();
-
-            //获取规则编号对应的id
-            RuleEntity ruleById = ruleManageService.getRuleById(taskDetailResultDTO.getRuleId());
-            //获取规则编号对应的描述
-            String ruleDesc = ruleById.getRuleDesc();
-
+            //规则描述
+            String ruleDesc = taskDetailResultDTO.getRuleDesc();
+            //规则编号
+            String ruleCode = taskDetailResultDTO.getRuleCode();
+            //获取规则
+            if(taskDetailResultDTO.getRuleId()!=null){
+                RuleEntity ruleById = ruleManageService.getRuleById(taskDetailResultDTO.getRuleId());
+                //获取规则编号对应的描述
+                ruleDesc = ruleById.getRuleDesc();
+                ruleCode = ruleById.getRuleCode();
+                taskDetailResultEntity.setRuleId(ruleById.getId());
+                taskDetailResultEntity.setRuleDesc(ruleDesc);
+            }
             taskDetailResultEntity.setTaskDetailId(taskDetailId)
                     .setTaskId(taskId)
-                    .setRuleCode(taskDetailResultDTO.getRuleCode())
-                    .setQcResultType(taskDetailResultDTO.getQcResultType())
-                    .setRuleId(taskDetailResultDTO.getRuleId())
+                    .setRuleCode(ruleCode)
+                    .setQcResultType(BusinessConstants.TaskDetailResultConstants.MANUAL_QC_RESULT_TYPE)
                     .setExcRecord(taskDetailResultDTO.getExcRecord())
                     .setComment(taskDetailResultDTO.getComment())
                     .setRuleDesc(ruleDesc)
