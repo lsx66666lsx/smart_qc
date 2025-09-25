@@ -108,7 +108,7 @@ public class FileUtil {
                     }
                     // 判断文件扩展名
                     String fileExtension = this.getFileExtension(entry.getName());
-                    if (this.isAllowedFileExtension(fileExtension)) {
+                    if (!this.isAllowedFileExtension(fileExtension)) {
                         continue;
                     }
                     // 解压文件

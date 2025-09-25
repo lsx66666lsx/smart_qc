@@ -45,6 +45,9 @@ public class RecordBatchAnalyListener implements RocketMQListener<String> {
     public void onMessage(String message) {
         log.info("RecordBatchAnalyListener收到ASR的数据信息msg:{}", message);
         List<RecordAnalyEntity> recordAnalyEntities = JSON.parseArray(message, RecordAnalyEntity.class);
+        if (recordAnalyEntities.size() == 0){
+            return;
+        }
         Integer taskId = recordAnalyEntities.get(0).getTaskId();
         TaskEntity task = taskManageService.getTaskById(taskId);
         CompletableFuture<List<AsrRecordAnalyResponse>> batchFutureChain = asyncAsrBatchService.
