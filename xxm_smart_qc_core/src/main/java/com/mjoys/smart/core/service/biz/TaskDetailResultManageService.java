@@ -5,12 +5,15 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.common.exception.BusinessException;
+import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.dto.TaskDetailResultDTO;
 import com.mjoys.smart.core.entity.RuleEntity;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskDetailResultEntity;
+import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
+import com.mjoys.smart.core.service.db.TaskService;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.entity.QualityCheckResponse;
 import com.mjoys.smart.entity.RuleCheckResult;
@@ -21,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +38,10 @@ public class TaskDetailResultManageService {
 
     @Resource
     private TaskDetailResultService taskDetailResultService;
+
+    @Resource
+    private TaskService taskService;
+
     @Autowired
     private RuleManageService ruleManageService;
 
@@ -157,7 +165,13 @@ public class TaskDetailResultManageService {
         //更新详情表中的人工审核状态及是否人工修改,更新质检总结、触发质检规则
         taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment, ruleCodes);
 
-        //TODO 如果任务对应的所有任务详情都人工审核完成，则更新任务状态为已完成，并保存完成时间
+        int taskId = list.get(0).getTaskId();
+        TaskEntity taskById = taskService.getById(taskId);
+        //如果人工质检任务对应的所有任务详情都质检完成，则更新任务状态为已完成，并保存完成时间
+        if(taskById.getQcType().equals(BusinessConstants.TaskConstants.MANUAL_QC_TYPE) && !taskDetailManageService.isAllTaskDetailManualFinished(taskId, list.get(0).getTaskDetailId())){
+            taskService.updateTaskById(new TaskDTO().setId(taskId).setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_FINISH).setFinishTime(LocalDateTime.now()));
+        }
+        //TODO 如果为AI质检任务，对应的所有任务详情都人工审核完成，是否更新任务状态为已完成，并保存完成时间
         return taskDetailResultService.saveBatch(list);
     }
 
