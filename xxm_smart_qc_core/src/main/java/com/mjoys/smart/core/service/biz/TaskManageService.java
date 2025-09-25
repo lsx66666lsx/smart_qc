@@ -380,32 +380,23 @@ public class TaskManageService {
 
     public List<TaskDetailEntity> generateDialTaskDetailList(List<DialResultVo> dialResultVos, TaskEntity taskEntity) {
         List<TaskDetailEntity> taskDetailList = new ArrayList<>();
-        if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.AI_QC_TYPE){
-            dialResultVos.stream().forEach(dialResultVo -> {
-                //TODO 待通用底座实现，添加用户信息
-                TaskDetailEntity taskDetailEntity = new TaskDetailEntity().setTaskId(taskEntity.getId())
-                        .setResId(dialResultVo.getId())
-                        .setCustReceiver(dialResultVo.getCustReceiver())
-                        .setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
+        dialResultVos.stream().forEach(dialResultVo -> {
+            //TODO 待通用底座实现，添加用户信息
+            TaskDetailEntity taskDetailEntity = new TaskDetailEntity().setTaskId(taskEntity.getId())
+                    .setResId(dialResultVo.getId())
+                    .setCustReceiver(dialResultVo.getCustReceiver())
+                    .setCreatedBy("admin")
+                    .setQcType(taskEntity.getQcType())
+                    .setQcObject(taskEntity.getQcObject());
+            if(taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.AI_QC_TYPE){
+                taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
                         .setQcCrmStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
-                        .setIsManualModified(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY)
-                        .setCreatedBy("admin")
-                        .setQcType(taskEntity.getQcType())
-                        .setQcObject(taskEntity.getQcObject());
-                taskDetailList.add(taskDetailEntity);
-            });
-        }else {
-            dialResultVos.stream().forEach(dialResultVo -> {
-                TaskDetailEntity taskDetailEntity = new TaskDetailEntity().setTaskId(taskEntity.getId())
-                        .setResId(dialResultVo.getId())
-                        .setCustReceiver(dialResultVo.getCustReceiver())
-                        .setQcCrmStatus(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING)
-                        .setCreatedBy("admin")
-                        .setQcType(taskEntity.getQcType())
-                        .setQcObject(taskEntity.getQcObject());
-                taskDetailList.add(taskDetailEntity);
-            });
-        }
+                        .setIsManualModified(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY);
+            }else if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE){
+                taskDetailEntity.setQcCrmStatus(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING);
+            }
+            taskDetailList.add(taskDetailEntity);
+        });
         return taskDetailList;
     }
     public List<TaskDetailEntity> generateUploadTaskDetailList(List<String> filePathList, TaskEntity taskEntity){
