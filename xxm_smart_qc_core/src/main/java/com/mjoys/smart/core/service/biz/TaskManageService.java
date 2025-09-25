@@ -386,14 +386,12 @@ public class TaskManageService {
                     .setResId(dialResultVo.getId())
                     .setCustReceiver(dialResultVo.getCustReceiver())
                     .setCreatedBy("admin")
+                    .setQcCrmStatus(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING)
                     .setQcType(taskEntity.getQcType())
                     .setQcObject(taskEntity.getQcObject());
             if(taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.AI_QC_TYPE){
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
-                        .setQcCrmStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
                         .setIsManualModified(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY);
-            }else if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE){
-                taskDetailEntity.setQcCrmStatus(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING);
             }
             taskDetailList.add(taskDetailEntity);
         });
