@@ -22,3 +22,9 @@ dialBatchQualityCheckTopic
 //对手动上传录音进行批量录音分析
 主题：recordBatchAnalyTopic
 消费者组：record-batch-analy-consumer-group
+
+
+redis中的使用
+key:  qc:task:start:stop:taskId(任务id)
+value：BusinessConstants.TaskConstants.TASK_STATUS_RUNNING
+time: BusinessConstants.TaskConstants.TASK_START_STOP_HOUR_TIME->TimeUnit.HOURS

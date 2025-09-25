@@ -104,7 +104,11 @@ public class FileUtil {
                     // 确保父目录存在
                     File parent = new File(filePath).getParentFile();
                     if (!parent.exists()) parent.mkdirs();
-
+                    // 判断文件扩展名
+                    String fileExtension = this.getFileExtension(entry.getName());
+                    if (this.isAllowedFileExtension(fileExtension)) {
+                        continue;
+                    }
                     // 解压文件
                     try (InputStream is = zip.getInputStream(entry);
                          BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(filePath))) {

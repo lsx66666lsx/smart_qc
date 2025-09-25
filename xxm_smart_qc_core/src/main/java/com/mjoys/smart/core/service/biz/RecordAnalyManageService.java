@@ -58,7 +58,7 @@ public class RecordAnalyManageService {
                     .setFilePath(filePath);
             recordAnalyEntityList.add(recordAnalyEntity);
         }
-        return recordAnalyService.saveBatch(recordAnalyEntityList) ? recordAnalyEntityList : null;
+        return recordAnalyEntityList;
     }
     @Transactional(rollbackFor = Exception.class)
     public Boolean updateBatchRecordAnaly(List<AsrRecordAnalyResponse> resultList) {
