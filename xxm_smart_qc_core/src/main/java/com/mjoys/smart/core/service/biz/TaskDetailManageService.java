@@ -122,12 +122,7 @@ public class TaskDetailManageService {
     }
 
     public Map<Integer, Long> countQcCrmStatusByTaskId(int taskId) {
-        LocalDate today = LocalDate.now();
-        LocalDateTime startTime = today.atStartOfDay();
-        LocalDateTime endTime = today.atTime(23, 59, 59);
-
-        List<Integer> taskIds = Collections.singletonList(taskId);
-        List<Map<String, Object>> results = taskDetailService.listMapsByTaskIds(taskIds, startTime, endTime);
+        List<Map<String, Object>> results = taskDetailService.countQcCrmStatusByTaskId(taskId);
         if (results == null || results.isEmpty()) {
             return Collections.emptyMap();
         }
@@ -209,10 +204,22 @@ public class TaskDetailManageService {
         return count;
     }
 
-    public List<Map<String, Object>> countByQcAiStatus(Integer taskId) {
-        return taskDetailService.countByQcAiStatus(taskId);
+    public Map<Integer, Long> countQcAiStatusByTaskId(Integer taskId) {
+        List<Map<String, Object>> results = taskDetailService.countQcAiStatusByTaskId(taskId);
+        if (results == null || results.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Integer, Long> resultMap = results.stream()
+                .collect(Collectors.toMap(
+                        map -> (Integer) map.get("qc_ai_status"),
+                        map -> {
+                            // 获取计数值，不同数据库可能返回不同字段名
+                            Object countValue = map.get("count");
+                            return ((Number) countValue).longValue();
+                        }
+                ));
+        return resultMap;
     }
-
 
     public String getRecordAnalyByCallId(Integer resId) {
         String recordAnalyContent = fieldMetadataFeignClient.queryAiDialContent(resId, BusinessConstants.SecurityConstants.FROM_IN).getContent();

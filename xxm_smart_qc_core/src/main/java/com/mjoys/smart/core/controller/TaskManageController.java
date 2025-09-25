@@ -157,6 +157,8 @@ public class TaskManageController {
             log.error("任务不存在");
             return MessageBeanT.fail("任务不存在");
         }
+        //TODO 统计人工审核进度和ai质检进度
+        TaskQueryVO taskQueryVO = taskManageService.getStatistic(task);
         TaskVO taskVO = BeanUtil.toBean(task, TaskVO.class);
         return MessageBeanT.success(taskVO);
     }

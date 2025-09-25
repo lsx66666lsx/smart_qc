@@ -29,7 +29,6 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
     private TaskDetailMapper taskDetailMapper;
 
 
-
     @Override
     public Page<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
         Page<TaskDetailEntity> page = Page.of(taskDetailDTO.getPage(), taskDetailDTO.getPageSize());
@@ -72,8 +71,8 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
     }
 
     @Override
-    public List<Map<String, Object>> countByQcAiStatus(Integer taskId) {
-        return taskDetailMapper.countByQcAiStatus(taskId);
+    public List<Map<String, Object>> countQcAiStatusByTaskId(Integer taskId) {
+        return taskDetailMapper.countQcAiStatusByTaskId(taskId);
     }
 
     /**
@@ -103,6 +102,11 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
                 .eq("qc_crm_status", qcCrmStatus);
         List<TaskDetailEntity> list = list(queryWrapper);
         return list;
+    }
+
+    @Override
+    public List<Map<String, Object>> countQcCrmStatusByTaskId(Integer taskId) {
+        return taskDetailMapper.countQcCrmStatusByTaskId(taskId);
     }
 }
 

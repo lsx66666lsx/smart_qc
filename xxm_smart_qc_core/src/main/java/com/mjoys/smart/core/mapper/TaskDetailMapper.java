@@ -16,7 +16,10 @@ public interface TaskDetailMapper extends BaseMapper<TaskDetailEntity> {
     List<Map<String, Object>> listMapsByTaskIds(@Param("taskIds") List<Integer> taskIds,@Param("startTime") LocalDateTime startTime,@Param("endTime") LocalDateTime endTime);
 
     @MapKey("qc_ai_status")
-    List<Map<String, Object>> countByQcAiStatus(@Param("taskId") Integer taskId);
+    List<Map<String, Object>> countQcAiStatusByTaskId(@Param("taskId") Integer taskId);
+
+    @MapKey("qc_crm_status")
+    List<Map<String, Object>> countQcCrmStatusByTaskId(@Param("taskId") Integer taskId);
 }
 
 

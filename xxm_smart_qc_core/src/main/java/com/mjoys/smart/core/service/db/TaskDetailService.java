@@ -17,15 +17,15 @@ public interface TaskDetailService extends IService<TaskDetailEntity> {
     Page<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO);
 
 
-
-
     List<Map<String, Object>> listMapsByTaskIds( List<Integer> taskIds, LocalDateTime startTime, LocalDateTime endTime);
 
     Integer countByTaskId(Integer taskId);
 
-    List<Map<String, Object>> countByQcAiStatus(Integer taskId);
+    List<Map<String, Object>> countQcAiStatusByTaskId(Integer taskId);
 
     List<TaskDetailEntity> getTaskDetailByQCStatus(Integer taskId,Integer qcAiStatus);
 
     List<TaskDetailEntity> getTaskCrmByQCStatus(Integer taskId,Integer qcCrmStatus);
+
+    List<Map<String, Object>> countQcCrmStatusByTaskId(Integer taskId);
 }

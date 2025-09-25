@@ -194,9 +194,7 @@ public class TaskManageService {
             Integer totalCount = 0;
             //获得已质检数和总数
             if(taskQueryDTO.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)){
-                LocalDateTime startTime = LocalDateTime.of(1970, 1, 1, 0, 0, 0);
-                LocalDateTime endTime = LocalDateTime.of(2999, 12, 31, 23, 59, 59);
-                List<Map<String, Object>> results = taskDetailService.listMapsByTaskIds(Collections.singletonList(taskEntity.getId()),startTime, endTime);
+                List<Map<String, Object>> results = taskDetailService.countQcCrmStatusByTaskId(taskEntity.getId());
                 //将统计结果转换为Map，key为人工质检状态，value为数量
                 Map<Integer, Long> collect = results.stream().collect(Collectors.toMap(
                         map -> (Integer)map.get("qc_crm_status"),
@@ -206,15 +204,7 @@ public class TaskManageService {
                 totalCount = collect.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING, 0L).intValue() + qcedCount;
             } else {
                 //统计该任务下不同AI质检状态的数量
-                List<Map<String, Object>> results = taskDetailManageService.countByQcAiStatus(taskEntity.getId());
-                if (results == null) {
-                    results = Collections.emptyList();
-                }
-                //将统计结果转换为Map，key为AI质检状态，value为数量
-                Map<Integer, Long> collect = results.stream().collect(Collectors.toMap(
-                        map -> (Integer)map.get("qc_ai_status"),
-                        map -> ((Number)map.get("count")).longValue())
-                );
+                Map<Integer, Long> collect = taskDetailManageService.countQcAiStatusByTaskId(taskEntity.getId());
                 //查询AI质检完成的数量
                 qcedCount = collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH, 0L).intValue() ;
                 //查询AI质检的数量（没有未开启状态的）
@@ -526,5 +516,11 @@ public class TaskManageService {
                 log.info("任务{}向{}发送消息失败",task.getId(),RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
             }
         });
+    }
+
+    public TaskQueryVO getStatistic(TaskEntity task) {
+        Map<Integer, Long> aiMap = taskDetailManageService.countQcAiStatusByTaskId(task.getId());
+        Map<Integer, Long> manualMap = taskDetailManageService.countQcCrmStatusByTaskId(task.getId());
+        return null;
     }
 }
