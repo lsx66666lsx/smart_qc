@@ -51,6 +51,7 @@
 //        List<TaskEntity> taskList =taskManageService.getAdditionalTask(BusinessConstants.TaskConstants.MANUAL_QC_Object);
 //        if (taskList.size()==0){
 //            log.info("没有人工外呼质检任务");
+//            return ;
 //        }
 //        AiSmartDialQcMsg aiSmartDialQcMsg = dataAdditionalManageService.dialDataAdditional(dialId, taskList);
 //        if (aiSmartDialQcMsg==null||aiSmartDialQcMsg.getAiQcTaskIdAndQCStatus().size()==0){
@@ -58,6 +59,7 @@
 //        }
 //        //TODO目前还没有录音文本(人工外呼录音文本)
 //        String content = fieldMetadataFeignClient.queryAiDialContent(dialId, BusinessConstants.SecurityConstants.FROM_IN).getContent();
+//
 //        aiSmartDialQcMsg.setContent( content);
 //        log.info("人工外呼话单{}数据追加完成",dialId);
 //        try {

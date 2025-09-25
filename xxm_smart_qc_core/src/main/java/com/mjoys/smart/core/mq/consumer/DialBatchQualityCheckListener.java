@@ -38,9 +38,9 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
 
     @Resource
     private TaskManageService taskManageService;
+    @Override
     public void onMessage(String message) {
         String unCompress = StringCompressUtils.uncompress(message);
-        System.out.println(unCompress.getBytes(StandardCharsets.UTF_8).length);
         //质检任务中的所有任务详情
         log.info("DialBatchQualityCheckListener接收到质检数据 ");
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = JSON.parseArray(unCompress, DialBatchQualityCheckRequest.class);

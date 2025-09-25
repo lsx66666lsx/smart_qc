@@ -10,6 +10,7 @@ import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -33,6 +34,7 @@ public class DataAdditionalManageService {
 
     @Resource
     private TaskManageService taskManageService;
+    @Transactional(rollbackFor = Exception.class)
     public AiSmartDialQcMsg dialDataAdditional(Integer dialId,List<TaskEntity> taskList){
         //存储组装后的任务详情
         List<TaskDetailEntity> taskDetailList = new ArrayList<>();
@@ -45,6 +47,7 @@ public class DataAdditionalManageService {
             Integer count =taskDetailManageService.countByTaskId(task.getId());
             if (count>= BusinessConstants.TaskDetailConstants.TASK_DETAIL_Max_DATA_COUNT){
                 log.info("任务{}中的质检任务详情数已满",task.getTaskName());
+                continue;
             }
             //获取质检任务条件组
             List<ConditionGroup> conditionGroupByTaskId=ruleConditionGroupManageService.getConditionGroupByTaskId(task.getId());
@@ -69,10 +72,10 @@ public class DataAdditionalManageService {
             if (task.getQcType()== BusinessConstants.TaskConstants.AI_QC_TYPE){
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING);
                 aiQcTaskIdList.add(task.getId());
-            }
-            //如果任务是质检完成，则将任务id添加质检任务集合中（因为新增该数据后，任务会转化为进行中）
-            if (task.getQcStatus()==BusinessConstants.TaskConstants.TASK_STATUS_FINISH){
-                aiQcTaskIdAndQCStatus.add(task.getId());
+                //如果任务是质检完成，则将任务id添加质检任务集合中（因为新增该数据后，任务会转化为进行中）
+                if (task.getQcStatus()==BusinessConstants.TaskConstants.TASK_STATUS_FINISH){
+                    aiQcTaskIdAndQCStatus.add(task.getId());
+                }
             }
             //将符合条件的任务添加进集合（类型是AI质检和人工质检）
             taskDetailList.add(taskDetailEntity);

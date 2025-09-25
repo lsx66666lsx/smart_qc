@@ -103,7 +103,9 @@ public class FileUtil {
                 } else {
                     // 确保父目录存在
                     File parent = new File(filePath).getParentFile();
-                    if (!parent.exists()) parent.mkdirs();
+                    if (!parent.exists()) {
+                        parent.mkdirs();
+                    }
                     // 判断文件扩展名
                     String fileExtension = this.getFileExtension(entry.getName());
                     if (this.isAllowedFileExtension(fileExtension)) {
