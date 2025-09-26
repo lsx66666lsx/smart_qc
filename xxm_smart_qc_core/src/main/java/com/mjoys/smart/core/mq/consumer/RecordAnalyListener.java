@@ -88,7 +88,7 @@ public class RecordAnalyListener implements RocketMQListener<String> {
         Boolean success = recordAnalyService.saveOrUpdate(recordAnalyEntity);
         //判断是否是AI质检，组装并发送到dialQualityCheckTopic中进行AI质检
         TaskEntity task = taskService.getById(recordAnalyEntity.getTaskId());
-        if (success&&task.getQcType()==BusinessConstants.TaskConstants.AI_QC_TYPE){
+        if (success&& task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
             AiSmartDialQcMsg aiSmartDialQcMsg = new AiSmartDialQcMsg();
             HashMap<Integer, Long> map = new HashMap<>();
             map.put(recordAnalyEntity.getTaskId(), recordAnalyEntity.getTaskDetailId());

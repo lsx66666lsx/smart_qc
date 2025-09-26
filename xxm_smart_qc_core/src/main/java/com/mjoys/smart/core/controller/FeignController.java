@@ -59,11 +59,11 @@ public class FeignController {
         }
         log.info("条件SQL拼接完成,拼接结果为：{}",result);
         DialCountVo dialResultCountVo=null;
-        if(qcObject==BusinessConstants.TaskConstants.AI_QC_Object){
+        if(qcObject.equals(BusinessConstants.TaskConstants.AI_QC_Object)){
             log.info("开始远程调用manage接口查询AI转人工的数据总量");
             dialResultCountVo = fieldMetadataFeignClient.queryAiDialCount(result, form);
             log.info("远程调用manage接口查询AI转人工的数据总量为{}",dialResultCountVo.getCount());
-        }else if(qcObject==BusinessConstants.TaskConstants.MANUAL_QC_Object) {
+        }else if(qcObject.equals(BusinessConstants.TaskConstants.MANUAL_QC_Object)) {
             log.info("开始远程调用manage接口查询人工外呼的数据总量");
             dialResultCountVo = fieldMetadataFeignClient.queryCrmDialCount(result, form);
             log.info("远程调用manage接口查询人工外呼的数据总量为{}",dialResultCountVo.getCount());

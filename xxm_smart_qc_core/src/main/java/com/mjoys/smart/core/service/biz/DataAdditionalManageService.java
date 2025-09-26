@@ -69,11 +69,11 @@ public class DataAdditionalManageService {
                     .setQcType(task.getQcType())
                     .setQcObject(BusinessConstants.TaskConstants.AI_QC_Object);
             //如果任务类型是AI质检，则将任务id添加质检任务集合中
-            if (task.getQcType()== BusinessConstants.TaskConstants.AI_QC_TYPE){
+            if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING);
                 aiQcTaskIdList.add(task.getId());
                 //如果任务是质检完成，则将任务id添加质检任务集合中（因为新增该数据后，任务会转化为进行中）
-                if (task.getQcStatus()==BusinessConstants.TaskConstants.TASK_STATUS_FINISH){
+                if (task.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_FINISH)){
                     aiQcTaskIdAndQCStatus.add(task.getId());
                 }
             }

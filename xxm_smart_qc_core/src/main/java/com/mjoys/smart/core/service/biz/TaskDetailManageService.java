@@ -65,15 +65,15 @@ public class TaskDetailManageService {
     }
 
     public String getRecordFile(TaskDetailEntity taskDetail) {
-        if (taskDetail.getQcObject() == BusinessConstants.TaskDetailConstants.AI_QC_Object) {
+        if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)) {
             //根据任务详情中通话记录id去t_dial_result表中查询录音文件存储位置
             DialFilePathVo dialFilePathVo = fieldMetadataFeignClient.queryAiDialRecordFilePath(taskDetail.getResId(), BusinessConstants.SecurityConstants.FROM_IN);
             return dialFilePathVo.getFilePath();
-        } else if (taskDetail.getQcObject() == BusinessConstants.TaskDetailConstants.MANUAL_QC_Object) {
+        } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)) {
             //根据任务详情中通话记录id去t_crm_call_log表中查询录音文件存储位置
             DialFilePathVo dialFilePathVo = fieldMetadataFeignClient.queryCrmDialRecordFilePath(taskDetail.getResId(), BusinessConstants.SecurityConstants.FROM_IN);
             return dialFilePathVo.getFilePath();
-        } else if (taskDetail.getQcObject() == BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object) {
+        } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
             String recordFilePath = recordAnalyService.getRecordFile(taskDetail.getId());
             if (StringUtils.isBlank(recordFilePath)) {
                 log.error("录音文件不存在");
@@ -227,7 +227,7 @@ public class TaskDetailManageService {
     }
 
     public void retry(TaskDetailEntity taskDetail) {
-        if (taskDetail.getQcObject() == BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object) {
+        if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
             RecordAnalyEntity recordAnaly = recordAnalyService.getRecordAnaly(new RecordAnalyEntity()
                     .setTaskId(taskDetail.getTaskId())
                     .setTaskDetailId(taskDetail.getId()));

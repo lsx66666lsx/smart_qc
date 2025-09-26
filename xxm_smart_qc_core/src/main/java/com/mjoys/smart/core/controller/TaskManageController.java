@@ -108,7 +108,7 @@ public class TaskManageController {
             log.error("任务不存在");
             return MessageBeanT.fail("任务不存在");
         }
-        if (taskById.getQcStatus()==BusinessConstants.TaskConstants.TASK_STATUS_FINISH){
+        if (taskById.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_FINISH)){
             log.info("任务已完成，无需暂停");
             return MessageBeanT.success("任务已完成，无需暂停");
         }
@@ -129,11 +129,11 @@ public class TaskManageController {
             log.error("任务不存在");
             return MessageBeanT.fail("任务不存在");
         }
-        if (taskById.getQcStatus()!=BusinessConstants.TaskConstants.TASK_STATUS_STOP){
+        if (!taskById.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_STOP)){
             log.error("任务未暂停");
             return MessageBeanT.fail("任务未暂停");
         }
-        if (taskById.getQcStatus()==BusinessConstants.TaskConstants.TASK_STATUS_FINISH){
+        if (taskById.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_FINISH)){
             log.error("任务已完成,无需暂停");
             return MessageBeanT.fail("任务已完成,无需暂停");
         }
@@ -191,9 +191,9 @@ public class TaskManageController {
         //根据质检类型获取对应的SQL语句，并查询对应的数据量（判断数据量是否达到最大值）
         String whereSql = fieldMetadataManageService.generateWhereSql(conditionGroups, qcObject);
         Integer count=0;
-        if (qcObject == BusinessConstants.TaskConstants.AI_QC_Object){
+        if (qcObject.equals(BusinessConstants.TaskConstants.AI_QC_Object)){
             count=fieldMetadataFeignClient.queryAiDialCount(whereSql, BusinessConstants.SecurityConstants.FROM_IN).getCount();
-        }else if (qcObject == BusinessConstants.TaskConstants.MANUAL_QC_Object){
+        }else if (qcObject.equals(BusinessConstants.TaskConstants.MANUAL_QC_Object)){
             count=fieldMetadataFeignClient.queryCrmDialCount(whereSql,BusinessConstants.SecurityConstants.FROM_IN).getCount();
         }
         if (count==null||count>BusinessConstants.TaskDetailConstants.TASK_DETAIL_Max_DATA_COUNT||count==0){

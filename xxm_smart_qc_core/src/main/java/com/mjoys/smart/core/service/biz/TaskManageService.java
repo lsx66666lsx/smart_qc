@@ -297,18 +297,18 @@ public class TaskManageService {
         //存储组装好的任务详情
         List<TaskDetailEntity> taskDetailList = new ArrayList<>();
         //判断质检对象
-        if (taskEntity.getQcObject() ==BusinessConstants.TaskConstants.AI_QC_Object){
+        if (taskEntity.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object)){
             //分批获取外呼录音信息
             dialResultVos = fieldMetadataFeignClient.queryAiDialResult(whereSql, BusinessConstants.SecurityConstants.FROM_IN);
             taskDetailList = generateDialTaskDetailList(dialResultVos, taskEntity);
-        }else if (taskEntity.getQcObject() == BusinessConstants.TaskConstants.MANUAL_QC_Object){
+        }else if (taskEntity.getQcObject().equals(BusinessConstants.TaskConstants.MANUAL_QC_Object)){
             dialResultVos = fieldMetadataFeignClient.queryCrmDialResult(whereSql, BusinessConstants.SecurityConstants.FROM_IN);
             taskDetailList = generateDialTaskDetailList(dialResultVos, taskEntity);
         }
 
         taskDetailService.saveBatch(taskDetailList);
         //如果是人工质检，直接返回。
-        if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE){
+        if (taskEntity.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)){
             taskEntity.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
             taskService.saveOrUpdate(taskEntity);
             return true;
@@ -321,7 +321,7 @@ public class TaskManageService {
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = new ArrayList<>();
 
         Integer pageCount=getPageCount(count);
-        if (taskEntity.getQcObject() ==BusinessConstants.TaskConstants.AI_QC_Object){
+        if (taskEntity.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object)){
             //根据taskDetailIds分批获取Ai转人工的录音文本
             dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, dialIdList, taskEntity, taskDetailMap, dialBatchQualityCheckRequests);
         }else{
@@ -387,7 +387,7 @@ public class TaskManageService {
                     .setQcCrmStatus(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING)
                     .setQcType(taskEntity.getQcType())
                     .setQcObject(taskEntity.getQcObject());
-            if(taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.AI_QC_TYPE){
+            if(taskEntity.getQcType().equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE)){
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
                         .setIsManualModified(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY);
             }
@@ -404,7 +404,7 @@ public class TaskManageService {
                     .setCreatedBy("admin")
                     .setQcType(taskEntity.getQcType())
                     .setQcObject(taskEntity.getQcObject());
-            if (taskEntity.getQcType()==BusinessConstants.TaskDetailConstants.AI_QC_TYPE){
+            if (taskEntity.getQcType().equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE)){
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING)
                         .setIsManualModified(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY);
             }
@@ -455,8 +455,8 @@ public class TaskManageService {
         redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).setIfExists(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
         //rocketmq发送消息的载体
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = new ArrayList<>();
-        if (task.getQcType()==BusinessConstants.TaskConstants.AI_QC_TYPE){
-            if (task.getQcObject()==BusinessConstants.TaskDetailConstants.AI_QC_Object){
+        if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
+            if (task.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)){
                 //AI外呼和人工外呼统一处理
                 Integer pageCount = getPageCount(resIdList.size());
                 //获取任务详情res_id、id集合
@@ -465,12 +465,12 @@ public class TaskManageService {
                 //发送MQ消息进行
                 dialBatchQualityAsyncSend(task, dialBatchQualityCheckRequests);
                 return true;
-            }else if (task.getQcObject()==BusinessConstants.TaskDetailConstants.MANUAL_QC_Object){
+            }else if (task.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)){
                 //TODO根据taskDetailIds批量获取人工外呼录音文本(人工外呼录音文本)
             }
-        }else if (task.getQcType()==BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE){
+        }else if (task.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)){
             //人工质检，对于AI外呼和人工外呼不需要进行操作
-            if (task.getQcObject()!=BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object){
+            if (!task.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)){
                 return true;
             }
         }

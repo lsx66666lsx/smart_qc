@@ -96,14 +96,14 @@ public class FieldMetadataManageService {
             return null;
         }
         String field="";
-        if (qcObject == BusinessConstants.TaskConstants.AI_QC_Object){
+        if (qcObject.equals(BusinessConstants.TaskConstants.AI_QC_Object)){
             ConditionEnum.AiQCObject enumByKey = ConditionEnum.AiQCObject.getEnumByKey(condition.getFieldCode());
             if (enumByKey != null){
                 field = enumByKey.getDesc() + "." + condition.getFieldCode();
             }else {
                 field = "t1." + condition.getFieldCode();
             }
-        }else if (qcObject == BusinessConstants.TaskConstants.MANUAL_QC_Object){
+        }else if (qcObject.equals(BusinessConstants.TaskConstants.MANUAL_QC_Object)){
             ConditionEnum.CrmQCObject enumByKey = ConditionEnum.CrmQCObject.getEnumByKey(condition.getFieldCode());
             if (enumByKey != null){
                 field = enumByKey.getDesc() + "." + condition.getFieldCode();

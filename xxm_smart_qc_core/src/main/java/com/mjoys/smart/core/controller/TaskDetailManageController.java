@@ -94,7 +94,7 @@ public class TaskDetailManageController {
             return MessageBeanT.fail("任务详情id不能为空");
         }
         TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(id);
-        if( taskDetail== null||taskDetail.getQcAiStatus()==BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH){
+        if( taskDetail== null|| taskDetail.getQcAiStatus().equals(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)){
             log.error("该任务详情已完成，不可重试");
             return MessageBeanT.fail("该任务详情已完成，不可重试");
         }
