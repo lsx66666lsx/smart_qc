@@ -144,19 +144,19 @@ public class TaskConditionGroupManageService {
                     log.error("保存规则条件失败");
                     throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"保存规则条件失败");
                 }
-                if (org.apache.commons.lang3.StringUtils.isNotBlank(callRange)&&i!=0) {
+                if (StringUtils.isNotBlank(callRange)&&i!=0) {
                     callRange = callRange + "且";
                 }
                 callRange = this.joinWith(callRange, fieldMetadataEntity.getFieldLabelCn(),
                         ConditionEnum.Operator.getEnumByKey(condition.getOperator()).getLabel(),
-                        condition.getValue());
+                        condition.getValueName());
             }
         }
         return callRange;
     }
 
     public String joinWith(String callRange, String fieldLabelCn, String operatorLabel, String value) {
-        String[] values = value.split(",");
+//        String[] values = value.split(",");
         callRange = callRange + fieldLabelCn + operatorLabel + value;
         return callRange;
     }

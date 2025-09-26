@@ -18,4 +18,6 @@ public class Condition {
     private String operator;
     //字段值
     private String value;
+    //字段值名称
+    private String valueName;
 }
