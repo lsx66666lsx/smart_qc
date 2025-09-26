@@ -66,6 +66,7 @@ public interface FieldMetadataFeignClient {
                                    @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 
 
+    //未在mange主分支实现
     @PostMapping("/v1/qcSmart/queryNewAiDialResult")
     DialResultVo queryNewAiDialResult(@RequestBody String result,
                                              @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
@@ -93,7 +94,7 @@ public interface FieldMetadataFeignClient {
     @GetMapping("/v1/qcSmart/queryAiDialRecordFilePath")
     DialFilePathVo queryAiDialRecordFilePath(@RequestParam("dialId") Integer dialId,
                                              @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
-
+    //未在mange主分支实现
     @GetMapping("/v1/qcSmart/queryCrmDialRecordFilePath")
     DialFilePathVo queryCrmDialRecordFilePath(@RequestParam("crmDialId") Integer crmDialId,
                                               @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
