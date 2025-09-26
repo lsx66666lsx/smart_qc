@@ -109,8 +109,12 @@ public class TaskManageController {
             return MessageBeanT.fail("任务不存在");
         }
         if (taskById.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_FINISH)){
-            log.info("任务已完成，无需暂停");
+            log.error("任务已完成，无需暂停");
             return MessageBeanT.success("任务已完成，无需暂停");
+        }
+        if (taskById.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_STOP)){
+            log.error("任务已暂停");
+            return MessageBeanT.success("任务已暂停");
         }
         //TODO 获取当前登录用户
         log.info("开始暂停id为{}的任务", id);
