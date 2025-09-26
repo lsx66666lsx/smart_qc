@@ -21,7 +21,7 @@
         GROUP BY qc_ai_status
     </select>
     <select id="countQcCrmStatusByTaskId" resultType="java.util.Map">
-        select qc_ai_status, count(*) as count
+        select qc_crm_status, count(*) as count
         FROM t_qc_task_detail
         WHERE task_id = #{taskId}
         GROUP BY qc_crm_status

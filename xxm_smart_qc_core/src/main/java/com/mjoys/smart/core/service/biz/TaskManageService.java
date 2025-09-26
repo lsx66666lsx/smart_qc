@@ -18,6 +18,7 @@ import com.mjoys.smart.core.entity.*;
 import com.mjoys.smart.core.mapper.RecordAnalyMapper;
 import com.mjoys.smart.core.service.db.*;
 import com.mjoys.smart.core.vo.TaskQueryVO;
+import com.mjoys.smart.core.vo.TaskStatisticVO;
 import com.mjoys.smart.entity.ConditionGroup;
 import com.mjoys.smart.entity.DialContentVo;
 import com.mjoys.smart.entity.DialResultVo;
@@ -39,11 +40,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -212,11 +213,16 @@ public class TaskManageService {
                         + collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL, 0L).intValue()
                         + qcedCount;
                 //AI质检时获取人工质检的质检情况
-                Integer size = taskDetailService.getTaskCrmByQCStatus(taskEntity.getId(), BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH).size();
+                int size = taskDetailService.getTaskCrmByQCStatus(taskEntity.getId(), BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH).size();
                 taskQueryVO.setManualStatus(qcedCount.equals(totalCount) && size ==totalCount  ? 1 : 0);
             }
             //计算质检百分比
-            taskQueryVO.setQcPercent(totalCount > 0 ? qcedCount.doubleValue() / totalCount.doubleValue() : 0.0);
+            if(totalCount > 0){
+                BigDecimal percentage = BigDecimal.valueOf((qcedCount.doubleValue() / totalCount.doubleValue()) * 100);
+                taskQueryVO.setQcPercent(percentage.setScale(2, RoundingMode.HALF_UP).doubleValue());
+            }else {
+                taskQueryVO.setQcPercent(0.0);
+            }
             //将UserId转换为用户名
             List<UacUserSmartVo> uacUserSmartVos = fieldMetadataFeignClient.queryAllUsers(BusinessConstants.SecurityConstants.FROM_IN);
             taskQueryVO.setUserName(uacUserSmartVos.stream().filter(uacUserSmartVo -> uacUserSmartVo.getUserId().equals(taskEntity.getUserId())).findFirst().map(UacUserSmartVo::getUsername).orElse(""));
@@ -518,9 +524,29 @@ public class TaskManageService {
         });
     }
 
-    public TaskQueryVO getStatistic(TaskEntity task) {
+    public TaskStatisticVO getStatistic(TaskEntity task) {
+        TaskStatisticVO taskStatisticVO = new TaskStatisticVO();
+
         Map<Integer, Long> aiMap = taskDetailManageService.countQcAiStatusByTaskId(task.getId());
         Map<Integer, Long> manualMap = taskDetailManageService.countQcCrmStatusByTaskId(task.getId());
-        return null;
+
+        Long aiQcCount = aiMap.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH, 0L);
+        Long manualQcCount = manualMap.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH, 0L);
+        Long total = manualMap.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING, 0L) + manualQcCount;
+
+        taskStatisticVO.setAiCheckedCount(aiQcCount.intValue());
+        taskStatisticVO.setManualCheckedCount(manualQcCount.intValue());
+        taskStatisticVO.setTotal(total.intValue());
+
+        if(total > 0){
+             BigDecimal aiQcRate = BigDecimal.valueOf((aiQcCount.doubleValue() / total) * 100);
+             BigDecimal manualQcRate = BigDecimal.valueOf((manualQcCount.doubleValue() / total) * 100);
+             taskStatisticVO.setAiQcRate(aiQcRate.setScale(2, RoundingMode.HALF_UP).doubleValue());
+             taskStatisticVO.setManualQcRate(manualQcRate.setScale(2, RoundingMode.HALF_UP).doubleValue());
+        } else {
+            taskStatisticVO.setAiQcRate(0.0);
+            taskStatisticVO.setManualQcRate(0.0);
+        }
+        return taskStatisticVO;
     }
 }

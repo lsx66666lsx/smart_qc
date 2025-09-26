@@ -13,7 +13,7 @@ import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
 import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.core.vo.TaskQueryVO;
-import com.mjoys.smart.core.vo.TaskVO;
+import com.mjoys.smart.core.vo.TaskStatisticVO;
 import com.mjoys.smart.entity.ConditionGroup;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
@@ -157,10 +157,10 @@ public class TaskManageController {
             log.error("任务不存在");
             return MessageBeanT.fail("任务不存在");
         }
-        //TODO 统计人工审核进度和ai质检进度
-        TaskQueryVO taskQueryVO = taskManageService.getStatistic(task);
-        TaskVO taskVO = BeanUtil.toBean(task, TaskVO.class);
-        return MessageBeanT.success(taskVO);
+        //统计人工审核进度和ai质检进度
+        TaskStatisticVO taskStatisticVO = taskManageService.getStatistic(task);
+        BeanUtil.copyProperties(task, taskStatisticVO);
+        return MessageBeanT.success(taskStatisticVO);
     }
     /**
      * 新建质检任务

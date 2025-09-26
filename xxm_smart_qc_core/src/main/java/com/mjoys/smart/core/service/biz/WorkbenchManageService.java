@@ -7,6 +7,8 @@ import com.mjoys.smart.core.vo.WorkbenchVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +43,8 @@ public class WorkbenchManageService {
                 workbenchVO.setQcedCallCount(qcedCallCount.intValue());
                 Long callTotalCount = remainCallCount + qcedCallCount;
                 if(callTotalCount > 0){
-                    workbenchVO.setQcRate(qcedCallCount.doubleValue() / callTotalCount.doubleValue());
+                    BigDecimal qcRate = BigDecimal.valueOf((qcedCallCount.doubleValue() / callTotalCount) * 100);
+                    workbenchVO.setQcRate(qcRate.setScale(2, RoundingMode.HALF_UP).doubleValue());
                 }else {
                     workbenchVO.setQcRate(0.0);
                 }
