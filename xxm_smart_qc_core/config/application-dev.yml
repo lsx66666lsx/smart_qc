@@ -25,7 +25,6 @@ spring:
   datasource:
     url: jdbc:mysql://192.168.187.113:3306/xxm_smart_qc?allowMultiQueries=true&useLocalSessionState=true&useOldAliasMetadataBehavior=true&useSSL=false&useTimezone=true&useLegacyDatetimeCode=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8
     username: root
-#    password: Mjoys@123
     password: ENC(26bdd12a60d586730c081ae0cd76f96b0b4288c3e5c065a9bd2162355d5df689)
     type: com.alibaba.druid.pool.DruidDataSource
     driverClassName: com.mysql.cj.jdbc.Driver
