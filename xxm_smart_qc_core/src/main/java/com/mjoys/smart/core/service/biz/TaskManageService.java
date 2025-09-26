@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
+import com.mjoys.smart.common.exception.BusinessException;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.TaskQueryDTO;
 import com.mjoys.smart.core.dto.TodayQueryDTO;
@@ -344,6 +345,9 @@ public class TaskManageService {
         String rootPath = fileUtil.getProjectRootPath(this);
         String sourcePatch=rootPath+File.separator+"file"+File.separator+"upload"+File.separator+taskEntity.getId();
         List<String> sourceFilePathList = fileUtil.temporaryFile(filePathList, sourcePatch);
+        if (sourceFilePathList.size()==0){
+            throw new BusinessException("上传文件列表为空，无法创建任务");
+        }
         //拼接质检任务详情
         List<TaskDetailEntity> taskDetailEntityList = generateUploadTaskDetailList(sourceFilePathList, taskEntity);
         taskDetailService.saveBatch(taskDetailEntityList);
