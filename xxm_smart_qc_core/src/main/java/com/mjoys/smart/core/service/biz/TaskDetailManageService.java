@@ -108,17 +108,7 @@ public class TaskDetailManageService {
         if (results == null || results.isEmpty()) {
             return Collections.emptyMap();
         }
-        // 处理结果转换为 Map<Integer, Long>
-        Map<Integer, Long> resultMap = results.stream()
-                .collect(Collectors.toMap(
-                        map -> (Integer) map.get("qc_crm_status"),
-                        map -> {
-                            // 获取计数值，不同数据库可能返回不同字段名
-                            Object countValue = map.get("count");
-                            return ((Number) countValue).longValue();
-                        }
-                ));
-        return resultMap;
+        return convertToStatusCountMap(results);
     }
 
     public Map<Integer, Long> countQcCrmStatusByTaskId(int taskId) {
@@ -126,16 +116,7 @@ public class TaskDetailManageService {
         if (results == null || results.isEmpty()) {
             return Collections.emptyMap();
         }
-        Map<Integer, Long> resultMap = results.stream()
-                .collect(Collectors.toMap(
-                        map -> (Integer) map.get("qc_crm_status"),
-                        map -> {
-                            // 获取计数值，不同数据库可能返回不同字段名
-                            Object countValue = map.get("count");
-                            return ((Number) countValue).longValue();
-                        }
-                ));
-        return resultMap;
+        return convertToStatusCountMap(results);
     }
 
     /**
@@ -294,5 +275,18 @@ public class TaskDetailManageService {
                 .eq(TaskDetailEntity::getQcCrmStatus, BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING)
                 .ne(TaskDetailEntity::getId,taskDetailId);
         return taskDetailService.exists(queryWrapper);
+    }
+
+    private Map<Integer, Long> convertToStatusCountMap(List<Map<String, Object>> resultList) {
+        Map<Integer, Long> resultMap = resultList.stream()
+                .collect(Collectors.toMap(
+                        map -> (Integer) map.get("qc_crm_status"),
+                        map -> {
+                            // 获取计数值，不同数据库可能返回不同字段名
+                            Object countValue = map.get("count");
+                            return ((Number) countValue).longValue();
+                        }
+                ));
+        return resultMap;
     }
 }
