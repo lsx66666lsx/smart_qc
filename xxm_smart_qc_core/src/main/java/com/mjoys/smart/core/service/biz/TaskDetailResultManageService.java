@@ -169,7 +169,7 @@ public class TaskDetailResultManageService {
         TaskEntity taskById = taskService.getById(taskId);
         //如果人工质检任务对应的所有任务详情都质检完成，则更新任务状态为已完成，并保存完成时间
         if(taskById.getQcType().equals(BusinessConstants.TaskConstants.MANUAL_QC_TYPE) && !taskDetailManageService.isAllTaskDetailManualFinished(taskId, list.get(0).getTaskDetailId())){
-            taskService.updateTaskById(new TaskDTO().setId(taskId).setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_FINISH).setFinishTime(LocalDateTime.now()));
+            taskService.updateTaskById(new TaskDTO().setId(taskId).setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_FINISH).setCrmQcFinishTime(LocalDateTime.now()));
         }
         //TODO 如果为AI质检任务，对应的所有任务详情都人工审核完成，是否更新任务状态为已完成，并保存完成时间
         return taskDetailResultService.saveBatch(list);
