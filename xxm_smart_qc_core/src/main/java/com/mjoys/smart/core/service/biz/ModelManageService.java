@@ -2,7 +2,6 @@ package com.mjoys.smart.core.service.biz;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.ModelDTO;
@@ -148,5 +147,10 @@ public class ModelManageService {
                 .select(ModelEntity::getModelName);
         ModelEntity entity = modelService.getOne(queryWrapper);
         return entity == null ? "" : entity.getModelName();
+    }
+
+    public ModelEntity getModelInfo(ModelEntity modelEntity) {
+        ModelEntity modelInfo=modelService.getModelInfo(modelEntity);
+        return modelInfo;
     }
 }

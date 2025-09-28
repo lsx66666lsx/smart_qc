@@ -314,6 +314,8 @@ public class TaskManageService {
             taskService.saveOrUpdate(taskEntity);
             return true;
         }
+        //获取AI质检模型的APIKEY
+        ModelEntity modelInfo = modelManageService.getModelInfo(new ModelEntity().setId(taskEntity.getModelId()));
         //获取话单id集合（后续用来获取每个话单对应的录音文本）
         List<Integer> dialIdList = dialResultVos.stream().map(dialResultVo -> dialResultVo.getId()).collect(Collectors.toList());
         //获取任务详情res_id、id集合
@@ -324,7 +326,7 @@ public class TaskManageService {
         Integer pageCount=getPageCount(count);
         if (taskEntity.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object)){
             //根据taskDetailIds分批获取Ai转人工的录音文本
-            dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, dialIdList, taskEntity, taskDetailMap, dialBatchQualityCheckRequests);
+            dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, dialIdList, taskEntity, taskDetailMap, modelInfo.getApiKey(),dialBatchQualityCheckRequests);
         }else{
             //TODO根据taskDetailIds批量获取人工外呼录音文本(人工外呼录音文本)
         }
@@ -362,7 +364,7 @@ public class TaskManageService {
         return (int) Math.ceil((double) count / BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT);
     }
 
-    public List<DialBatchQualityCheckRequest> getDialBatchQualityCheckRequests(Integer pageCount,List<Integer> dialIdList, TaskEntity taskEntity, Map<Integer, Long> taskDetailMap,List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests) {
+    public List<DialBatchQualityCheckRequest> getDialBatchQualityCheckRequests(Integer pageCount,List<Integer> dialIdList, TaskEntity taskEntity, Map<Integer, Long> taskDetailMap, String apiKey,List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests) {
         for (int i = 0; i < pageCount; i++){
             //分批获取录音文本
             List<DialContentVo> dialContentVos = fieldMetadataFeignClient.queryBatchAiDialContent(dialIdList, i,
@@ -373,7 +375,8 @@ public class TaskManageService {
                 Long taskDetailId = taskDetailMap.get(dialContentVo.getDialId());
                 DialBatchQualityCheckRequest dialBatchQualityCheckRequest = new DialBatchQualityCheckRequest().setTaskId(taskEntity.getId())
                         .setTaskDetailId(taskDetailId)
-                        .setDialContentVo(dialContentVo);
+                        .setDialContentVo(dialContentVo)
+                        .setApiKey(apiKey);
                 dialBatchQualityCheckRequests.add(dialBatchQualityCheckRequest);
             });
         }
@@ -460,12 +463,14 @@ public class TaskManageService {
         //rocketmq发送消息的载体
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = new ArrayList<>();
         if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
+            //获取该任务使用的模型信息
+            ModelEntity modelInfo = modelManageService.getModelInfo(new ModelEntity().setId(task.getModelId()));
             if (task.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)){
                 //AI外呼和人工外呼统一处理
                 Integer pageCount = getPageCount(resIdList.size());
                 //获取任务详情res_id、id集合
                 Map<Integer, Long> taskDetailMap = taskDetailByQCStatus.stream().collect(Collectors.toMap(TaskDetailEntity::getResId, TaskDetailEntity::getId));
-                dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, resIdList, task, taskDetailMap, dialBatchQualityCheckRequests);
+                dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, resIdList, task, taskDetailMap,modelInfo.getApiKey(),  dialBatchQualityCheckRequests);
                 //发送MQ消息进行
                 dialBatchQualityAsyncSend(task, dialBatchQualityCheckRequests);
                 return true;

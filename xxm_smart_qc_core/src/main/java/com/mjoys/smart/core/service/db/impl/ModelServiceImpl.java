@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.mjoys.smart.core.entity.ModelEntity;
 import com.mjoys.smart.core.mapper.ModelMapper;
 import com.mjoys.smart.core.service.db.ModelService;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 /**
@@ -15,6 +16,17 @@ import org.springframework.stereotype.Service;
 public class ModelServiceImpl extends ServiceImpl<ModelMapper, ModelEntity>
     implements ModelService {
 
+    @Resource
+    private ModelMapper modelMapper;
+
+    @Override
+    public ModelEntity getModelInfo(ModelEntity modelEntity) {
+        ModelEntity modelInfo = modelMapper.getModelInfo(modelEntity);
+        if (modelInfo == null) {
+            return new ModelEntity();
+        }
+        return modelInfo;
+    }
 }
 
 

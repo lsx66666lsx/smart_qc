@@ -9,5 +9,6 @@ import lombok.experimental.Accessors;
 public class DialBatchQualityCheckRequest {
     private Integer taskId;
     private Long taskDetailId;
+    private String apiKey;
     private DialContentVo dialContentVo;
 }

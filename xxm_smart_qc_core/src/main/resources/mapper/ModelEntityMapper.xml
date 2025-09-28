@@ -4,4 +4,20 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.mjoys.smart.core.mapper.ModelMapper">
 
+    <select id="getModelInfo" resultType="com.mjoys.smart.core.entity.ModelEntity">
+        SELECT * FROM t_qc_model
+        <where>
+            <if test="entity.id != null">
+                id = #{entity.id}
+            </if>
+            <if test="entity.modelName != null and entity.modelName != ''">
+                model_name = #{entity.modelName}
+            </if>
+            <if test="modelType != null">
+                model_type = #{entity.modelType}
+            </if>
+                and is_deleted = 0
+        </where>
+
+    </select>
 </mapper>

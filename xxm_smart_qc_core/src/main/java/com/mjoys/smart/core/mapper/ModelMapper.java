@@ -2,6 +2,7 @@ package com.mjoys.smart.core.mapper;
 
 import com.mjoys.smart.core.entity.ModelEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author EDY
@@ -11,6 +12,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 */
 public interface ModelMapper extends BaseMapper<ModelEntity> {
 
+    ModelEntity getModelInfo(@Param("entity") ModelEntity modelEntity);
 }
 
 

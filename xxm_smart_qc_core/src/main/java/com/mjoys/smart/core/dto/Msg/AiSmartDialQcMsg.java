@@ -7,6 +7,7 @@ import java.util.Map;
 
 @Data
 public class AiSmartDialQcMsg {
+    //追加数据影响的任务id集合
     private List<Integer> aiQcTaskIdAndQCStatus;
 
     private Integer dialId;
