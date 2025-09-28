@@ -145,8 +145,8 @@ public class ModelManageController {
      * @return
      */
     @GetMapping("/getModelIdAndName")
-    public MessageBeanT getModelIdAndName(){
-        List<ModelIdAndNameVO> list = modelManageService.getModelIdAndName();
+    public MessageBeanT getModelIdAndName(@RequestParam(value = "modelType") Integer modelType){
+        List<ModelIdAndNameVO> list = modelManageService.getModelIdAndName(modelType);
         return new MessageBeanT(CodeEnum.SUCCESS.getCode(),"获取模型id和名称列表成功",list,Long.valueOf(list.size()));
     }
 }
