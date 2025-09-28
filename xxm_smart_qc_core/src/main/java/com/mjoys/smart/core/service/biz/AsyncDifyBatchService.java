@@ -26,8 +26,6 @@ public class AsyncDifyBatchService {
     @Value("${dify.addr}")
     private String addr;
 
-    @Value("${dify.dialog_agent_api_key}")
-    private String dialogAgentApiKey;
 
     @Resource(name = "longResttemplate")
     private RestTemplate longResttemplate;
@@ -119,7 +117,7 @@ public class AsyncDifyBatchService {
                             if (batchResult == null|| batchResult.size() == 0){
                                 return;
                             }
-                            //判断每个质检任务详情数据是否执行成功，将执行成功的质检结果进行存储，失败的就更新质检详情任务状态字段
+                            //判断每个质检任务详情数据是否执行成功，将执行成功的质检结果进行存储，失败的就更新质检详情任务状态字段（更新任务详情的状态，保存AI质检结果）
                             taskDetailResultManageService.saveBatchTaskDetailResult(batchResult);
                             concurrentList.addAll(batchResult);
                             log.info("已完成第{}批/共{}批，累计处理任务{}条",
@@ -151,9 +149,7 @@ public class AsyncDifyBatchService {
         // 为每个任务创建异步调用
         List<CompletableFuture<QualityCheckResponse>> futures = taskRecordings.stream()
                 .map(entry -> callWithRetry(
-                        entry.getTaskId(),
-                        entry.getTaskDetailId(),
-                        entry.getDialContentVo().getContent(),
+                        entry,
                         userInfo,
                         timeoutMillis,
                         maxRetries,
@@ -180,9 +176,11 @@ public class AsyncDifyBatchService {
     /**
      * 带重试机制的单个质检调用
      */
-    private CompletableFuture<QualityCheckResponse> callWithRetry(Integer taskId,Long taskDetailId, String recording, String userInfo, long timeoutMillis, int maxRetries, int retryCount) {
-
-        return makeDifyRequest(taskId,taskDetailId, recording, userInfo, timeoutMillis)
+    private CompletableFuture<QualityCheckResponse> callWithRetry(DialBatchQualityCheckRequest request, String userInfo, long timeoutMillis, int maxRetries, int retryCount) {
+        Integer taskId = request.getTaskId();
+        Long taskDetailId = request.getTaskDetailId();
+        String recording = request.getDialContentVo().getContent();
+        return makeDifyRequest(request, userInfo, timeoutMillis)
                 .handle((result, ex) -> {
                     if (result != null && result.isSuccess()) {
                         return CompletableFuture.completedFuture(result);
@@ -191,13 +189,13 @@ public class AsyncDifyBatchService {
                             // 计算延迟时间（指数退避）
                             long delayMs = (long) (1000 * Math.pow(2, retryCount));
                             log.warn("任务详情{} 第 {} 次调用失败，{}ms后重试: {}",
-                                    taskDetailId, retryCount + 1, delayMs,
+                                    request.getTaskDetailId(), retryCount + 1, delayMs,
                                     ex != null ? ex.getMessage() : result.getError());
 
                             // 创建延迟重试的Future
                             CompletableFuture<QualityCheckResponse> retryFuture = new CompletableFuture<>();
                             scheduler.schedule(() -> {
-                                callWithRetry(taskId,taskDetailId, recording, userInfo, timeoutMillis, maxRetries, retryCount + 1)
+                                callWithRetry(request, userInfo, timeoutMillis, maxRetries, retryCount + 1)
                                         .whenComplete((retryResult, retryEx) -> {
                                             if (retryEx != null) {
                                                 retryFuture.completeExceptionally(retryEx);
@@ -225,9 +223,13 @@ public class AsyncDifyBatchService {
      * 执行单个Dify请求
      */
     private CompletableFuture<QualityCheckResponse> makeDifyRequest(
-            Integer taskId,Long taskDetailId, String recording, String userInfo, long timeoutMillis) {
+            DialBatchQualityCheckRequest request, String userInfo, long timeoutMillis) {
         //日志记录线程池的信息
         monitorThreadPool();
+        Integer taskId = request.getTaskId();
+        Long taskDetailId = request.getTaskDetailId();
+        String recording = request.getDialContentVo().getContent();
+        String apiKey = request.getApiKey();
         return CompletableFuture.supplyAsync(() -> {
             try {
                 Map<String, Object> inputs = new HashMap<>();
@@ -235,7 +237,7 @@ public class AsyncDifyBatchService {
                 inputs.put("user_info", userInfo);
                 log.info("任务{}中的任务详情{}的开始调用dify接口进行AI质检",taskId,taskDetailId);
                 // 调用Dify工作流接口
-                List<RuleCheckResult> results = difyUtil.workflow(inputs, "mjoys", dialogAgentApiKey);
+                List<RuleCheckResult> results = difyUtil.workflow(inputs, "mjoys", apiKey);
                 log.info("任务{}中的任务详情{}的质检完成",taskId,taskDetailId);
                 return new QualityCheckResponse(taskId,taskDetailId, recording, results, null, 0);
             } catch (Exception e) {

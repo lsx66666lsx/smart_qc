@@ -20,7 +20,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-
+/**
+ * 对任务详情进行批量AI质检（创建质检任务，开启质检任务，数据追加）
+ */
 @Slf4j
 @Component
 @RocketMQMessageListener(
@@ -62,12 +64,20 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
                     return list;
                 })
                 .thenAccept(resultList -> {
-                    //判断某任务下的任务详情是否还存在未完成或已经失败的数据
-                    Integer taskId = resultList.get(0).getTaskId();
-                    if(taskDetailManageService.getTaskDetailByQCStatus(taskId,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)){
-                        taskManageService.updateTaskById(new TaskDTO().setId(taskId)
-                                .setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_FINISH)
-                                .setAiQcFinishTime(LocalDateTime.now()));
+
+                    if (dialBatchQualityCheckRequests.get(0).getAiQcTaskIdAndQCStatus()!=null&&
+                            dialBatchQualityCheckRequests.get(0).getAiQcTaskIdAndQCStatus().size()>0){
+                        //对追加的任务进行处理(数据追加)
+                        taskManageService.updateBatchTask(dialBatchQualityCheckRequests.get(0).getAiQcTaskIdAndQCStatus(),
+                                BusinessConstants.TaskConstants.TASK_STATUS_FINISH);
+                    }else{
+                        //判断某任务下的任务详情是否还存在未完成或已经失败的数据（新建质检任务和开始质检任务）
+                        Integer taskId = resultList.get(0).getTaskId();
+                        if(taskDetailManageService.getTaskDetailByQCStatus(taskId,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)){
+                            taskManageService.updateTaskById(new TaskDTO().setId(taskId)
+                                    .setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_FINISH)
+                                    .setAiQcFinishTime(LocalDateTime.now()));
+                        }
                     }
                     log.info("累计处理任务{}条", resultList.size());
                 })
