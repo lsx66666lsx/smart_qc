@@ -84,12 +84,20 @@ public class TaskDTO extends PageInfo {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
+
     /**
-     * 质检任务完成时间
+     * AI质检完成时间
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime finishTime;
+    private LocalDateTime aiQcFinishTime;
+
+    /**
+     * 人工质检完成时间
+     */
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime crmQcFinishTime;
 
     public TaskEntity toEntity(){
         TaskEntity taskEntity = new TaskEntity()
@@ -102,7 +110,9 @@ public class TaskDTO extends PageInfo {
                 .setIsAdditional(this.isAdditional)
                 .setCallRange(this.callRange)
                 .setUserId(this.userId)
-                .setCreatedBy(this.createdBy);
+                .setCreatedBy(this.createdBy)
+                .setAiQcFinishTime(this.aiQcFinishTime)
+                .setCrmQcFinishTime(this.crmQcFinishTime);
         return taskEntity;
     }
 }

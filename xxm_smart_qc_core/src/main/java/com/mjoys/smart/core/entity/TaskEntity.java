@@ -104,10 +104,18 @@ public class TaskEntity {
     private LocalDateTime updateTime;
 
     /**
-     * 质检任务完成时间
+     * AI质检完成时间
      */
-    @TableField(value = "finish_time")
+    @TableField(value = "ai_qc_finish_time")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime finishTime;
+    private LocalDateTime aiQcFinishTime;
+
+    /**
+     * 人工质检完成时间
+     */
+    @TableField(value = "crm_qc_finish_time")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime crmQcFinishTime;
 }
