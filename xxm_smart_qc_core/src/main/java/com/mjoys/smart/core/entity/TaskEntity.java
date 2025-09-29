@@ -58,10 +58,16 @@ public class TaskEntity {
     private Integer qcObject;
 
     /**
-     * 质检状态0-未开始,1-进行中,2-已暂停,3-已完成
+     * AI质检状态0-未开始,1-进行中,2-已暂停,3-已完成
      */
-    @TableField(value = "qc_status")
-    private Integer qcStatus;
+    @TableField(value = "ai_qc_status")
+    private Integer aiQcStatus;
+
+    /**
+     * 人工质检状态0-未开始,1-进行中,2-已暂停,3-已完成
+     */
+    @TableField(value = "crm_qc_status")
+    private Integer crmQcStatus;
 
     /**
      * 是否追加数据

@@ -47,9 +47,14 @@ public class TaskDTO extends PageInfo {
     private Integer qcObject;
 
     /**
-     * 质检状态0-未开始,1-进行中,2-已暂停,3-已完成
+     * AI质检状态0-未开始,1-进行中,2-已暂停,3-已完成
      */
-    private Integer qcStatus;
+    private Integer aiQcStatus;
+
+    /**
+     * 人工质检状态0-未开始,1-进行中,2-已暂停,3-已完成
+     */
+    private Integer crmQcStatus;
 
     /**
      * 是否追加数据
@@ -106,7 +111,8 @@ public class TaskDTO extends PageInfo {
                 .setTaskDes(this.taskDes)
                 .setQcType(this.qcType)
                 .setQcObject(this.qcObject)
-                .setQcStatus(this.qcStatus)
+                .setAiQcStatus(this.aiQcStatus)
+                .setCrmQcStatus(this.crmQcStatus)
                 .setIsAdditional(this.isAdditional)
                 .setCallRange(this.callRange)
                 .setUserId(this.userId)
