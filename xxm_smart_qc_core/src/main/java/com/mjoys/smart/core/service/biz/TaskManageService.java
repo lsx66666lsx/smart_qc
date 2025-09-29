@@ -478,10 +478,11 @@ public class TaskManageService {
         TaskEntity task = taskService.getById(taskId);
         List<TaskDetailEntity> taskDetailByQCStatus = taskDetailService.getTaskDetailByQCStatus(taskId, BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH);
         List<Integer> resIdList = taskDetailByQCStatus.stream().map(taskDetailEntity -> taskDetailEntity.getResId()).collect(Collectors.toList());
-        redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).setIfExists(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
+
         //rocketmq发送消息的载体
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = new ArrayList<>();
         if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
+            redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).setIfExists(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
             //获取该任务使用的模型信息
             ModelEntity modelInfo = modelManageService.getModelInfo(new ModelEntity().setId(task.getModelId()));
             if (task.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)){
@@ -496,7 +497,9 @@ public class TaskManageService {
             }else if (task.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)){
                 //TODO根据taskDetailIds批量获取人工外呼录音文本(人工外呼录音文本)
             }
+
         }else if (task.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)){
+            redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).setIfExists(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING);
             //人工质检，对于AI外呼和人工外呼不需要进行操作
             if (!task.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)){
                 return true;
