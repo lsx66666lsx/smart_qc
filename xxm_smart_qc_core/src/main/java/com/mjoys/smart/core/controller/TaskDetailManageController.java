@@ -8,9 +8,11 @@ import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.dto.TaskDetailResultDTO;
 import com.mjoys.smart.core.dto.request.TaskDetailResultRequest;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
+import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.RecordAnalyManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailResultManageService;
+import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
@@ -37,6 +39,9 @@ public class TaskDetailManageController {
 
     @Autowired
     private TaskDetailResultManageService taskDetailResultManageService;
+    @Autowired
+    private TaskManageService taskManageService;
+
     /**
      * 分页查询任务详情列表
      * @param taskDetailDTO
@@ -97,6 +102,11 @@ public class TaskDetailManageController {
         if( taskDetail== null|| taskDetail.getQcAiStatus().equals(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)){
             log.error("该任务详情已完成，不可重试");
             return MessageBeanT.fail("该任务详情已完成，不可重试");
+        }
+        TaskEntity taskById = taskManageService.getTaskById(taskDetail.getTaskId());
+        if (taskById == null|| taskById.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP)){
+            log.error("暂停的质检任务不支持进行重试操作");
+            return MessageBeanT.fail("暂停的质检任务不支持进行重试操作");
         }
         //TODO 等通用底座完成，修改用户信息
         log.info("{}对任务{}中的任务详情{}进行重试操作","admin",taskDetail.getTaskId(),taskDetail.getId());
