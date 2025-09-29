@@ -98,7 +98,7 @@ public class RecordAnalyListener implements RocketMQListener<String> {
                 @Override
                 public void onSuccess(SendResult sendResult) {
                     //发送成功后证明该任务进行AI质检
-                    task.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
+                    task.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
                     taskService.saveOrUpdate(task);
                     log.info("发送质检任务{}任务详情{}消息成功", recordAnalyEntity.getTaskId(), recordAnalyEntity.getTaskDetailId());
                 }

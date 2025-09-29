@@ -78,7 +78,7 @@ public class TaskManageService {
     private TaskDetailService taskDetailService;
 
     @Autowired
-    private ModelManageService modelManageService;
+    private ModelService modelService;
 
     @Autowired
     private TaskDetailResultManageService taskDetailResultManageService;
@@ -203,7 +203,7 @@ public class TaskManageService {
         List<TaskQueryVO> taskQueryVOList =  records.stream().map(taskEntity -> {
             TaskQueryVO taskQueryVO = new TaskQueryVO();
             //获取模型名称
-            String modelNameById = modelManageService.getModelNameById(taskEntity.getModelId());
+            String name = modelService.getModelInfo(new ModelEntity().setId(taskEntity.getModelId())).getModelName();
 
             Integer qcedCount = 0;
             Integer totalCount = 0;
@@ -241,7 +241,7 @@ public class TaskManageService {
             List<UacUserSmartVo> uacUserSmartVos = fieldMetadataFeignClient.queryAllUsers(BusinessConstants.SecurityConstants.FROM_IN);
             taskQueryVO.setUserName(uacUserSmartVos.stream().filter(uacUserSmartVo -> uacUserSmartVo.getUserId().equals(taskEntity.getUserId())).findFirst().map(UacUserSmartVo::getUsername).orElse(""));
             BeanUtil.copyProperties(taskEntity, taskQueryVO);
-            taskQueryVO.setModelName(modelNameById);
+            taskQueryVO.setModelName(name);
             taskQueryVO.setQcedCount(qcedCount);
             taskQueryVO.setTotalCount(totalCount);
 
@@ -330,7 +330,7 @@ public class TaskManageService {
             return true;
         }
         //获取AI质检模型的APIKEY
-        ModelEntity modelInfo = modelManageService.getModelInfo(new ModelEntity().setId(taskEntity.getModelId()));
+        ModelEntity modelInfo = modelService.getModelInfo(new ModelEntity().setId(taskEntity.getModelId()));
         //获取话单id集合（后续用来获取每个话单对应的录音文本）
         List<Integer> dialIdList = dialResultVos.stream().map(dialResultVo -> dialResultVo.getId()).collect(Collectors.toList());
         //获取任务详情res_id、id集合
@@ -486,7 +486,7 @@ public class TaskManageService {
         if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
             redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).setIfExists(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
             //获取该任务使用的模型信息
-            ModelEntity modelInfo = modelManageService.getModelInfo(new ModelEntity().setId(task.getModelId()));
+            ModelEntity modelInfo = modelService.getModelInfo(new ModelEntity().setId(task.getModelId()));
             if (task.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)){
                 //AI外呼和人工外呼统一处理
                 Integer pageCount = getPageCount(resIdList.size());

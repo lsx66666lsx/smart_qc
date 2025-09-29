@@ -27,9 +27,6 @@ public class RecordAnalyManageService {
     private RecordAnalyService recordAnalyService;
 
     @Resource
-    private TaskDetailManageService taskDetailManageService;
-
-    @Resource
     private TaskDetailService taskDetailService;
 
     public List<RecordAnalyEntity> getRecordByDetailId(List<Long> taskDetailList) {

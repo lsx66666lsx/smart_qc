@@ -146,13 +146,19 @@ public class TaskManageController {
             log.error("任务不存在");
             return MessageBeanT.fail("任务不存在");
         }
-        if (!taskById.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_STOP)){
-            log.error("任务未暂停");
-            return MessageBeanT.fail("任务未暂停");
-        }
-        if (taskById.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_FINISH)){
-            log.error("任务已完成,无需暂停");
-            return MessageBeanT.fail("任务已完成,无需暂停");
+        if (taskById.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
+            if (!taskById.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP)){
+                log.error("任务未暂停");
+                return MessageBeanT.fail("任务未暂停");
+            }
+        }else if (taskById.getQcType().equals(BusinessConstants.TaskConstants.MANUAL_QC_TYPE)){
+            if (!taskById.getQcObject().equals(BusinessConstants.TaskConstants.UPLOAD_QC_Object)){
+                log.error("人工质检只支持对手动上传录音对象进行暂停");
+                return MessageBeanT.fail("人工质检只支持对手动上传录音对象进行暂停");
+            }else if (taskById.getQcObject().equals(BusinessConstants.TaskConstants.UPLOAD_QC_Object)&& !taskById.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_STOP)){
+                log.error("任务未暂停");
+                return MessageBeanT.fail("任务未暂停");
+            }
         }
         //TODO 获取当前登录用户
         log.info("开始启动id为{}的任务", taskId);

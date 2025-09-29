@@ -12,6 +12,7 @@ import com.mjoys.smart.core.entity.*;
 import com.mjoys.smart.core.service.db.RecordAnalyService;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
+import com.mjoys.smart.core.service.db.TaskService;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.entity.DialFilePathVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
@@ -51,7 +52,7 @@ public class TaskDetailManageService {
     @Autowired
     private ModelManageService modelManageService;
     @Resource
-    private TaskManageService taskManageService;
+    private TaskService taskService;
 
     public Page<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
         Page<TaskDetailVO> taskDetailVO = taskDetailService.getTaskDetailList(taskDetailDTO);
@@ -220,7 +221,7 @@ public class TaskDetailManageService {
         HashMap<Integer, Long> map = new HashMap<>();
         map.put(taskDetail.getTaskId(), taskDetail.getId());
         //从任务详情中获取任务id，获取对应的任务信息，
-        TaskEntity taskById = taskManageService.getTaskById(taskDetail.getTaskId());
+        TaskEntity taskById = taskService.getById(taskDetail.getTaskId());
         //根据任务信息中的模型id获取模型信息中的apikey
         String apiKey = modelManageService.getModelNameById(taskById.getModelId());
         AiSmartDialQcMsg aiSmartQcMsg = new AiSmartDialQcMsg();

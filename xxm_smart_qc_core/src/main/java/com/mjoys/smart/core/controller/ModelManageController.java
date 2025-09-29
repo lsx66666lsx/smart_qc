@@ -78,10 +78,7 @@ public class ModelManageController {
         List<TaskEntity> taskInfo = taskManageService.getTaskInfo(new TaskDTO().setModelId(id));
         if (taskInfo.size() > 0){
             for (TaskEntity taskEntity : taskInfo){
-                if ((taskEntity.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING)
-                        || taskEntity.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_WAIT))
-                        || (taskEntity.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING)
-                        || taskEntity.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_WAIT))) {
+                if(!taskEntity.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_FINISH)){
                     log.error("模型正在被使用，请先停止该模型下的质检任务");
                     return MessageBeanT.fail("模型正在被使用，请先停止该模型下的质检任务");
                 }
