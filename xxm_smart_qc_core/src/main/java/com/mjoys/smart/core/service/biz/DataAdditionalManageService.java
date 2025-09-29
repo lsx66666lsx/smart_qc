@@ -76,8 +76,8 @@ public class DataAdditionalManageService {
                     .setIsManualModified(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY)
                     .setQcType(task.getQcType())
                     .setQcObject(BusinessConstants.TaskConstants.AI_QC_Object);
-            //如果任务类型是AI质检，则将任务id添加质检任务集合中
-            if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
+            //如果任务类型是AI质检并且任务未暂停，则将任务id添加质检任务集合中
+            if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)&&!task.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP)){
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING);
                 aiQcTaskList.add(task);
                 //如果任务是质检完成，则将任务id添加质检任务集合中（因为新增该数据后，任务会转化为进行中）
