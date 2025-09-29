@@ -69,14 +69,14 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
                             dialBatchQualityCheckRequests.get(0).getAiQcTaskIdAndQCStatus().size()>0){
                         //对追加的任务进行处理(数据追加)
                         taskManageService.updateBatchTask(dialBatchQualityCheckRequests.get(0).getAiQcTaskIdAndQCStatus(),
-                                BusinessConstants.TaskConstants.TASK_STATUS_FINISH,
+                                BusinessConstants.TaskConstants.AI_TASK_STATUS_FINISH,
                                 LocalDateTime.now());
                     }else{
                         //判断某任务下的任务详情是否还存在未完成或已经失败的数据（新建质检任务和开始质检任务）
                         Integer taskId = resultList.get(0).getTaskId();
                         if(taskDetailManageService.getTaskDetailByQCStatus(taskId,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)){
                             taskManageService.updateTaskById(new TaskDTO().setId(taskId)
-                                    .setAiQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_FINISH)
+                                    .setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_FINISH)
                                     .setAiQcFinishTime(LocalDateTime.now()));
                         }
                     }

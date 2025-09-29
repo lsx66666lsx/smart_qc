@@ -81,7 +81,7 @@ public class DataAdditionalManageService {
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING);
                 aiQcTaskList.add(task);
                 //如果任务是质检完成，则将任务id添加质检任务集合中（因为新增该数据后，任务会转化为进行中）
-                if (task.getAiQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_FINISH)){
+                if (task.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_FINISH)){
                     aiQcTaskIdAndQCStatus.add(task.getId());
                 }
             }
@@ -95,7 +95,7 @@ public class DataAdditionalManageService {
         //将符合条件的任务生成对应的任务详情并存储到数据库中
         Boolean saveBatch =taskDetailManageService.saveBatch(taskDetailList);
         //批量更新任务状态并清除完成时间
-        taskManageService.updateBatchTask(aiQcTaskIdAndQCStatus,BusinessConstants.TaskConstants.TASK_STATUS_RUNNING, null);
+        taskManageService.updateBatchTask(aiQcTaskIdAndQCStatus,BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING, null);
 
         //获取AI外呼内容
         DialContentVo dialContentVo = fieldMetadataFeignClient.queryAiDialContent(dialId, BusinessConstants.SecurityConstants.FROM_IN);
