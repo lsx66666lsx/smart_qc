@@ -140,9 +140,10 @@ public class TaskManageService {
         return taskService.getById(id);
     }
 
-    public boolean stopTask(Integer id) {
+    public boolean stopTask(Integer id, Integer qcType) {
         boolean update = taskService.lambdaUpdate()
-                .set(TaskEntity::getQcStatus, BusinessConstants.TaskConstants.TASK_STATUS_STOP)
+                .set(qcType.equals(BusinessConstants.TaskConstants.AI_QC_TYPE), TaskEntity::getAiQcStatus, BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP)
+                .set(qcType.equals(BusinessConstants.TaskConstants.MANUAL_QC_TYPE), TaskEntity::getCrmQcStatus, BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_STOP)
                 .eq(TaskEntity::getId, id).update();
 
         TaskEntity task = taskService.getById(id);
@@ -187,7 +188,8 @@ public class TaskManageService {
                 .like(taskQueryDTO.getId() != null, TaskEntity::getId, taskQueryDTO.getId())
                 .like(StringUtils.isNotBlank(taskQueryDTO.getTaskDes()), TaskEntity::getTaskDes, taskQueryDTO.getTaskDes())
                 .like(StringUtils.isNotBlank(taskQueryDTO.getTaskName()),TaskEntity::getTaskName, taskQueryDTO.getTaskName())
-                .eq(taskQueryDTO.getQcStatus() != null, TaskEntity::getQcStatus, taskQueryDTO.getQcStatus())
+                .eq(taskQueryDTO.getAiQcStatus() != null, TaskEntity::getAiQcStatus, taskQueryDTO.getAiQcStatus())
+                .eq(taskQueryDTO.getCrmQcStatus() != null, TaskEntity::getCrmQcStatus, taskQueryDTO.getCrmQcStatus())
                 .eq(taskQueryDTO.getUserId() != null, TaskEntity::getUserId, taskQueryDTO.getUserId())
                 .eq(taskQueryDTO.getModelId() != null, TaskEntity::getModelId, taskQueryDTO.getModelId())
                 .eq(TaskEntity::getQcType, taskQueryDTO.getQcType());
@@ -261,7 +263,7 @@ public class TaskManageService {
         LocalDateTime endTime = today.atTime(23, 59, 59);
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
                 .eq(TaskEntity::getUserId, userId)
-                .in(TaskEntity::getQcStatus, 0,1)
+                .in(TaskEntity::getCrmQcStatus, 0,1)
                 .ge(TaskEntity::getCreateTime, startTime)
                 .le(TaskEntity::getCreateTime, endTime);
         return taskService.list(queryWrapper);
@@ -275,7 +277,7 @@ public class TaskManageService {
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
                 .eq(TaskEntity::getUserId, userId)
                 .eq(TaskEntity::getQcType, todayQueryDTO.getQcType())
-                .in(TaskEntity::getQcStatus, 0,1)
+                .in(TaskEntity::getCrmQcStatus, 0,1)
                 .ge(TaskEntity::getCreateTime, startTime)
                 .le(TaskEntity::getCreateTime, endTime);
         return taskService.page(page, queryWrapper).getRecords();
@@ -287,7 +289,7 @@ public class TaskManageService {
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
                 .eq(TaskEntity::getUserId, userId)
                 .like(workbenchQueryDTO.getTaskName() != null,TaskEntity::getTaskName, workbenchQueryDTO.getTaskName())
-                .in(TaskEntity::getQcStatus, workbenchQueryDTO.getTaskType());
+                .in(TaskEntity::getCrmQcStatus, workbenchQueryDTO.getTaskType());
 
         return taskService.page(page, queryWrapper).getRecords();
     }

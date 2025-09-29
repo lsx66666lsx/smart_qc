@@ -84,9 +84,13 @@ public class TaskManageController {
             log.error("任务不存在");
             return MessageBeanT.fail("任务不存在");
         }
-        if(task.getQcStatus() == 1){
-            log.error("任务正在执行中,请先将任务暂停");
-            return MessageBeanT.fail("任务正在执行中，请先将任务暂停");
+        if(task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE) && task.getAiQcStatus() == BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING){
+            log.error("任务正在AI质检中,请先将任务暂停");
+            return MessageBeanT.fail("任务正在AI质检中，请先将任务暂停");
+        }
+        if(task.getQcType().equals(BusinessConstants.TaskConstants.MANUAL_QC_TYPE) && task.getCrmQcStatus() == BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING){
+            log.error("任务正在人工质检中,请先将任务暂停");
+            return MessageBeanT.fail("任务正在人工质检中，请先将任务暂停");
         }
         // TODO 获取当前登录用户
         log.info("开始删除id为{}的任务", id);
@@ -108,17 +112,26 @@ public class TaskManageController {
             log.error("任务不存在");
             return MessageBeanT.fail("任务不存在");
         }
-        if (taskById.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_FINISH)){
+        Integer qcType = taskById.getQcType();
+        if (taskById.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_FINISH)){
             log.error("任务已完成，无需暂停");
             return MessageBeanT.success("任务已完成，无需暂停");
         }
-        if (taskById.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_STOP)){
-            log.error("任务已暂停");
-            return MessageBeanT.success("任务已暂停");
+        if (qcType.equals(BusinessConstants.TaskConstants.AI_QC_TYPE) && taskById.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP)){
+            log.error("AI质检任务已暂停");
+            return MessageBeanT.success("AI质检任务已暂停");
+        }
+        if(qcType.equals(BusinessConstants.TaskConstants.MANUAL_QC_TYPE) && taskById.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_STOP)){
+            log.error("人工质检任务已暂停");
+            return MessageBeanT.success("人工质检任务已暂停");
+        }
+        if(qcType.equals(BusinessConstants.TaskConstants.MANUAL_QC_TYPE) && (taskById.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object)) || taskById.getQcObject().equals(BusinessConstants.TaskConstants.MANUAL_QC_Object)){
+            log.error("该质检对象的人工质检任务不允许暂停");
+            return MessageBeanT.fail("该质检对象的人工质检任务不允许暂停");
         }
         //TODO 获取当前登录用户
         log.info("开始暂停id为{}的任务", id);
-        boolean result = taskManageService.stopTask(id);
+        boolean result = taskManageService.stopTask(id, qcType);
         log.info("用户：{} 对id为{}的任务暂停{}", "admin", id, result?"成功":"失败");
         return  result? MessageBeanT.success("暂停任务成功") : MessageBeanT.fail("暂停任务失败");
     }
