@@ -285,7 +285,8 @@ public class TaskManageService {
     public Boolean addDialTask(TaskDTO taskDTO, List<ConditionGroup> conditionGroups , String whereSql,Integer count) {
         //TODO 待通用底座实现，添加用户信息
         TaskEntity taskEntity = taskDTO.toEntity()
-                .setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_WAIT)
+                .setAiQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_WAIT)
+                .setCrmQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_WAIT)
                 .setUserId(taskDTO.getUserId())
                 .setCreatedBy("admin");
         taskService.save(taskEntity);
@@ -310,7 +311,8 @@ public class TaskManageService {
         taskDetailService.saveBatch(taskDetailList);
         //如果是人工质检，直接返回。
         if (taskEntity.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)){
-            taskEntity.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
+            taskEntity.setAiQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
+            taskEntity.setCrmQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
             taskService.saveOrUpdate(taskEntity);
             return true;
         }
@@ -338,7 +340,8 @@ public class TaskManageService {
     public Boolean addUploadTask(TaskDTO taskDTO, List<String> filePathList) {
         //手动上传录音不支持追加数据
         TaskEntity taskEntity = taskDTO.toEntity()
-                .setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_WAIT)
+                .setAiQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_WAIT)
+                .setCrmQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_WAIT)
                 .setUserId(taskDTO.getUserId())
                 .setIsAdditional(BusinessConstants.TaskConstants.isNotAdditional)
                 .setCreatedBy("admin");
@@ -435,7 +438,7 @@ public class TaskManageService {
         RBucket<Integer> bucket = redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId);
         Integer taskQCStatus = bucket.get();
         if (taskQCStatus == null){
-            Integer qcStatus = taskService.getById(taskId).getQcStatus();
+            Integer qcStatus = taskService.getById(taskId).getAiQcStatus();
             redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).
                     set(qcStatus,
                     BusinessConstants.TaskConstants.TASK_START_STOP_HOUR_TIME,
@@ -501,7 +504,8 @@ public class TaskManageService {
         rocketMQTemplate.asyncSend(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, compress, new SendCallback() {
             @Override
             public void onSuccess(SendResult sendResult) {
-                task.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
+                task.setAiQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
+                task.setCrmQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
                 taskService.saveOrUpdate(task);
                 redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + task.getId()).
                         set(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING,
@@ -521,7 +525,7 @@ public class TaskManageService {
         rocketMQTemplate.asyncSend(RocketmqConstant.RECORD_BATCH_ANALY_TOPIC,recordAnalyEntities,new SendCallback() {
             @Override
             public void onSuccess(SendResult sendResult) {
-                task.setQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
+                task.setCrmQcStatus(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
                 taskService.saveOrUpdate(task);
                 log.info("任务{}向{}发送消息成功",task.getId(),RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
             }

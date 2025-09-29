@@ -89,17 +89,11 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
 
         log.info("任务详情：{}进行AI质检完成",taskDetailId);
         taskDetailResultManageService.updateQcResult(map, ruleCheckResults);
-        //删除数据追加操作
-        //将原先任务完成因数据追加后改为进行中的数据，重新改为已完成
-//        if (aiSmartQcMsg.getAiQcTaskIdAndQCStatus() != null&& aiSmartQcMsg.getAiQcTaskIdAndQCStatus().size() > 0){
-//            taskManageService.updateBatchTask(aiSmartQcMsg.getAiQcTaskIdAndQCStatus(), BusinessConstants.TaskConstants.TASK_STATUS_FINISH);
-//        }else
-
         if (taskDetailManageService.getTaskDetailByQCStatus(taskId, BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)) {
             //单个数据质检完成后，判断任务是否需要修改状态
             //针对重试的任务详情质检后，判断任务是否全部完成质检，并修改状态
             taskManageService.updateTaskById(new TaskDTO().setId(taskId)
-                    .setQcStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)
+                    .setAiQcStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)
                     .setAiQcFinishTime(LocalDateTime.now()));
         }
         log.info("DialQualityCheckListener处理完成接收到的AI质检数据:{}", System.currentTimeMillis());
