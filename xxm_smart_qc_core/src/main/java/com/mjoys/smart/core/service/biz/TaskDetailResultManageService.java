@@ -187,8 +187,14 @@ public class TaskDetailResultManageService {
         String ruleCodes = list.stream()
                 .map(TaskDetailResultEntity::getRuleCode)
                 .collect(Collectors.joining("、"));
-        //更新质检总结、是否人工修改
+        //更新质检总结、是否人工修改、触发质检规则
         taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment, ruleCodes);
+
+        int taskId = list.get(0).getTaskId();
+        //如果质检任务对应的所有任务详情都质检完成，则更新任务人工质检状态为已完成，并保存完成时间
+        if(!taskDetailManageService.isAllTaskDetailManualFinished(taskId, list.get(0).getTaskDetailId())) {
+            taskService.updateTaskById(new TaskDTO().setId(taskId).setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_FINISH).setCrmQcFinishTime(LocalDateTime.now()));
+        }
         return taskDetailResultService.saveBatch(list);
     }
 
