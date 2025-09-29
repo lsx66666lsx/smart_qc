@@ -226,7 +226,7 @@ public class TaskManageController {
             log.error("新建质检任务{}失败",taskDTO.getTaskName());
             return MessageBeanT.fail("新建质检任务失败");
         }
-        log.error("新建质检任务{}成功",taskDTO.getTaskName());
+        log.info("新建质检任务{}成功",taskDTO.getTaskName());
         return MessageBeanT.success();
     }
     /**

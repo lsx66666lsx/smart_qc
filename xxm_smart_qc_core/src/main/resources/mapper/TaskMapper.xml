@@ -28,11 +28,17 @@
             <if test="taskDTO.isAdditional != null">
                 is_additional = #{taskDTO.isAdditional},
             </if>
-            <if test="taskDTO.qcStatus != null">
-                qc_status = #{taskDTO.qcStatus},
+            <if test="taskDTO.aiQcStatus != null">
+                ai_qc_status = #{taskDTO.aiQcStatus},
             </if>
-            <if test="taskDTO.finishTime != null">
-                finish_time = #{taskDTO.finishTime},
+            <if test="taskDTO.crmQcStatus != null">
+                crm_qc_status = #{taskDTO.crmQcStatus},
+            </if>
+            <if test="taskDTO.aiQcFinishTime != null">
+                ai_qc_finish_time = #{taskDTO.aiQcFinishTime},
+            </if>
+            <if test="taskDTO.crmQcFinishTime != null">
+                crm_qc_finish_time = #{taskDTO.crmQcFinishTime},
             </if>
             update_time = NOW()
         </set>
@@ -60,8 +66,11 @@
         <if test="taskDTO.isAdditional != null">
             and is_additional = #{taskDTO.isAdditional}
         </if>
-        <if test="taskDTO.qcStatus != null">
-            and qc_status = #{taskDTO.qcStatus}
+        <if test="taskDTO.aiQcStatus != null">
+            ai_qc_status = #{taskDTO.aiQcStatus},
+        </if>
+        <if test="taskDTO.crmQcStatus != null">
+            crm_qc_status = #{taskDTO.crmQcStatus},
         </if>
     </select>
 </mapper>

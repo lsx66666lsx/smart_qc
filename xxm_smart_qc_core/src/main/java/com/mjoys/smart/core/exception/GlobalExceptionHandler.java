@@ -3,6 +3,7 @@ package com.mjoys.smart.core.exception;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.exception.BusinessException;
+import feign.FeignException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -72,6 +73,17 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<String> handleMaxSizeException(MaxUploadSizeExceededException exc) {
         return ResponseEntity.status(400).body("上传文件大小超出限制，请上传小于10MB的文件。");
+    }
+
+    @ExceptionHandler(FeignException.class)
+    public ResponseEntity<String> handleFeignException(FeignException ex) {
+        log.error("Feign调用异常: {}", ex.getMessage());
+        if (ex instanceof FeignException.NotFound) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body("服务调用失败：请求的服务未找到");
+        }
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body("服务调用失败，请稍后重试");
     }
     // 兜底处理所有未捕获异常
     @ExceptionHandler(Exception.class)

@@ -11,4 +11,4 @@ ALTER TABLE `t_qc_task`
     ADD `crm_qc_status` tinyint NOT NULL COMMENT '人工质检状态0-未开始，1-进行中，2-已暂停,3-已完成' AFTER `ai_qc_status`;
 ALTER TABLE `t_qc_task_detail`
     ADD COLUMN `ai_qc_finish_time` datetime DEFAULT NULL COMMENT 'AI质检完成时间',
-    ADD COLUMN `manual_qc_finish_time` datetime DEFAULT NULL COMMENT '人工质检完成时间';
+    ADD COLUMN `crm_qc_finish_time` datetime DEFAULT NULL COMMENT '人工质检完成时间';
