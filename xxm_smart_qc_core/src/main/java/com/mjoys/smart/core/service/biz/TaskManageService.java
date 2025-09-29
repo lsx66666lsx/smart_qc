@@ -144,8 +144,19 @@ public class TaskManageService {
         boolean update = taskService.lambdaUpdate()
                 .set(TaskEntity::getQcStatus, BusinessConstants.TaskConstants.TASK_STATUS_STOP)
                 .eq(TaskEntity::getId, id).update();
+
+        TaskEntity task = taskService.getById(id);
+        Integer taskQCStatus;
+        if (task.getQcType()==BusinessConstants.TaskConstants.AI_QC_TYPE){
+            taskQCStatus=BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP;
+        }else if (task.getQcType()==BusinessConstants.TaskConstants.MANUAL_QC_TYPE
+                &&task.getQcObject()==BusinessConstants.TaskConstants.UPLOAD_QC_Object){
+            taskQCStatus=BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_STOP;
+        }else {
+            taskQCStatus=task.getCrmQcStatus();
+        }
         redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP+ id)
-                .set(BusinessConstants.TaskConstants.TASK_STATUS_STOP,
+                .set(taskQCStatus,
                         BusinessConstants.TaskConstants.TASK_START_STOP_HOUR_TIME,
                         TimeUnit.HOURS);
         return update;
@@ -437,15 +448,20 @@ public class TaskManageService {
     public Boolean taskStartStop(Integer taskId) {
         RBucket<Integer> bucket = redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId);
         Integer taskQCStatus = bucket.get();
+        TaskEntity task = taskService.getById(taskId);
         if (taskQCStatus == null){
-            Integer qcStatus = taskService.getById(taskId).getAiQcStatus();
+            Integer qcStatus = task.getAiQcStatus();
             redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).
                     set(qcStatus,
                     BusinessConstants.TaskConstants.TASK_START_STOP_HOUR_TIME,
                     TimeUnit.HOURS);
             taskQCStatus=qcStatus;
         }
-        if (taskQCStatus.equals(BusinessConstants.TaskConstants.TASK_STATUS_STOP)){
+        if (task.getQcType()==BusinessConstants.TaskConstants.AI_QC_TYPE&&taskQCStatus==BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP){
+            return false;
+        }else if (task.getQcType()==BusinessConstants.TaskConstants.MANUAL_QC_TYPE
+                &&taskQCStatus==BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_STOP
+                &&task.getQcObject()==BusinessConstants.TaskConstants.UPLOAD_QC_Object){
             return false;
         }
         return true;
