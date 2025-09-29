@@ -100,7 +100,8 @@ public class TaskDetailResultManageService {
                     taskDetailResultEntities.add(taskDetailResultEntity);
                 }
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)
-                        .setTriggerQualityRule(triggerQualityRule);
+                        .setTriggerQualityRule(triggerQualityRule)
+                        .setAiQcFinishTime(LocalDateTime.now());
                 listSuccess.add(taskDetailEntity);
             }else{
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL);

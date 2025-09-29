@@ -5,9 +5,11 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
+import com.mjoys.smart.core.entity.ModelEntity;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.AsyncAsrBatchService;
+import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.entity.AsrRecordAnalyResponse;
 import com.mjoys.smart.entity.DialContentVo;
@@ -17,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
 import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Component;
 
@@ -41,6 +44,9 @@ public class RecordBatchAnalyListener implements RocketMQListener<String> {
 
     @Resource
     private TaskManageService taskManageService;
+    @Autowired
+    private ModelManageService modelManageService;
+
     @Override
     public void onMessage(String message) {
         log.info("RecordBatchAnalyListener收到ASR的数据信息msg:{}", message);
@@ -72,9 +78,12 @@ public class RecordBatchAnalyListener implements RocketMQListener<String> {
                         DialBatchQualityCheckRequest dialBatchQualityCheckRequest = new DialBatchQualityCheckRequest();
                         DialContentVo dialContentVo = new DialContentVo();
                         dialContentVo.setContent(entity.getRecording());
+                        TaskEntity taskById = taskManageService.getTaskById(taskId);
+                        ModelEntity modelInfo = modelManageService.getModelInfo(new ModelEntity().setId(taskById.getModelId()));
                         dialBatchQualityCheckRequest.setTaskId(entity.getTaskId())
                                 .setTaskDetailId(entity.getTaskDetailId())
-                                .setDialContentVo(dialContentVo);
+                                .setDialContentVo(dialContentVo)
+                                .setApiKey(modelInfo.getApiKey());
                         return dialBatchQualityCheckRequest;
                     }).collect(Collectors.toList());
                     if (checkRequests.size() == 0){

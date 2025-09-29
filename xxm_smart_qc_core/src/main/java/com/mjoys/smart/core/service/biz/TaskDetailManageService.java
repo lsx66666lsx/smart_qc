@@ -131,7 +131,8 @@ public class TaskDetailManageService {
                         .setId(entry.getValue())
                         .setTaskId(entry.getKey())
                         .setQcAiStatus(qcAiStatus)
-                        .setTriggerQualityRule(triggerQualityRule))
+                        .setTriggerQualityRule(triggerQualityRule)
+                        .setAiQcFinishTime(LocalDateTime.now()))
                 .collect(Collectors.toList());
         boolean success = taskDetailService.updateBatchById(taskDetailList);
         return success;
