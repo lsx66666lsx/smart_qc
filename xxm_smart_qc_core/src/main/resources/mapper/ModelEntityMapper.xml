@@ -13,7 +13,7 @@
             <if test="entity.modelName != null and entity.modelName != ''">
                 model_name = #{entity.modelName}
             </if>
-            <if test="modelType != null">
+            <if test="entity.modelType != null">
                 model_type = #{entity.modelType}
             </if>
                 and is_deleted = 0
