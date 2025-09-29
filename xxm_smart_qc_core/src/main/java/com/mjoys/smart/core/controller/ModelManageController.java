@@ -71,18 +71,21 @@ public class ModelManageController {
             log.error("系统内置模型，不允许删除");
             return MessageBeanT.fail("系统内置模型，不允许删除");
         }
+        if(!modelManageService.getModelById(id)){
+            log.error("模型不存在");
+            return MessageBeanT.fail("模型不存在");
+        }
         List<TaskEntity> taskInfo = taskManageService.getTaskInfo(new TaskDTO().setModelId(id));
         if (taskInfo.size() > 0){
             for (TaskEntity taskEntity : taskInfo){
-                if(taskEntity.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_RUNNING)){
+                if ((taskEntity.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING)
+                        || taskEntity.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_WAIT))
+                        || (taskEntity.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING)
+                        || taskEntity.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_WAIT))) {
                     log.error("模型正在被使用，请先停止该模型下的质检任务");
                     return MessageBeanT.fail("模型正在被使用，请先停止该模型下的质检任务");
                 }
             }
-        }
-        if(!modelManageService.getModelById(id)){
-            log.error("模型不存在");
-            return MessageBeanT.fail("模型不存在");
         }
         log.info("开始删除id为{}的模型", id);
         boolean result = modelManageService.deleteModelById(id);
