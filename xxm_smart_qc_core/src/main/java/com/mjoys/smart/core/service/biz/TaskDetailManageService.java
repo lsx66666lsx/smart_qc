@@ -125,12 +125,13 @@ public class TaskDetailManageService {
      * @param map
      * @return
      */
-    public Boolean updateBatchTaskDetailAdditional(Map<Integer, Long> map, Integer qcAiStatus) {
+    public Boolean updateBatchTaskDetailAdditional(Map<Integer, Long> map, Integer qcAiStatus,String triggerQualityRule) {
         List<TaskDetailEntity> taskDetailList = map.entrySet().stream()
                 .map(entry -> new TaskDetailEntity()
                         .setId(entry.getValue())
                         .setTaskId(entry.getKey())
-                        .setQcAiStatus(qcAiStatus))
+                        .setQcAiStatus(qcAiStatus)
+                        .setTriggerQualityRule(triggerQualityRule))
                 .collect(Collectors.toList());
         boolean success = taskDetailService.updateBatchById(taskDetailList);
         return success;
@@ -139,7 +140,6 @@ public class TaskDetailManageService {
     /**
      * 针对数据追加的任务详情处理
      * qcAiStatus=1,map的任务详情执行失败，qcAiStatus=2，map的任务详情执行成功
-     *
      * @param
      * @return
      */

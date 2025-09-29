@@ -11,8 +11,8 @@ import com.mjoys.smart.core.dto.TaskDetailResultDTO;
 import com.mjoys.smart.core.entity.RuleEntity;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskDetailResultEntity;
-import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
+import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.service.db.TaskService;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.entity.QualityCheckResponse;
@@ -44,21 +44,24 @@ public class TaskDetailResultManageService {
 
     @Autowired
     private RuleManageService ruleManageService;
+    @Autowired
+    private TaskDetailService taskDetailService;
 
     /**
-     * 对于数据追加的质检结果，更新质检状态、保存质检结果
+     * 对于数据重试的质检结果，更新质检状态、保存质检结果
      * @param map 数据追加符合的任务id对应的任务详情id
      * @param ruleCheckResults 数据追加的质检结果集合
      * @return
      */
     @Transactional(rollbackFor = Exception.class)
     public Boolean updateQcResult(Map<Integer, Long> map, List<RuleCheckResult> ruleCheckResults) {
-        Boolean result=taskDetailManageService.updateBatchTaskDetailAdditional(map,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH);
+        String triggerQualityRule = this.saveBatchTaskDetailResult(map, ruleCheckResults);
+        Boolean result=taskDetailManageService.updateBatchTaskDetailAdditional(map,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH,triggerQualityRule);
         if (!result) {
             throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新任务详情失败");
         }
-        Boolean result1=this.saveBatchTaskDetailResult(map, ruleCheckResults);
-        return result&&result1;
+
+        return result;
     }
 
     /**
@@ -69,14 +72,21 @@ public class TaskDetailResultManageService {
     @Transactional(rollbackFor = Exception.class)
     public Boolean saveBatchTaskDetailResult(List<QualityCheckResponse> resultList) {
         log.info("开始保存AI质检任务详情结果并更新AI质检任务详情状态");
-        List<Long> listSuccess = new ArrayList<>();
-        List<Long> listFail = new ArrayList<>();
+        List<TaskDetailEntity> listSuccess = new ArrayList<>();
+        List<TaskDetailEntity> listFail = new ArrayList<>();
         List<TaskDetailResultEntity> taskDetailResultEntities = new ArrayList<>();
         resultList.stream().forEach(result -> {
+            //创建质检任务详情实例对象
+            TaskDetailEntity taskDetailEntity = new TaskDetailEntity()
+                    .setId(result.getTaskDetailId())
+                    .setTaskId(result.getTaskId());
             //更新任务详情的状态
             if (result.isSuccess()){
-                listSuccess.add(result.getTaskDetailId());
+                String triggerQualityRule="";
                 for (RuleCheckResult ruleCheckResult : result.getResults()){
+                    if (!StringUtils.isBlank(triggerQualityRule)){
+                        triggerQualityRule=triggerQualityRule+",";
+                    }
                     TaskDetailResultEntity taskDetailResultEntity = new TaskDetailResultEntity();
                     taskDetailResultEntity.setTaskId(result.getTaskId())
                             .setTaskDetailId(result.getTaskDetailId())
@@ -86,21 +96,26 @@ public class TaskDetailResultManageService {
                             .setExcRecord(ruleCheckResult.getAbnormalDialog())
                             //TODO改为用户名
                             .setCreatedBy("AI");
+                    triggerQualityRule=triggerQualityRule+ruleCheckResult.getRuleId()+",";
                     taskDetailResultEntities.add(taskDetailResultEntity);
                 }
+                taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)
+                        .setTriggerQualityRule(triggerQualityRule);
+                listSuccess.add(taskDetailEntity);
             }else{
-                listFail.add(result.getTaskDetailId());
+                taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL);
+                listFail.add(taskDetailEntity);
             }
         });
         if (!listSuccess.isEmpty()){
-            Boolean result=taskDetailManageService.updateBatchTaskDetail(resultList.get(0).getTaskId(),listSuccess,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH);
+            boolean result = taskDetailService.updateBatchById(listSuccess);
             if (!result) {
                 throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新AI质检执行成功的任务详情数据的状态失败");
             }
             log.info("更新AI质检执行成功的任务详情数据的状态成功");
         }
         if (!listFail.isEmpty()){
-            Boolean result1=taskDetailManageService.updateBatchTaskDetail(resultList.get(0).getTaskId(),listFail,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL);
+            boolean result1 = taskDetailService.updateBatchById(listFail);
             if (!result1){
                 throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新AI质检执行失败的任务详情数据的状态失败");
             }
@@ -114,14 +129,24 @@ public class TaskDetailResultManageService {
         return true;
     }
 
-    private Boolean saveBatchTaskDetailResult(Map<Integer, Long> map, List<RuleCheckResult> ruleCheckResults) {
+    /**
+     * 保存某条数据的质检结果
+     *
+     * @param map
+     * @param ruleCheckResults
+     * @return
+     */
+    private String saveBatchTaskDetailResult(Map<Integer, Long> map, List<RuleCheckResult> ruleCheckResults) {
         //根据任务id和任务详情id以及质检结果进行组装任务详情结果集合进行批量存储
         List<TaskDetailResultEntity> resultList = new ArrayList<>();
+        String triggerQualityRule="";
         for(Map.Entry<Integer, Long> entry:map.entrySet()){
             Integer taskId = entry.getKey();
             Long taskDetailId = entry.getValue();
             for (RuleCheckResult ruleCheckResult : ruleCheckResults){
-
+                if (!StringUtils.isBlank(triggerQualityRule)){
+                    triggerQualityRule=triggerQualityRule+",";
+                }
                 TaskDetailResultEntity taskDetailResultEntity = new TaskDetailResultEntity();
                 taskDetailResultEntity.setTaskId(taskId)
                         .setTaskDetailId(taskDetailId)
@@ -130,13 +155,15 @@ public class TaskDetailResultManageService {
                         .setRuleDesc(ruleCheckResult.getReason())
                         .setExcRecord(ruleCheckResult.getAbnormalDialog())
                         .setCreatedBy("AI");
+                triggerQualityRule=triggerQualityRule+ruleCheckResult.getRuleId();
                 resultList.add(taskDetailResultEntity);
             }
         }
         if (resultList.isEmpty()) {
-            return true;
+            return triggerQualityRule;
         }
-        return taskDetailResultService.saveBatch(resultList);
+        taskDetailResultService.saveBatch(resultList);
+        return triggerQualityRule;
     }
 
     public void delByTaskId(Integer id) {
