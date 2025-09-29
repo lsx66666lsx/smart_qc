@@ -261,17 +261,13 @@ public class TaskManageService {
         return taskService.list(queryWrapper);
     }
 
-    public List<TaskEntity> getTasksByUserIdAndQcType(Integer userId, TodayQueryDTO todayQueryDTO) {
+    public List<TaskEntity> getTasksByUserIdAndQcObject(Integer userId, TodayQueryDTO todayQueryDTO) {
         Page<TaskEntity> page = new Page<>(todayQueryDTO.getPage(), todayQueryDTO.getPageSize());
-        LocalDate today = LocalDate.now();
-        LocalDateTime startTime = today.atStartOfDay();
-        LocalDateTime endTime = today.atTime(23, 59, 59);
+        page.addOrder(new OrderItem().setColumn("update_time").setAsc(false));
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
                 .eq(TaskEntity::getUserId, userId)
-                .eq(TaskEntity::getQcType, todayQueryDTO.getQcType())
-                .in(TaskEntity::getCrmQcStatus, 0,1)
-                .ge(TaskEntity::getCreateTime, startTime)
-                .le(TaskEntity::getCreateTime, endTime);
+                .in(TaskEntity::getQcObject, todayQueryDTO.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object) ? 0 : 1,2)
+                .in(TaskEntity::getCrmQcStatus, 0,1);
         return taskService.page(page, queryWrapper).getRecords();
     }
 

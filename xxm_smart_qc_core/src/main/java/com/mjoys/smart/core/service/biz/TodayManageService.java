@@ -88,7 +88,7 @@ public class TodayManageService {
      */
     public List<TodoVO> getTodoList(TodayQueryDTO todayQueryDTO, Integer userId) {
 
-        List<TaskEntity> tasks = Optional.ofNullable(taskManageService.getTasksByUserIdAndQcType(userId, todayQueryDTO)).orElse(Collections.emptyList());
+        List<TaskEntity> tasks = Optional.ofNullable(taskManageService.getTasksByUserIdAndQcObject(userId, todayQueryDTO)).orElse(Collections.emptyList());
         if(!tasks.isEmpty()) {
             return tasks.stream().map(task -> {
                 TodoVO todoVO = new TodoVO();
@@ -117,7 +117,10 @@ public class TodayManageService {
                 todoVO.setId(taskId);
                 todoVO.setTaskName(task.getTaskName());
                 todoVO.setQcType(task.getQcType());
-                todoVO.setAiQcStatus(task.getAiQcStatus());
+                todoVO.setCrmQcStatus(task.getCrmQcStatus());
+                if(task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
+                    todoVO.setAiQcStatus(task.getAiQcStatus());
+                }
                 return todoVO;
             }).toList();
         } else {

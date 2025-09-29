@@ -16,6 +16,7 @@ public class TodoVO {
      * 质检类型
      */
     private Integer qcType;
+
     /**
      * AI质检状态
      */
