@@ -5,7 +5,6 @@ import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.ModelDTO;
 import com.mjoys.smart.core.dto.TaskDTO;
-import com.mjoys.smart.core.dto.TaskQueryDTO;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
@@ -146,6 +145,10 @@ public class ModelManageController {
      */
     @GetMapping("/getModelIdAndName")
     public MessageBeanT getModelIdAndName(@RequestParam(value = "modelType") Integer modelType){
+        if(modelType == null){
+            log.error("模型类型不能为空");
+            return MessageBeanT.fail("模型类型不能为空");
+        }
         List<ModelIdAndNameVO> list = modelManageService.getModelIdAndName(modelType);
         return new MessageBeanT(CodeEnum.SUCCESS.getCode(),"获取模型id和名称列表成功",list,Long.valueOf(list.size()));
     }

@@ -11,7 +11,6 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.common.exception.BusinessException;
 import com.mjoys.smart.core.dto.TaskDTO;
-import com.mjoys.smart.core.dto.TaskQueryDTO;
 import com.mjoys.smart.core.dto.TodayQueryDTO;
 import com.mjoys.smart.core.dto.WorkbenchQueryDTO;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
@@ -176,23 +175,23 @@ public class TaskManageService {
 
     /**
      * 根据taskQueryDTO分页查询任务列表
-     * @param taskQueryDTO
+     * @param taskDTO
      * @return 符合条件的taskQueryVO集合
      */
-    public Page<TaskQueryVO> getTasks(TaskQueryDTO taskQueryDTO) {
+    public Page<TaskQueryVO> getTasks(TaskDTO taskDTO) {
         //构造分页对象并设置按更新时间倒序排序
-        Page<TaskEntity> page = new Page<>(taskQueryDTO.getPage(), taskQueryDTO.getPageSize());
+        Page<TaskEntity> page = new Page<>(taskDTO.getPage(), taskDTO.getPageSize());
         page.addOrder(new OrderItem().setColumn("update_time").setAsc(false));
         //根据DTO中的非空字段动态构造查询条件
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
-                .like(taskQueryDTO.getId() != null, TaskEntity::getId, taskQueryDTO.getId())
-                .like(StringUtils.isNotBlank(taskQueryDTO.getTaskDes()), TaskEntity::getTaskDes, taskQueryDTO.getTaskDes())
-                .like(StringUtils.isNotBlank(taskQueryDTO.getTaskName()),TaskEntity::getTaskName, taskQueryDTO.getTaskName())
-                .eq(taskQueryDTO.getAiQcStatus() != null, TaskEntity::getAiQcStatus, taskQueryDTO.getAiQcStatus())
-                .eq(taskQueryDTO.getCrmQcStatus() != null, TaskEntity::getCrmQcStatus, taskQueryDTO.getCrmQcStatus())
-                .eq(taskQueryDTO.getUserId() != null, TaskEntity::getUserId, taskQueryDTO.getUserId())
-                .eq(taskQueryDTO.getModelId() != null, TaskEntity::getModelId, taskQueryDTO.getModelId())
-                .eq(TaskEntity::getQcType, taskQueryDTO.getQcType());
+                .like(taskDTO.getId() != null, TaskEntity::getId, taskDTO.getId())
+                .like(StringUtils.isNotBlank(taskDTO.getTaskDes()), TaskEntity::getTaskDes, taskDTO.getTaskDes())
+                .like(StringUtils.isNotBlank(taskDTO.getTaskName()),TaskEntity::getTaskName, taskDTO.getTaskName())
+                .eq(taskDTO.getAiQcStatus() != null, TaskEntity::getAiQcStatus, taskDTO.getAiQcStatus())
+                .eq(taskDTO.getCrmQcStatus() != null, TaskEntity::getCrmQcStatus, taskDTO.getCrmQcStatus())
+                .eq(taskDTO.getUserId() != null, TaskEntity::getUserId, taskDTO.getUserId())
+                .eq(taskDTO.getModelId() != null, TaskEntity::getModelId, taskDTO.getModelId())
+                .eq(TaskEntity::getQcType, taskDTO.getQcType());
 
         page = taskService.page(page, queryWrapper);
         List<TaskEntity> records = page.getRecords();
@@ -208,7 +207,7 @@ public class TaskManageService {
             Integer qcedCount = 0;
             Integer totalCount = 0;
             //获得已质检数和总数
-            if(taskQueryDTO.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)){
+            if(taskDTO.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)){
                 List<Map<String, Object>> results = taskDetailService.countQcCrmStatusByTaskId(taskEntity.getId());
                 //将统计结果转换为Map，key为人工质检状态，value为数量
                 Map<Integer, Long> collect = results.stream().collect(Collectors.toMap(
@@ -226,9 +225,6 @@ public class TaskManageService {
                 totalCount = collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING, 0L).intValue()
                         + collect.getOrDefault(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL, 0L).intValue()
                         + qcedCount;
-                //AI质检时获取人工质检的质检情况
-                int size = taskDetailService.getTaskCrmByQCStatus(taskEntity.getId(), BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH).size();
-                taskQueryVO.setManualStatus(qcedCount.equals(totalCount) && size ==totalCount  ? 1 : 0);
             }
             //计算质检百分比
             if(totalCount > 0){
@@ -247,10 +243,6 @@ public class TaskManageService {
 
             return taskQueryVO;
         }).toList();
-        //根据 manualStatus 筛选任务列表
-        if(taskQueryDTO.getManualStatus()!= null){
-            taskQueryVOList = taskQueryVOList.stream().filter(taskQueryVO -> taskQueryVO.getManualStatus().equals(taskQueryDTO.getManualStatus())).toList();
-        }
         Page<TaskQueryVO> pageVO = new Page<>();
         pageVO.setRecords(taskQueryVOList);
         pageVO.setTotal(page.getTotal());

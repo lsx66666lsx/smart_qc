@@ -6,7 +6,6 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.TaskDTO;
-import com.mjoys.smart.core.dto.TaskQueryDTO;
 import com.mjoys.smart.core.dto.request.SmartQCTaskRequest;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
@@ -259,12 +258,12 @@ public class TaskManageController {
      *分页查询质检任务
      */
     @PostMapping("/getTasks")
-    public MessageBeanT getTasks(@RequestBody TaskQueryDTO taskQueryDTO){
-        if(taskQueryDTO.getQcType() == null){
+    public MessageBeanT getTasks(@RequestBody TaskDTO taskDTO){
+        if(taskDTO.getQcType() == null){
             log.error("质检类型不能为空");
             return MessageBeanT.fail("质检类型不能为空");
         }
-        Page<TaskQueryVO> pageVO = taskManageService.getTasks(taskQueryDTO);
+        Page<TaskQueryVO> pageVO = taskManageService.getTasks(taskDTO);
         return new MessageBeanT(CodeEnum.SUCCESS.code,"查询成功",  pageVO.getRecords(), pageVO.getTotal());
     }
 }

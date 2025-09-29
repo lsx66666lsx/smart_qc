@@ -16,10 +16,7 @@ public class TaskQueryVO extends TaskVO{
      * 总数量
      */
     private Integer totalCount;
-    /**
-     * 人工审核状态
-     */
-    private Integer manualStatus;
+
     /**
      * 质检百分比
      */
