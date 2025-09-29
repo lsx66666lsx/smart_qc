@@ -101,11 +101,7 @@ public class TaskDetailManageService {
     }
 
 
-    public Map<Integer, Long> countByQcCrmStatus(List<Integer> taskIds) {
-        LocalDate today = LocalDate.now();
-        LocalDateTime startTime = today.atStartOfDay();
-        LocalDateTime endTime = today.atTime(23, 59, 59);
-
+    public Map<Integer, Long> countByQcCrmStatus(List<Integer> taskIds, LocalDateTime startTime, LocalDateTime endTime) {
         List<Map<String, Object>> results = taskDetailService.listMapsByTaskIds(taskIds, startTime, endTime);
         if (results == null || results.isEmpty()) {
             return Collections.emptyMap();

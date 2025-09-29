@@ -13,7 +13,7 @@ import java.util.Map;
 public interface TaskDetailMapper extends BaseMapper<TaskDetailEntity> {
 
     @MapKey("qc_crm_status")
-    List<Map<String, Object>> listMapsByTaskIds(@Param("taskIds") List<Integer> taskIds,@Param("startTime") LocalDateTime startTime,@Param("endTime") LocalDateTime endTime);
+    List<Map<String, Object>> listMapsByTaskIds(@Param("taskIds") List<Integer> taskIds, @Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
 
     @MapKey("qc_ai_status")
     List<Map<String, Object>> countQcAiStatusByTaskId(@Param("taskId") Integer taskId);

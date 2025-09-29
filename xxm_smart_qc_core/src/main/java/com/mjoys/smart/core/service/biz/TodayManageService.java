@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -43,25 +45,36 @@ public class TodayManageService {
             statisticsVO.setManualQcTaskCount(qcTypeCountMap.getOrDefault(BusinessConstants.TaskConstants.MANUAL_QC_Object, 0L).intValue());
             statisticsVO.setMyQcTaskCount(tasks.size());
 
-            // 获取任务详情中的CRM状态统计信息
             List<Integer> taskIds = tasks.stream().map(TaskEntity::getId).collect(Collectors.toList());
-            Map<Integer, Long> crmStatusMap = taskDetailManageService.countByQcCrmStatus(taskIds);
+
+            //统计今日已质检通话
+            LocalDate today = LocalDate.now();
+            LocalDateTime startTime = today.atStartOfDay();
+            LocalDateTime endTime = today.plusDays(1).atStartOfDay();
+            Long todayQcedCallCount =taskDetailManageService.countByQcCrmStatus(taskIds, startTime, endTime).getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH, 0L);
+
+            //获取任务详情中的CRM状态统计信息
+            Map<Integer, Long> crmStatusMap = taskDetailManageService.countByQcCrmStatus(taskIds, null, null);
             if(crmStatusMap == null){
                 crmStatusMap = Collections.emptyMap();
             }
             // 计算质检完成率
-            Long todayQcedCallCount = crmStatusMap.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH, 0L);
+            Long QcedCallCount = crmStatusMap.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH, 0L);
             Long remainQcCallCount = crmStatusMap.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING, 0L);
-            double total = todayQcedCallCount.doubleValue() + remainQcCallCount.doubleValue();
+            double total = QcedCallCount.doubleValue() + remainQcCallCount.doubleValue();
+
+            statisticsVO.setTodayQcedCallCount(todayQcedCallCount.intValue());
+            statisticsVO.setQcedCallCount(QcedCallCount.intValue());
+            statisticsVO.setRemainQcCallCount(remainQcCallCount.intValue());
+
             if(total > 0){
                 // 转换为百分比，四舍五入保留两位小数
-                BigDecimal percentage = new BigDecimal((todayQcedCallCount.doubleValue() / total) * 100);
+                BigDecimal percentage = new BigDecimal((QcedCallCount.doubleValue() / total) * 100);
                 statisticsVO.setQcCompletionRate(percentage.setScale(2, RoundingMode.HALF_UP).doubleValue());
             } else {
                 statisticsVO.setQcCompletionRate(0.0);
             }
-            statisticsVO.setTodayQcedCallCount(todayQcedCallCount.intValue());
-            statisticsVO.setRemainQcCallCount(remainQcCallCount.intValue());
+
         }
         return statisticsVO;
     }
@@ -104,7 +117,7 @@ public class TodayManageService {
                 todoVO.setId(taskId);
                 todoVO.setTaskName(task.getTaskName());
                 todoVO.setQcType(task.getQcType());
-                todoVO.setQcStatus(task.getQcStatus());
+                todoVO.setAiQcStatus(task.getAiQcStatus());
                 return todoVO;
             }).toList();
         } else {

@@ -11,7 +11,12 @@
         <foreach item="item" collection="taskIds" separator="," open="(" close=")">
             #{item}
         </foreach>
-        AND create_time BETWEEN #{startTime} AND #{endTime}
+        <if test="startTime!= null">
+            AND manual_finish_time &gt;= #{startTime}
+        </if>
+        <if test="endTime!= null">
+            AND manual_finish_time &lt;= #{endTime}
+        </if>
         GROUP BY qc_crm_status
     </select>
     <select id="countQcAiStatusByTaskId" resultType="java.util.Map">

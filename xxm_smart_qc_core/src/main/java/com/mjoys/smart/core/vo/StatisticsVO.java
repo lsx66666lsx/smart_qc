@@ -21,7 +21,11 @@ public class StatisticsVO {
      */
     private Integer todayQcedCallCount = 0;
     /**
-     * 剩余待质检通话
+     * 当前已质检总数
+     */
+    private Integer qcedCallCount = 0;
+    /**
+     * 剩余待质检总数
      */
     private Integer remainQcCallCount = 0;
     /**
