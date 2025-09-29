@@ -8,9 +8,7 @@ import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.dto.TaskDetailResultDTO;
-import com.mjoys.smart.core.entity.RecordAnalyEntity;
-import com.mjoys.smart.core.entity.TaskDetailEntity;
-import com.mjoys.smart.core.entity.TaskDetailResultEntity;
+import com.mjoys.smart.core.entity.*;
 import com.mjoys.smart.core.service.db.RecordAnalyService;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
@@ -50,6 +48,10 @@ public class TaskDetailManageService {
 
     @Autowired
     private TaskDetailResultService taskDetailResultService;
+    @Autowired
+    private ModelManageService modelManageService;
+    @Resource
+    private TaskManageService taskManageService;
 
     public Page<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
         Page<TaskDetailVO> taskDetailVO = taskDetailService.getTaskDetailList(taskDetailDTO);
@@ -221,10 +223,15 @@ public class TaskDetailManageService {
         }
         HashMap<Integer, Long> map = new HashMap<>();
         map.put(taskDetail.getTaskId(), taskDetail.getId());
+        //从任务详情中获取任务id，获取对应的任务信息，
+        TaskEntity taskById = taskManageService.getTaskById(taskDetail.getTaskId());
+        //根据任务信息中的模型id获取模型信息中的apikey
+        String apiKey = modelManageService.getModelNameById(taskById.getModelId());
         AiSmartDialQcMsg aiSmartQcMsg = new AiSmartDialQcMsg();
         aiSmartQcMsg.setDialId(taskDetail.getResId());
         aiSmartQcMsg.setContent(getRecordAnalyByCallId(taskDetail.getResId()));
         aiSmartQcMsg.setMap(map);
+        aiSmartQcMsg.setApiKey(apiKey);
         rocketMQTemplate.send(RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
                 MessageBuilder
                         .withPayload(aiSmartQcMsg)
