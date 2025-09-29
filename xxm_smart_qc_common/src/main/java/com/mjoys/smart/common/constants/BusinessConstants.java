@@ -37,11 +37,17 @@ public class BusinessConstants {
         //是否追加数据（0-否，1-是）
         public static final Integer isNotAdditional = 0;
         public static final Integer isAdditional = 1;
-        //质检任务状态 0-未开始，1-执行中，2-暂停，3-完成
-        public static final Integer TASK_STATUS_WAIT = 0;
-        public static final Integer TASK_STATUS_RUNNING = 1;
-        public static final Integer TASK_STATUS_STOP = 2;
-        public static final Integer TASK_STATUS_FINISH = 3;
+        //任务AI质检状态 0-未开始，1-执行中，2-暂停，3-完成
+        public static final Integer AI_TASK_STATUS_WAIT = 0;
+        public static final Integer AI_TASK_STATUS_RUNNING = 1;
+        public static final Integer AI_TASK_STATUS_STOP = 2;
+        public static final Integer AI_TASK_STATUS_FINISH = 3;
+        //任务人工质检状态 0-未开始，1-执行中，2-暂停，3-完成
+        public static final Integer MANUAL_TASK_STATUS_WAIT = 0;
+        public static final Integer MANUAL_TASK_STATUS_RUNNING = 1;
+        public static final Integer MANUAL_TASK_STATUS_STOP = 2;
+        public static final Integer MANUAL_TASK_STATUS_FINISH = 3;
+
         //质检任务暂停的开始停止标识
         public static final String TASK_START_STOP = "qc:task:start:stop:";
         //质检任务暂停的开始停止标识的时间
