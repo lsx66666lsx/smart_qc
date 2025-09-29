@@ -17,9 +17,9 @@ public class WorkbenchVO {
      */
     private Integer qcType;
     /**
-     * 质检状态
+     * 人工质检状态
      */
-    private Integer qcStatus;
+    private Integer crmQcStatus;
     /**
      * 模型名称
      */

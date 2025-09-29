@@ -17,9 +17,14 @@ public class TodoVO {
      */
     private Integer qcType;
     /**
-     * 质检状态
+     * AI质检状态
      */
-    private Integer qcStatus;
+    private Integer aiQcStatus;
+
+    /**
+     * 人工质检状态
+     */
+    private Integer crmQcStatus;
     /**
      * 待处理通话数
      */
