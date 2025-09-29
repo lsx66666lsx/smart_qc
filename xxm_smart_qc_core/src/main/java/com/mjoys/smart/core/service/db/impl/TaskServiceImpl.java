@@ -10,6 +10,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -29,8 +30,8 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity>
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Boolean updateBatchTask(List<Integer> aiQcTaskIdAndQCStatus, Integer qcStatus) {
-        Boolean saveBatch =taskMapper.updateBatchTask(aiQcTaskIdAndQCStatus, qcStatus);
+    public Boolean updateBatchTask(List<Integer> aiQcTaskIdAndQCStatus, Integer qcStatus, LocalDateTime aiQcFinishTime) {
+        Boolean saveBatch =taskMapper.updateBatchTask(aiQcTaskIdAndQCStatus, qcStatus, aiQcFinishTime);
         return saveBatch;
     }
 

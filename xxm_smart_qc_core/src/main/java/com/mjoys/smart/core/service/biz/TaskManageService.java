@@ -448,8 +448,8 @@ public class TaskManageService {
         return true;
     }
 
-    public void updateBatchTask(List<Integer> aiQcTaskIdAndQCStatus,Integer qcStatus) {
-        Boolean b = taskService.updateBatchTask(aiQcTaskIdAndQCStatus, qcStatus);
+    public void updateBatchTask(List<Integer> aiQcTaskIdAndQCStatus,Integer qcStatus,LocalDateTime aiQcFinishTime) {
+        Boolean b = taskService.updateBatchTask(aiQcTaskIdAndQCStatus, qcStatus,aiQcFinishTime);
         if (!b){
             log.error("更新任务状态失败");
         }

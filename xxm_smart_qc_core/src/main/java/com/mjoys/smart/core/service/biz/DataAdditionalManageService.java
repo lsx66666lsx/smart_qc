@@ -2,13 +2,17 @@ package com.mjoys.smart.core.service.biz;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
+import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
+import com.mjoys.smart.core.entity.ModelEntity;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.entity.ConditionGroup;
+import com.mjoys.smart.entity.DialContentVo;
 import com.mjoys.smart.entity.DialResultVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -34,12 +39,15 @@ public class DataAdditionalManageService {
 
     @Resource
     private TaskManageService taskManageService;
+    @Autowired
+    private ModelManageService modelManageService;
+
     @Transactional(rollbackFor = Exception.class)
-    public AiSmartDialQcMsg dialDataAdditional(Integer dialId,List<TaskEntity> taskList){
+    public List<DialBatchQualityCheckRequest> dialDataAdditional(Integer dialId,List<TaskEntity> taskList){
         //存储组装后的任务详情
         List<TaskDetailEntity> taskDetailList = new ArrayList<>();
         //符合条件并且是AI外呼质检
-        List<Integer> aiQcTaskIdList = new ArrayList<>();
+        List<TaskEntity> aiQcTaskList = new ArrayList<>();
         //符合条件、AI质检、并且已有数据全部质检完成（修改状态）
         List<Integer> aiQcTaskIdAndQCStatus = new ArrayList<>();
         for (TaskEntity task : taskList) {
@@ -71,7 +79,7 @@ public class DataAdditionalManageService {
             //如果任务类型是AI质检，则将任务id添加质检任务集合中
             if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING);
-                aiQcTaskIdList.add(task.getId());
+                aiQcTaskList.add(task);
                 //如果任务是质检完成，则将任务id添加质检任务集合中（因为新增该数据后，任务会转化为进行中）
                 if (task.getQcStatus().equals(BusinessConstants.TaskConstants.TASK_STATUS_FINISH)){
                     aiQcTaskIdAndQCStatus.add(task.getId());
@@ -82,20 +90,38 @@ public class DataAdditionalManageService {
         }
         if (taskDetailList.size()==0){
             log.info("没有符合条件的质检任务");
-            return new AiSmartDialQcMsg();
+            return new ArrayList<>();
         }
         //将符合条件的任务生成对应的任务详情并存储到数据库中
         Boolean saveBatch =taskDetailManageService.saveBatch(taskDetailList);
-        //批量更新任务状态
-        taskManageService.updateBatchTask(aiQcTaskIdAndQCStatus,BusinessConstants.TaskConstants.TASK_STATUS_RUNNING);
+        //批量更新任务状态并清除完成时间
+        taskManageService.updateBatchTask(aiQcTaskIdAndQCStatus,BusinessConstants.TaskConstants.TASK_STATUS_RUNNING, null);
+
+        //获取AI外呼内容
+        DialContentVo dialContentVo = fieldMetadataFeignClient.queryAiDialContent(dialId, BusinessConstants.SecurityConstants.FROM_IN);
+        //获取需要AI质检的任务id
+        List<Integer> list = aiQcTaskList.stream().map(task -> task.getId()).collect(Collectors.toList());
         //需要AI质检的任务id和任务详情id
         Map<Integer, Long> map = new HashMap<>();
+        List<DialBatchQualityCheckRequest> dialBatchQualityRequestList = new ArrayList<>();
         taskDetailList.stream().forEach(taskDetailEntity -> {
-            if (aiQcTaskIdList.contains(taskDetailEntity.getTaskId())) {
-                // 该任务ID在aiQcTaskIdList集合中，将任务ID和任务详情ID添加进map中
-                map.put(taskDetailEntity.getTaskId(), taskDetailEntity.getId());
+            if (list.contains(taskDetailEntity.getTaskId())) {
+                DialBatchQualityCheckRequest request = new DialBatchQualityCheckRequest()
+                        .setTaskId(taskDetailEntity.getTaskId())
+                        .setTaskDetailId(taskDetailEntity.getId())
+                        .setApiKey(BusinessConstants.SecurityConstants.FROM_IN)
+                        .setDialContentVo(new DialContentVo().setDialId(dialId).setContent(dialContentVo.getContent()))
+                        .setAiQcTaskIdAndQCStatus(aiQcTaskIdAndQCStatus);
+                aiQcTaskList.stream().filter(task -> task.getId().equals(taskDetailEntity.getTaskId()))
+                        .forEach(task -> {
+                                    request.setApiKey(modelManageService.getModelInfo(
+                                            new ModelEntity().setId(task.getModelId())
+                                                    .setModelType(BusinessConstants.ModelConstants.MODEL_TYPE_AI))
+                                            .getApiKey());
+                        });
+                dialBatchQualityRequestList.add(request);
             }
         });
-        return new AiSmartDialQcMsg(dialId, map, aiQcTaskIdAndQCStatus);
+        return dialBatchQualityRequestList;
     }
 }
