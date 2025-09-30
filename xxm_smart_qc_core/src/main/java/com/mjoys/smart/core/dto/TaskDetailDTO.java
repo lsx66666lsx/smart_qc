@@ -45,7 +45,7 @@ public class TaskDetailDTO extends PageInfo {
     private Integer qcAiStatus;
 
     /**
-     * 人工质检状态 0-未完成，1-已完成
+     * 人工审核状态 0-未完成，1-已完成
      */
     private Integer qcCrmStatus;
 

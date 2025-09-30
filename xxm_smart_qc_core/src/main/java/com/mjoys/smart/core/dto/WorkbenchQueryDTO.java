@@ -9,6 +9,6 @@ import java.util.List;
 public class WorkbenchQueryDTO extends PageInfo {
     //任务名称
     private String taskName;
-    //任务状态0-待办（未开始、进行中） 1-全部（未开始、进行中、已暂停、已完成）
+    //任务分类0-待办（未开始、进行中） 1-全部（未开始、进行中、已暂停、已完成）
     private Integer taskType;
 }
