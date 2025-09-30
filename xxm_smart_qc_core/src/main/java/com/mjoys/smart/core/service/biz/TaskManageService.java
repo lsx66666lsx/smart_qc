@@ -250,14 +250,9 @@ public class TaskManageService {
     }
 
     public List<TaskEntity> getTasksByUserId(Integer userId) {
-        LocalDate today = LocalDate.now();
-        LocalDateTime startTime = today.atStartOfDay();
-        LocalDateTime endTime = today.atTime(23, 59, 59);
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
                 .eq(TaskEntity::getUserId, userId)
-                .in(TaskEntity::getCrmQcStatus, 0,1)
-                .ge(TaskEntity::getCreateTime, startTime)
-                .le(TaskEntity::getCreateTime, endTime);
+                .in(TaskEntity::getCrmQcStatus, 0,1);
         return taskService.list(queryWrapper);
     }
 
