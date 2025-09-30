@@ -1,8 +1,8 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.TodayQueryDTO;
-import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.vo.StatisticsVO;
 import com.mjoys.smart.core.vo.TodoVO;
@@ -86,11 +86,12 @@ public class TodayManageService {
      * @param todayQueryDTO 今日查询条件DTO
      * @return 待办事项VO列表，包含任务信息和质检相关统计
      */
-    public List<TodoVO> getTodoList(TodayQueryDTO todayQueryDTO, Integer userId) {
+    public Page<TodoVO> getTodoList(TodayQueryDTO todayQueryDTO, Integer userId) {
+        Page<TaskEntity> page = taskManageService.getTasksByUserIdAndQcObject(userId, todayQueryDTO);
 
-        List<TaskEntity> tasks = Optional.ofNullable(taskManageService.getTasksByUserIdAndQcObject(userId, todayQueryDTO)).orElse(Collections.emptyList());
+        List<TaskEntity> tasks = Optional.ofNullable(page.getRecords()).orElse(Collections.emptyList());
         if(!tasks.isEmpty()) {
-            return tasks.stream().map(task -> {
+            List<TodoVO> list = tasks.stream().map(task -> {
                 TodoVO todoVO = new TodoVO();
                 int taskId = task.getId();
                 // 获取任务下各质检状态的CRM数量统计
@@ -118,13 +119,17 @@ public class TodayManageService {
                 todoVO.setTaskName(task.getTaskName());
                 todoVO.setQcType(task.getQcType());
                 todoVO.setCrmQcStatus(task.getCrmQcStatus());
-                if(task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
+                if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)) {
                     todoVO.setAiQcStatus(task.getAiQcStatus());
                 }
                 return todoVO;
             }).toList();
+            Page<TodoVO> pageVO = new Page<>();
+            pageVO.setRecords(list);
+            pageVO.setTotal(page.getTotal());
+            return pageVO;
         } else {
-            return Collections.emptyList();
+            return new Page<>();
         }
     }
 

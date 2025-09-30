@@ -256,14 +256,18 @@ public class TaskManageService {
         return taskService.list(queryWrapper);
     }
 
-    public List<TaskEntity> getTasksByUserIdAndQcObject(Integer userId, TodayQueryDTO todayQueryDTO) {
+    public Page<TaskEntity> getTasksByUserIdAndQcObject(Integer userId, TodayQueryDTO todayQueryDTO) {
         Page<TaskEntity> page = new Page<>(todayQueryDTO.getPage(), todayQueryDTO.getPageSize());
         page.addOrder(new OrderItem().setColumn("update_time").setAsc(false));
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
                 .eq(TaskEntity::getUserId, userId)
-                .in(TaskEntity::getQcObject, todayQueryDTO.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object) ? 0 : 1,2)
                 .in(TaskEntity::getCrmQcStatus, 0,1);
-        return taskService.page(page, queryWrapper).getRecords();
+        if(todayQueryDTO.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object)){
+            queryWrapper.eq(TaskEntity::getQcObject, BusinessConstants.TaskConstants.AI_QC_Object);
+        }else {
+            queryWrapper.in(TaskEntity::getQcObject, BusinessConstants.TaskConstants.MANUAL_QC_Object,BusinessConstants.TaskConstants.UPLOAD_QC_Object);
+        }
+        return taskService.page(page, queryWrapper);
     }
 
     public List<TaskEntity> getTasksByNameAndUserId(WorkbenchQueryDTO workbenchQueryDTO, Integer userId) {
