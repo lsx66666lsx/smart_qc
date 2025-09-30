@@ -25,13 +25,17 @@ public class WorkbenchVO {
      */
     private String modelName;
     /**
-     * 未质检数量
+     * 未质检详情数量
      */
     private Integer remainCallCount = 0;
     /**
-     * 已质检数量
+     * 已质检详情数量
      */
     private Integer qcedCallCount = 0;
+    /**
+     * 详情总数
+     */
+    private Integer totalCallCount = 0;
     /**
      * 审核进度
      */

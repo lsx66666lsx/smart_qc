@@ -42,9 +42,9 @@ import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -270,15 +270,15 @@ public class TaskManageService {
         return taskService.page(page, queryWrapper);
     }
 
-    public List<TaskEntity> getTasksByNameAndUserId(WorkbenchQueryDTO workbenchQueryDTO, Integer userId) {
+    public Page<TaskEntity> getTasksByNameAndUserId(WorkbenchQueryDTO workbenchQueryDTO, Integer userId) {
         Page<TaskEntity> page = new Page<>(workbenchQueryDTO.getPage(), workbenchQueryDTO.getPageSize());
 
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
                 .eq(TaskEntity::getUserId, userId)
                 .like(workbenchQueryDTO.getTaskName() != null,TaskEntity::getTaskName, workbenchQueryDTO.getTaskName())
-                .in(TaskEntity::getCrmQcStatus, workbenchQueryDTO.getTaskType());
+                .in(TaskEntity::getCrmQcStatus, workbenchQueryDTO.getTaskType() == 0 ? Arrays.asList(0,1) : Arrays.asList(0,1,2,3));
 
-        return taskService.page(page, queryWrapper).getRecords();
+        return taskService.page(page, queryWrapper);
     }
 
     @Transactional(rollbackFor = Exception.class)

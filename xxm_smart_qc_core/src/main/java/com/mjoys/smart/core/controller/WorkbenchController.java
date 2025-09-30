@@ -1,6 +1,8 @@
 package com.mjoys.smart.core.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.MessageBeanT;
+import com.mjoys.smart.common.enums.CodeEnum;
 import com.mjoys.smart.core.dto.WorkbenchQueryDTO;
 import com.mjoys.smart.core.service.biz.WorkbenchManageService;
 import com.mjoys.smart.core.vo.WorkbenchVO;
@@ -34,7 +36,7 @@ public class WorkbenchController {
             log.error("任务类型不能为空");
             return MessageBeanT.fail("任务类型不能为空");
         }
-        List<WorkbenchVO> workbenchVOList = workbenchManageService.queryWorkbench(workbenchQueryDTO, userId);
-        return MessageBeanT.success(workbenchVOList);
+        Page<WorkbenchVO> page = workbenchManageService.queryWorkbench(workbenchQueryDTO, userId);
+        return new MessageBeanT(CodeEnum.SUCCESS.getCode(), CodeEnum.SUCCESS.getDesc(), page.getRecords(), page.getTotal());
     }
 }
