@@ -244,6 +244,7 @@ public class TaskDetailManageService {
                 .set(TaskDetailEntity::getTriggerQualityRule, triggerQcRules)
                 .set(TaskDetailEntity::getQcComment, qcComment)
                 .set(TaskDetailEntity::getQcCrmStatus, BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH)
+                .set(TaskDetailEntity::getCrmQcFinishTime, LocalDateTime.now())
                 .set(qcType.equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE), TaskDetailEntity::getIsManualModified,
                         isManualModified(taskDetailResultDTOList) ? BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_MODIFY : BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY);
         taskDetailService.update(queryWrapper);

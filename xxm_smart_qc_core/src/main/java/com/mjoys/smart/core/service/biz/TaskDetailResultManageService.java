@@ -190,7 +190,7 @@ public class TaskDetailResultManageService {
         String ruleCodes = list.stream()
                 .map(TaskDetailResultEntity::getRuleCode)
                 .collect(Collectors.joining("、"));
-        //更新详情表中的人工审核状态及是否人工修改,更新质检总结、触发质检规则
+        //更新详情表中的人工审核状态及是否人工修改,更新质检总结、触发质检规则、人工审核完成时间
         taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment, ruleCodes);
 
         int taskId = list.get(0).getTaskId();
