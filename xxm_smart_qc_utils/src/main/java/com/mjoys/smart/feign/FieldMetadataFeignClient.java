@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @Component
-@FeignClient(name = "XXM-MANAGE",url = "192.168.173.181:8061")
+@FeignClient(name = "XXM-MANAGE")
 public interface FieldMetadataFeignClient {
     /**
      * 查询所有用户
@@ -30,7 +30,7 @@ public interface FieldMetadataFeignClient {
      * 查询某个坐席
      * @return
      */
-    @GetMapping("/querySeatById")
+    @GetMapping("/v1/qcSmart/querySeatById")
     UacUserSmartVo querySeatById(@RequestParam("id") Integer id,
                                  @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 
