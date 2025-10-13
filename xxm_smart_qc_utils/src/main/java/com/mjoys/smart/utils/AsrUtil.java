@@ -1,9 +1,10 @@
 package com.mjoys.smart.utils;
 
-import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson2.JSON;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mjoys.smart.entity.AsrAnalyResult;
+import com.mjoys.smart.entity.CallRecord;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -72,18 +73,18 @@ public class AsrUtil {
         }
     }
     public String unionAnalyResult(List<AsrAnalyResult> userAnalyResults, List<AsrAnalyResult> robotAnalyResults) {
-        StringBuilder userText = new StringBuilder();
+        List<CallRecord> callRecords = new ArrayList<>();
         int userIndex=0,robotIndex=0;
         String lineSeparator = System.lineSeparator();
         for (int i=0;i<userAnalyResults.size()+robotAnalyResults.size();i++){
             AsrAnalyResult userAnalyResult;
             AsrAnalyResult robotAsrAnalyResult;
             if (robotIndex==robotAnalyResults.size()&&userIndex<userAnalyResults.size()){
-                userText.append("客户："+lineSeparator+userAnalyResults.get(userIndex).getText_seg()+lineSeparator);
+                callRecords.add(new CallRecord().setCallContent(userAnalyResults.get(userIndex).getText_seg()).setRobot(false));
                 userIndex++;
                 continue;
             }else if (userIndex==userAnalyResults.size()&&robotIndex<robotAnalyResults.size()) {
-                userText.append("机器人："+lineSeparator+robotAnalyResults.get(robotIndex).getText_seg()+lineSeparator);
+                callRecords.add(new CallRecord().setCallContent(userAnalyResults.get(userIndex).getText_seg()).setRobot(true));
                 robotIndex++;
                 continue;
             }else if (userIndex==userAnalyResults.size()&&robotIndex==robotAnalyResults.size()){
@@ -92,22 +93,22 @@ public class AsrUtil {
             userAnalyResult =userAnalyResults.get(userIndex);
             robotAsrAnalyResult = robotAnalyResults.get(robotIndex);
             if (robotIndex==0&&userIndex==0){
-                userText.append("机器人："+lineSeparator+robotAsrAnalyResult.getText_seg()+lineSeparator);
-                userText.append("客户："+lineSeparator+userAnalyResult.getText_seg()+lineSeparator);
+                callRecords.add(new CallRecord().setCallContent(robotAsrAnalyResult.getText_seg()).setRobot(true));
+                callRecords.add(new CallRecord().setCallContent(userAnalyResult.getText_seg()).setRobot(false));
                 robotIndex++;
                 userIndex++;
                 continue;
             }
 
             if (userAnalyResult.getStart()>=robotAsrAnalyResult.getStart()){
-                userText.append("机器人："+lineSeparator+robotAsrAnalyResult.getText_seg()+lineSeparator);
+                callRecords.add(new CallRecord().setCallContent(robotAsrAnalyResult.getText_seg()).setRobot(true));
                 robotIndex++;
             }else {
-                userText.append("客户："+lineSeparator+userAnalyResult.getText_seg()+lineSeparator);
+                callRecords.add(new CallRecord().setCallContent(userAnalyResult.getText_seg()).setRobot(false));
                 userIndex++;
             }
         }
-        return userText.toString();
+        return JSON.toJSONString(callRecords);
     }
     /**
      * 核心拼接方法：按规则处理单个StampSent列表
