@@ -127,6 +127,17 @@ public class ConditionEnum {
             this.key = key;
             this.desc = desc;
         }
+        public static AiDialCallType getEnumByKey(Integer key) {
+            if (Objects.isNull(key)) {
+                return null;
+            }
+            for (AiDialCallType fieldType : AiDialCallType.values()) {
+                if (fieldType.getKey().equals(key)) {
+                    return fieldType;
+                }
+            }
+            return null;
+        }
     }
 
     @Getter

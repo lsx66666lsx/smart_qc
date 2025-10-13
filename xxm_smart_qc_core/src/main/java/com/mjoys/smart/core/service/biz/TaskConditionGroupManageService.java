@@ -15,6 +15,7 @@ import com.mjoys.smart.core.service.db.TaskConditionGroupService;
 import com.mjoys.smart.core.service.db.TaskConditionService;
 import com.mjoys.smart.entity.Condition;
 import com.mjoys.smart.entity.ConditionGroup;
+import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -36,6 +37,9 @@ public class TaskConditionGroupManageService {
 
     @Resource
     private FieldMetadataService fieldMetadataService;
+
+    @Resource
+    private FieldMetadataFeignClient  fieldMetadataFeignClient;
     //获取某任务的条件组信息
     public List<ConditionGroup> getConditionGroupByTaskId(Integer taskId) {
         //根据任务id获取任务条件组信息
@@ -149,10 +153,44 @@ public class TaskConditionGroupManageService {
                 }
                 callRange = this.joinWith(callRange, fieldMetadataEntity.getFieldLabelCn(),
                         ConditionEnum.Operator.getEnumByKey(condition.getOperator()).getLabel(),
-                        condition.getValueName());
+                        valueReverseDisplay(fieldMetadataEntity, condition.getValue()));
             }
         }
         return callRange;
+    }
+
+    /**
+     * 反显字段特殊处理
+     *
+     * @param metadata
+     * @param value
+     * @return
+     */
+    private String valueReverseDisplay(FieldMetadataEntity metadata, String value) {
+        if (StringUtils.isEmpty(value)) return "";
+        //获取坐席名称
+        if ("cust_receiver".equals(metadata.getFieldCode())) {
+            value = Arrays.stream(value.split(","))
+                    .map(str->fieldMetadataFeignClient.querySeatById(Integer.parseInt(str), BusinessConstants.SecurityConstants.FROM).getUsername())
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.joining(","));
+        }
+
+        if ("call_type".equals(metadata.getFieldCode())) {
+            value = Arrays.stream(value.split(","))
+                    .map(this::processSingleCustSourceType)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.joining(","));
+        }
+        return value;
+    }
+    private String processSingleCustSourceType(String sv) {
+        try {
+            return ConditionEnum.AiDialCallType.getEnumByKey(Integer.parseInt(sv)).getDesc();
+        } catch (Exception e) {
+            log.error("解析客户来源类型失败: {} | {}", sv, e.getMessage());
+            return null;
+        }
     }
 
     public String joinWith(String callRange, String fieldLabelCn, String operatorLabel, String value) {

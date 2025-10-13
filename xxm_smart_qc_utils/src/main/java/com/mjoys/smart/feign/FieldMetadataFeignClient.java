@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @Component
-@FeignClient(name = "XXM-MANAGE")
+@FeignClient(name = "XXM-MANAGE",url = "192.168.173.181:8061")
 public interface FieldMetadataFeignClient {
     /**
      * 查询所有用户
@@ -24,6 +24,15 @@ public interface FieldMetadataFeignClient {
      */
     @GetMapping("/v1/qcSmart/queryAllSeat")
     List<UacUserSmartVo> queryAllSeat(@RequestHeader(BusinessConstants.SecurityConstants.FROM) String form) ;
+
+
+    /**
+     * 查询某个坐席
+     * @return
+     */
+    @GetMapping("/querySeatById")
+    UacUserSmartVo querySeatById(@RequestParam("id") Integer id,
+                                 @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 
     /**
      * 查询某任务筛选的AI转人工数据量
