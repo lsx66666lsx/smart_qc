@@ -171,7 +171,7 @@ public class TaskConditionGroupManageService {
         //获取坐席名称
         if ("cust_receiver".equals(metadata.getFieldCode())) {
             value = Arrays.stream(value.split(","))
-                    .map(str->fieldMetadataFeignClient.querySeatById(Integer.parseInt(str), BusinessConstants.SecurityConstants.FROM).getUsername())
+                    .map(str->fieldMetadataFeignClient.querySeatById(Integer.parseInt(str), BusinessConstants.SecurityConstants.FROM_IN).getUsername())
                     .filter(Objects::nonNull)
                     .collect(Collectors.joining(","));
         }
