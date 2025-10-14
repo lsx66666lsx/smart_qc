@@ -17,6 +17,14 @@ public class WorkbenchVO {
      */
     private Integer qcType;
     /**
+     * 质检对象
+     */
+    private Integer qcObject;
+    /**
+     * AI质检状态
+     */
+    private Integer aiQcStatus;
+    /**
      * 人工质检状态
      */
     private Integer crmQcStatus;

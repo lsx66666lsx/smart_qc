@@ -35,7 +35,9 @@ public class WorkbenchManageService {
                 workbenchVO.setModelName(modelManageService.getModelNameById(task.getModelId()));
                 workbenchVO.setTaskName(task.getTaskName());
                 workbenchVO.setQcType(task.getQcType());
+                workbenchVO.setAiQcStatus(task.getAiQcStatus());
                 workbenchVO.setCrmQcStatus(task.getCrmQcStatus());
+                workbenchVO.setQcObject(task.getQcObject());
                 Map<Integer, Long> qcCrmStatusMap = taskDetailManageService.countQcCrmStatusByTaskId(taskId);
                 if (qcCrmStatusMap == null) {
                     qcCrmStatusMap = Collections.emptyMap();
