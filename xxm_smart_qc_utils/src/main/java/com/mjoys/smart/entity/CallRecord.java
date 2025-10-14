@@ -80,15 +80,4 @@ public class CallRecord {
      * 语音耗时（毫秒）
      */
     private Integer voiceCostTime;
-
-
-    /**
-     * 触发质检项
-     */
-    private String ruleCode;
-
-    /**
-     * 质检备注
-     */
-    private String comment;
 }

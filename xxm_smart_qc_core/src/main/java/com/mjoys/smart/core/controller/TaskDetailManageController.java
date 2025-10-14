@@ -15,6 +15,7 @@ import com.mjoys.smart.core.service.biz.RecordAnalyManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailResultManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
+import com.mjoys.smart.core.vo.CallRecordVO;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.entity.CallRecord;
@@ -157,7 +158,7 @@ public class TaskDetailManageController {
             log.error("录音对话分析内容为空");
             return MessageBeanT.fail("录音对话分析内容为空");
         }
-        List<CallRecord> callRecords = JSON.parseObject(recordAnalyContent, new TypeReference<List<CallRecord>>() {});
+        List<CallRecordVO> callRecords = JSON.parseObject(recordAnalyContent, new TypeReference<List<CallRecordVO>>() {});
 
         if(taskDetail.getQcCrmStatus().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH)){
             //查询人工质检结果

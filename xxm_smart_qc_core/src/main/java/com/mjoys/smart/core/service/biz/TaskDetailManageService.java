@@ -13,6 +13,7 @@ import com.mjoys.smart.core.service.db.RecordAnalyService;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.service.db.TaskService;
+import com.mjoys.smart.core.vo.CallRecordVO;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.entity.CallRecord;
@@ -298,7 +299,7 @@ public class TaskDetailManageService {
         return resultMap;
     }
 
-    public List<CallRecord> generateCallRecords(List<CallRecord> callRecords, List<TaskDetailResultVO> taskDetailResult) {
+    public List<CallRecordVO> generateCallRecords(List<CallRecordVO> callRecords, List<TaskDetailResultVO> taskDetailResult) {
         for(TaskDetailResultVO result : taskDetailResult){
             callRecords.stream()
                     .filter(callRecord -> callRecord.getCallContent() != null &&
