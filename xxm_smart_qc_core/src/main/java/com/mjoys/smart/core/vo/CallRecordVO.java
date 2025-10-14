@@ -12,9 +12,9 @@ public class CallRecordVO {
     private String callContent;
 
     /**
-     * 创建时间
+     * 通话时间（时间戳，毫秒级）
      */
-    private String createTime; // 若需日期类型可改为LocalDateTime，需配合格式化注解
+    private Long callTime;
 
     /**
      * 是否为机器人
