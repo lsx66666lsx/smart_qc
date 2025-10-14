@@ -92,7 +92,7 @@ public class DataAdditionalManageService {
             log.info("没有符合条件的质检任务");
             return new ArrayList<>();
         }
-        //将符合条件的任务生成对应的任务详情并存储到数据库中
+        //将符合条件的任务生成对应的任务详情并存储到数据库中（包括AI质检和人工质检的部分）
         Boolean saveBatch =taskDetailManageService.saveBatch(taskDetailList);
         //批量更新任务状态(AI质检状态以及完成时间)并清除完成时间
         taskManageService.updateBatchTask(aiQcTaskIdAndQCStatus,BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING, null);
