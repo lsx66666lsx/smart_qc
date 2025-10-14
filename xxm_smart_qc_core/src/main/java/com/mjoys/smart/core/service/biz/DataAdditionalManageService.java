@@ -43,7 +43,7 @@ public class DataAdditionalManageService {
     private ModelManageService modelManageService;
 
     @Transactional(rollbackFor = Exception.class)
-    public List<DialBatchQualityCheckRequest> dialDataAdditional(Integer dialId,List<TaskEntity> taskList){
+    public List<DialBatchQualityCheckRequest> dialDataAdditional(Integer dialId,List<TaskEntity> taskList,Integer qcObject){
         //存储组装后的任务详情
         List<TaskDetailEntity> taskDetailList = new ArrayList<>();
         //符合条件并且是AI外呼质检
@@ -75,7 +75,7 @@ public class DataAdditionalManageService {
                     .setQcCrmStatus(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING)
                     .setIsManualModified(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY)
                     .setQcType(task.getQcType())
-                    .setQcObject(BusinessConstants.TaskConstants.AI_QC_Object);
+                    .setQcObject(qcObject);
             //如果任务类型是AI质检并且任务未暂停，则将任务id添加质检任务集合中
             if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)&&!task.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP)){
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING);
@@ -94,24 +94,32 @@ public class DataAdditionalManageService {
         }
         //将符合条件的任务生成对应的任务详情并存储到数据库中
         Boolean saveBatch =taskDetailManageService.saveBatch(taskDetailList);
-        //批量更新任务状态并清除完成时间
+        //批量更新任务状态(AI质检状态以及完成时间)并清除完成时间
         taskManageService.updateBatchTask(aiQcTaskIdAndQCStatus,BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING, null);
 
-        //获取AI外呼内容
-        DialContentVo dialContentVo = fieldMetadataFeignClient.queryAiDialContent(dialId, BusinessConstants.SecurityConstants.FROM_IN);
+        DialContentVo dialContentVo;
+        if (qcObject==BusinessConstants.TaskConstants.AI_QC_Object){
+            //获取AI外呼内容
+            dialContentVo=fieldMetadataFeignClient.queryAiDialContent(dialId, BusinessConstants.SecurityConstants.FROM_IN);
+        }else{
+            //TODO获取人工外呼内容
+            dialContentVo=fieldMetadataFeignClient.queryAiDialContent(dialId, BusinessConstants.SecurityConstants.FROM_IN);
+        }
+
         //获取需要AI质检的任务id
         List<Integer> list = aiQcTaskList.stream().map(task -> task.getId()).collect(Collectors.toList());
         //需要AI质检的任务id和任务详情id
-        Map<Integer, Long> map = new HashMap<>();
         List<DialBatchQualityCheckRequest> dialBatchQualityRequestList = new ArrayList<>();
         taskDetailList.stream().forEach(taskDetailEntity -> {
             if (list.contains(taskDetailEntity.getTaskId())) {
+                //拼接批量进行AI质检的请求参数
                 DialBatchQualityCheckRequest request = new DialBatchQualityCheckRequest()
                         .setTaskId(taskDetailEntity.getTaskId())
                         .setTaskDetailId(taskDetailEntity.getId())
                         .setApiKey(BusinessConstants.SecurityConstants.FROM_IN)
                         .setDialContentVo(new DialContentVo().setDialId(dialId).setContent(dialContentVo.getContent()))
                         .setAiQcTaskIdAndQCStatus(aiQcTaskIdAndQCStatus);
+                //获取该AI质检任务使用的模型的apiKey
                 aiQcTaskList.stream().filter(task -> task.getId().equals(taskDetailEntity.getTaskId()))
                         .forEach(task -> {
                                     request.setApiKey(modelManageService.getModelInfo(

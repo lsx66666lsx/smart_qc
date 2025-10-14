@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 对AI外呼或人工外呼数据进行  AI质检(处理数据追加)
+ *
  * 重试按钮(单个任务详情智能质检)
  */
 @Slf4j
@@ -54,7 +54,7 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
     public void onMessage(String message) {
         log.info("DialQualityCheckListener收到AI质检的数据信息msg:{}", message);
         log.info("DialQualityCheckListener开始处理接受到的AI质检数据:{}", System.currentTimeMillis());
-        //获取追加或重试数据的信息
+        //获取重试数据的信息
         AiSmartDialQcMsg aiSmartQcMsg = JSON.parseObject(message, AiSmartDialQcMsg.class);
         Map<Integer, Long> map = aiSmartQcMsg.getMap();
         Integer taskId = map.keySet().iterator().next();

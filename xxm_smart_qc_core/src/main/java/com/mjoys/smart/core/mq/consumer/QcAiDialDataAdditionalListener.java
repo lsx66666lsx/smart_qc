@@ -48,7 +48,6 @@
 //    private DataAdditionalManageService dataAdditionalManageService;
 //    @Override
 //    public void onMessage(String message) {
-//        //todo 数据追加后，对批量质检MQ发送消息
 //        //人工外呼数据追加实现后，和这边整合，封装一个方法进行AI外呼和人工外呼一样的逻辑执行
 //        log.info("QcAiDialDataAdditionalListener收到ai相关外呼msg:{}", message);
 //        //获取新产生的话单信息
@@ -60,7 +59,7 @@
 //            log.info("没有AI外呼质检任务");
 //            return;
 //        }
-//        List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = dataAdditionalManageService.dialDataAdditional(dialId, taskList);
+//        List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = dataAdditionalManageService.dialDataAdditional(dialId, taskList,BusinessConstants.TaskConstants.AI_QC_Object);
 //        if (dialBatchQualityCheckRequests==null||dialBatchQualityCheckRequests.size()==0||dialBatchQualityCheckRequests.get(0).getAiQcTaskIdAndQCStatus()==null){
 //            return;
 //        }
