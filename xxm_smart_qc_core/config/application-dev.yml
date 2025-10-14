@@ -65,7 +65,7 @@ mybatis-plus:
     banner: false
 dify:
   addr: http://192.168.188.246
-#  dialog_agent_api_key: app-NisfmIxJbePpEnu7NrEAcJMp
+  dialog_agent_api_key: app-NisfmIxJbePpEnu7NrEAcJMp
 asr:
   addr: http://192.168.187.73:10095
 
