@@ -153,24 +153,24 @@ public class TaskDetailManageController {
             log.error("质检对象不支持");
             return MessageBeanT.fail("质检对象不支持");
         }
-
-        TaskEntity taskById = taskManageService.getTaskById(taskDetail.getTaskId());
         if(StringUtils.isBlank(recordAnalyContent)){
             log.error("录音对话分析内容为空");
             return MessageBeanT.fail("录音对话分析内容为空");
         }
         List<CallRecord> callRecords = JSON.parseObject(recordAnalyContent, new TypeReference<List<CallRecord>>() {});
 
-        if(taskById.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_FINISH)){
+        if(taskDetail.getQcCrmStatus().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH)){
             //查询人工质检结果
-            List<TaskDetailResultVO> manualTaskDetailResult = taskDetailResultManageService.getTaskDetailResult(new TaskDetailDTO().setId(taskDetail.getId()).setQcType(BusinessConstants.TaskConstants.MANUAL_QC_TYPE));
+            List<TaskDetailResultVO> manualTaskDetailResult = taskDetailResultManageService.getTaskDetailResult(new TaskDetailDTO().setId(taskDetail.getId()).setQcType(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE));
             if(!manualTaskDetailResult.isEmpty()){
                 callRecords = taskDetailManageService.generateCallRecords(callRecords, manualTaskDetailResult);
             }
-        }else if(taskById.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE) && taskById.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_FINISH)){
+        }else if(taskDetail.getQcType().equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE) && taskDetail.getQcAiStatus().equals(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)){
             //查询AI质检结果
-            List<TaskDetailResultVO> aiTaskDetailResult = taskDetailResultManageService.getTaskDetailResult(new TaskDetailDTO().setId(taskDetail.getId()).setQcType(BusinessConstants.TaskConstants.AI_QC_TYPE));
-            callRecords = taskDetailManageService.generateCallRecords(callRecords, aiTaskDetailResult);
+            List<TaskDetailResultVO> aiTaskDetailResult = taskDetailResultManageService.getTaskDetailResult(new TaskDetailDTO().setId(taskDetail.getId()).setQcType(BusinessConstants.TaskDetailConstants.AI_QC_TYPE));
+            if(!aiTaskDetailResult.isEmpty()){
+                callRecords = taskDetailManageService.generateCallRecords(callRecords, aiTaskDetailResult);
+            }
         }
         return MessageBeanT.success(callRecords);
     }
