@@ -1,5 +1,7 @@
 package com.mjoys.smart.core.controller;
 
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.TypeReference;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
@@ -15,6 +17,7 @@ import com.mjoys.smart.core.service.biz.TaskDetailResultManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
+import com.mjoys.smart.entity.CallRecord;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -150,7 +153,26 @@ public class TaskDetailManageController {
             log.error("质检对象不支持");
             return MessageBeanT.fail("质检对象不支持");
         }
-        return MessageBeanT.success(recordAnalyContent);
+
+        TaskEntity taskById = taskManageService.getTaskById(taskDetail.getTaskId());
+        if(StringUtils.isBlank(recordAnalyContent)){
+            log.error("录音对话分析内容为空");
+            return MessageBeanT.fail("录音对话分析内容为空");
+        }
+        List<CallRecord> callRecords = JSON.parseObject(recordAnalyContent, new TypeReference<List<CallRecord>>() {});
+
+        if(taskById.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_FINISH)){
+            //查询人工质检结果
+            List<TaskDetailResultVO> manualTaskDetailResult = taskDetailResultManageService.getTaskDetailResult(new TaskDetailDTO().setId(taskDetail.getId()).setQcType(BusinessConstants.TaskConstants.MANUAL_QC_TYPE));
+            if(!manualTaskDetailResult.isEmpty()){
+                callRecords = taskDetailManageService.generateCallRecords(callRecords, manualTaskDetailResult);
+            }
+        }else if(taskById.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE) && taskById.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_FINISH)){
+            //查询AI质检结果
+            List<TaskDetailResultVO> aiTaskDetailResult = taskDetailResultManageService.getTaskDetailResult(new TaskDetailDTO().setId(taskDetail.getId()).setQcType(BusinessConstants.TaskConstants.AI_QC_TYPE));
+            callRecords = taskDetailManageService.generateCallRecords(callRecords, aiTaskDetailResult);
+        }
+        return MessageBeanT.success(callRecords);
     }
     /**
      * 查询某任务详情的质检结果

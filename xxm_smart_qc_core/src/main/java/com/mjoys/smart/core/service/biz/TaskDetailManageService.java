@@ -13,7 +13,9 @@ import com.mjoys.smart.core.service.db.RecordAnalyService;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.service.db.TaskService;
+import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
+import com.mjoys.smart.entity.CallRecord;
 import com.mjoys.smart.entity.DialFilePathVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
@@ -294,5 +296,74 @@ public class TaskDetailManageService {
                         }
                 ));
         return resultMap;
+    }
+
+    public List<CallRecord> generateCallRecords(List<CallRecord> callRecords, List<TaskDetailResultVO> taskDetailResult) {
+        for(TaskDetailResultVO result : taskDetailResult){
+            callRecords.stream()
+                    .filter(callRecord -> callRecord.getCallContent() != null &&
+                            isSimilarContent(callRecord.getCallContent(), result.getExcRecord(), 0.8))
+                    .forEach(callRecord -> {
+                        callRecord.setRuleCode(callRecord.getRuleCode() != null ?
+                                callRecord.getRuleCode() + "、" + result.getRuleCode() : result.getRuleCode());
+                        callRecord.setComment(callRecord.getComment() != null ?
+                                callRecord.getComment() + "," + result.getComment() : result.getComment());
+                    });
+        }
+        return callRecords;
+    }
+
+    /**
+     * 判断两个字符串是否相似
+     * @param content1 第一个字符串
+     * @param content2 第二个字符串
+     * @param threshold 相似度阈值(0-1之间)
+     * @return 是否相似
+     */
+    private boolean isSimilarContent(String content1, String content2, double threshold) {
+        // 预处理：移除空格和标点
+        String clean1 = content1.replaceAll("\\s+", "").trim();
+        String clean2 = content2.replaceAll("\\s+", "").trim();
+
+        if(clean1.contains(clean2) || clean2.contains(clean1)){
+            return true;
+        }
+        // 计算相似度
+        double similarity = calculateSimilarity(clean1, clean2);
+        return similarity >= threshold;
+    }
+
+    /**
+     * 计算两个字符串的相似度（使用编辑距离）
+     */
+    private double calculateSimilarity(String str1, String str2) {
+        int longerLength = Math.max(str1.length(), str2.length());
+        if (longerLength == 0) return 1.0;
+
+        return (longerLength - computeEditDistance(str1, str2)) / (double) longerLength;
+    }
+
+    /**
+     * 计算编辑距离（Levenshtein Distance）
+     */
+    private int computeEditDistance(String str1, String str2) {
+        int[][] dp = new int[str1.length() + 1][str2.length() + 1];
+
+        for (int i = 0; i <= str1.length(); i++) {
+            for (int j = 0; j <= str2.length(); j++) {
+                if (i == 0) {
+                    dp[i][j] = j;
+                } else if (j == 0) {
+                    dp[i][j] = i;
+                } else {
+                    dp[i][j] = Math.min(
+                            Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1),
+                            dp[i - 1][j - 1] + (str1.charAt(i - 1) == str2.charAt(j - 1) ? 0 : 1)
+                    );
+                }
+            }
+        }
+
+        return dp[str1.length()][str2.length()];
     }
 }
