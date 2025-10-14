@@ -6,6 +6,9 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * AI质检结果的映射
+ */
 @Data
 @Getter
 @Setter

@@ -6,7 +6,7 @@ import lombok.experimental.Accessors;
 import java.time.LocalDateTime;
 
 /**
- * 通话记录实体类
+ * 通话记录实体类（录音分析结果拼接对应的实体类）
  */
 @Data
 @Accessors(chain = true)

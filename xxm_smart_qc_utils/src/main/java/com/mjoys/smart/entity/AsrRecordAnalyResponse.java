@@ -2,6 +2,9 @@ package com.mjoys.smart.entity;
 
 import lombok.Data;
 
+/**
+ * ASR录音结果拼接后进行响应信息
+ */
 @Data
 public class AsrRecordAnalyResponse {
     private Integer id;

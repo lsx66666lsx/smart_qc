@@ -7,6 +7,9 @@ import lombok.Setter;
 
 import java.util.List;
 
+/**
+ * ASR录音分析的结果映射实体类
+ */
 @Data
 @Getter
 @Setter

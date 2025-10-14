@@ -3,6 +3,9 @@ package com.mjoys.smart.entity;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
+/**
+ * 表达式中某条件组中的某个条件
+ */
 @Data
 @Accessors(chain = true)
 public class Condition {

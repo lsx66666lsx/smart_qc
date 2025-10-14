@@ -7,6 +7,9 @@ import lombok.experimental.Accessors;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 表达式中的某条件组
+ */
 @Data
 @Accessors(chain = true)
 public class ConditionGroup implements Cloneable {
