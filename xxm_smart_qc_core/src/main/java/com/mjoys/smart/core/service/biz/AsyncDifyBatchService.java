@@ -120,8 +120,8 @@ public class AsyncDifyBatchService {
                             //判断每个质检任务详情数据是否执行成功，将执行成功的质检结果进行存储，失败的就更新质检详情任务状态字段（更新任务详情的状态，保存AI质检结果）
                             taskDetailResultManageService.saveBatchTaskDetailResult(batchResult);
                             concurrentList.addAll(batchResult);
-                            log.info("已完成第{}批/共{}批，累计处理任务{}条",
-                                    batchIndex + 1, lists.size(), batchResult.size());
+                            log.info("任务{}已完成第{}批/共{}批，累计处理任务{}条",
+                                    dialBatchQualityCheckRequests.get(0).getTaskId(),batchIndex + 1, lists.size(), batchResult.size());
                         });
             });
         }
@@ -188,8 +188,8 @@ public class AsyncDifyBatchService {
                         if (retryCount < maxRetries) {
                             // 计算延迟时间（指数退避）
                             long delayMs = (long) (1000 * Math.pow(2, retryCount));
-                            log.warn("任务详情{} 第 {} 次调用失败，{}ms后重试: {}",
-                                    request.getTaskDetailId(), retryCount + 1, delayMs,
+                            log.warn("任务id{}任务详情{} 第 {} 次调用失败，{}ms后重试: {}",
+                                    taskId,request.getTaskDetailId(), retryCount + 1, delayMs,
                                     ex != null ? ex.getMessage() : result.getError());
 
                             // 创建延迟重试的Future

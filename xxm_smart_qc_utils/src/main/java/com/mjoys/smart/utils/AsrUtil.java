@@ -75,7 +75,6 @@ public class AsrUtil {
     public String unionAnalyResult(List<AsrAnalyResult> userAnalyResults, List<AsrAnalyResult> robotAnalyResults) {
         List<CallRecord> callRecords = new ArrayList<>();
         int userIndex=0,robotIndex=0;
-        String lineSeparator = System.lineSeparator();
         for (int i=0;i<userAnalyResults.size()+robotAnalyResults.size();i++){
             AsrAnalyResult userAnalyResult;
             AsrAnalyResult robotAsrAnalyResult;

@@ -27,8 +27,7 @@ public interface FieldMetadataFeignClient {
 
 
     /**
-     * 查询某个坐席
-     * @return
+     * 查询某个坐席，未在mange主分支实现
      */
     @GetMapping("/v1/qcSmart/querySeatById")
     UacUserSmartVo querySeatById(@RequestParam("id") Integer id,

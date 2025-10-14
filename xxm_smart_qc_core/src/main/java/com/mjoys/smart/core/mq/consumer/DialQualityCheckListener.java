@@ -5,6 +5,9 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
 import com.mjoys.smart.core.dto.TaskDTO;
+import com.mjoys.smart.core.entity.ModelEntity;
+import com.mjoys.smart.core.entity.TaskEntity;
+import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailResultManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
@@ -42,12 +45,13 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
 
     @Resource
     private TaskDetailManageService taskDetailManageService;
+    @Resource
+    private ModelManageService modelManageService;
 
     @Resource
     private TaskManageService taskManageService;
     @Override
     public void onMessage(String message) {
-        //todo将数据追加的逻辑进行删除，单个智能质检添加APIKEY
         log.info("DialQualityCheckListener收到AI质检的数据信息msg:{}", message);
         log.info("DialQualityCheckListener开始处理接受到的AI质检数据:{}", System.currentTimeMillis());
         //获取追加或重试数据的信息
@@ -55,6 +59,8 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
         Map<Integer, Long> map = aiSmartQcMsg.getMap();
         Integer taskId = map.keySet().iterator().next();
         Long taskDetailId = map.values().iterator().next();
+        TaskEntity taskById = taskManageService.getTaskById(taskId);
+        ModelEntity modelInfo = modelManageService.getModelInfo(new ModelEntity().setId(taskById.getModelId()));
 
         List<RuleCheckResult> ruleCheckResults = null;
         int maxRetries = 3;
@@ -63,7 +69,7 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
         // 重试机制
         while (retryCount < maxRetries) {
             try {
-                ruleCheckResults = difyUtil.dialogAgent(aiSmartQcMsg.getContent());
+                ruleCheckResults = difyUtil.dialogAgent(aiSmartQcMsg.getContent(),modelInfo.getApiKey());
                 if (ruleCheckResults != null) {
                     break; // 成功获取结果，跳出循环
                 }

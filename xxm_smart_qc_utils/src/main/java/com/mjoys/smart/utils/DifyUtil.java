@@ -23,9 +23,6 @@ public class DifyUtil {
     @Value("${dify.addr}")
     private String addr;
 
-    @Value("${dify.dialog_agent_api_key}")
-    private String dialogAgentApiKey;
-
     @Resource(name = "longResttemplate")
     private RestTemplate longResttemplate;
 
@@ -33,7 +30,7 @@ public class DifyUtil {
     private ObjectMapper objectMapper;
     public static final String userInfo = "user";
 
-    public List<RuleCheckResult> dialogAgent(String dialog) {
+    public List<RuleCheckResult> dialogAgent(String dialog, String dialogAgentApiKey) {
         Map<String, Object> inputs  = new HashMap<>();
         inputs.put("dialog", dialog);
         inputs.put("user_info", userInfo);
