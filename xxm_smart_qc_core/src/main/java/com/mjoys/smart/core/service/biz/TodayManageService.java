@@ -66,6 +66,10 @@ public class TodayManageService {
             Long remainQcCallCount = crmStatusMap.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING, 0L);
             double total = QcedCallCount.doubleValue() + remainQcCallCount.doubleValue();
 
+            TaskEntity taskEntity = tasks.get(0);
+            statisticsVO.setModelId(taskEntity.getModelId());
+            statisticsVO.setModelName(modelService.getById(taskEntity.getModelId()).getModelName());
+            statisticsVO.setQcObject(taskEntity.getQcObject());
             statisticsVO.setTodayQcedCallCount(todayQcedCallCount.intValue());
             statisticsVO.setQcedCallCount(QcedCallCount.intValue());
             statisticsVO.setRemainQcCallCount(remainQcCallCount.intValue());
