@@ -96,7 +96,7 @@ public class TaskDetailResultManageService {
                             .setExcRecord(ruleCheckResult.getAbnormalDialog())
                             //TODO改为用户名
                             .setCreatedBy("AI");
-                    triggerQualityRule=triggerQualityRule+ruleCheckResult.getRuleId()+",";
+                    triggerQualityRule=triggerQualityRule+ruleCheckResult.getRuleId();
                     taskDetailResultEntities.add(taskDetailResultEntity);
                 }
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)
