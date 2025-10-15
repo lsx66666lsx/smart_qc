@@ -101,17 +101,32 @@ public class TaskDetailManageController {
                 return ResponseEntity.noContent().build();
             }
 
-            // 加载文件资源
-            Path path = Paths.get(recordFilePath);
-            Resource resource = new UrlResource(path.toUri());
+            // 对于AI外呼和人工外呼，直接返回文件路径
+            if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object) ||
+                    taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)) {
 
-            if (resource.exists()) {
+                // 返回文件路径信息
                 return ResponseEntity.ok()
-                        .header(HttpHeaders.CONTENT_TYPE, getAudioContentType(recordFilePath))
-                        .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + path.getFileName().toString() + "\"")
-                        .body(resource);
+                        .header(HttpHeaders.CONTENT_TYPE, "text/plain")
+                        .body(new UrlResource("file:" + recordFilePath));
+            }
+            // 对于手动上传的录音文件，返回文件内容
+            else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
+                // 加载文件资源
+                Path path = Paths.get(recordFilePath);
+                Resource resource = new UrlResource(path.toUri());
+
+                if (resource.exists()) {
+                    return ResponseEntity.ok()
+                            .header(HttpHeaders.CONTENT_TYPE, getAudioContentType(recordFilePath))
+                            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + path.getFileName().toString() + "\"")
+                            .body(resource);
+                } else {
+                    return ResponseEntity.notFound().build();
+                }
             } else {
-                return ResponseEntity.notFound().build();
+                log.error("不支持的质检对象类型");
+                return ResponseEntity.badRequest().build();
             }
         } catch (Exception e) {
             log.error("获取录音文件失败", e);
