@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.TodayQueryDTO;
 import com.mjoys.smart.core.entity.TaskEntity;
+import com.mjoys.smart.core.service.db.ModelService;
 import com.mjoys.smart.core.vo.StatisticsVO;
 import com.mjoys.smart.core.vo.TodoVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,8 @@ public class TodayManageService {
     private TaskManageService taskManageService;
     @Autowired
     private TaskDetailManageService taskDetailManageService;
+    @Autowired
+    private ModelService modelService;
 
     /**
      * 获取用户今日统计信息
@@ -104,6 +107,9 @@ public class TodayManageService {
                 Long qcedCallCount = qcCrmStatusMap.getOrDefault(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH, 0L);
                 Long callTotalCount = qcedCallCount + remainCallCount;
 
+                todoVO.setModelName(modelService.getById(task.getModelId()).getModelName());
+                todoVO.setModelId(task.getModelId());
+                todoVO.setQcObject(task.getQcObject());
                 todoVO.setRemainCallCount(remainCallCount.intValue());
                 todoVO.setQcedCallCount(qcedCallCount.intValue());
                 todoVO.setCallTotalCount(callTotalCount.intValue());

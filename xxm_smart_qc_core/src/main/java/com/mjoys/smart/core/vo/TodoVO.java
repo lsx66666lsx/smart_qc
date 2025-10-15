@@ -18,6 +18,21 @@ public class TodoVO {
     private Integer qcType;
 
     /**
+     * 质检对象
+     */
+    private Integer qcObject;
+
+    /**
+     * 模型名称
+     */
+    private String modelName;
+
+    /**
+     * 模型ID
+     */
+    private Integer modelId;
+
+    /**
      * AI质检状态
      */
     private Integer aiQcStatus;
