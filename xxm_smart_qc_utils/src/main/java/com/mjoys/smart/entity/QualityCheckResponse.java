@@ -14,16 +14,18 @@ public class QualityCheckResponse {
     private final Long taskDetailId;
     private final String recording;
     private final List<RuleCheckResult> results;
+    private final String QcCommend;
     private final String error;
     private final int retryCount;
 
-    public QualityCheckResponse(Integer taskId, Long taskDetailId, String recording, List<RuleCheckResult> results, String error, int retryCount) {
+    public QualityCheckResponse(Integer taskId, Long taskDetailId, String recording, List<RuleCheckResult> results, String QcCommend, String error, int retryCount) {
         this.taskId = taskId;
         this.taskDetailId = taskDetailId;
         this.recording = recording;
         this.results = results;
         this.error = error;
         this.retryCount = retryCount;
+        this.QcCommend = QcCommend;
     }
 
 

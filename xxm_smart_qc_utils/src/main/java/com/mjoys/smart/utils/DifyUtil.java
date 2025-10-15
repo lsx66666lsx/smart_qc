@@ -3,7 +3,7 @@ package com.mjoys.smart.utils;
 import com.alibaba.fastjson.JSON;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mjoys.smart.entity.RuleCheckResult;
+import com.mjoys.smart.entity.RuleCheckResultVo;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,12 +30,12 @@ public class DifyUtil {
     private ObjectMapper objectMapper;
     public static final String userInfo = "user";
 
-    public List<RuleCheckResult> dialogAgent(String dialog, String dialogAgentApiKey) {
+    public RuleCheckResultVo dialogAgent(String dialog, String dialogAgentApiKey) {
         Map<String, Object> inputs  = new HashMap<>();
         inputs.put("dialog", dialog);
         inputs.put("user_info", userInfo);
-        List<RuleCheckResult> outputs = workflow(inputs, "mjoys", dialogAgentApiKey);
-        return outputs;
+        RuleCheckResultVo mjoys = workflow(inputs, "mjoys", dialogAgentApiKey);
+        return mjoys;
     }
     /**
      * 工作流
@@ -44,7 +44,7 @@ public class DifyUtil {
      * @param apiKey apiKey
      * @return outputs
      */
-    public List<RuleCheckResult> workflow(Map<String, Object> inputs, String user, String apiKey) {
+    public RuleCheckResultVo workflow(Map<String, Object> inputs, String user, String apiKey) {
         try {
             String url = addr + "/v1/workflows/run";
 
@@ -77,15 +77,15 @@ public class DifyUtil {
 //            log.info("调用Dify工作流接口, response: {}", response.getBody());
 
             if (dataNode != null && dataNode.has("outputs")) {
-                JsonNode jsonNode = dataNode.get("outputs").get("");
-                String rawJsonStr = jsonNode.asText();
+                JsonNode jsonNode = dataNode.get("outputs");
+                String rawJsonStr = jsonNode.get("text").asText();
                 // 2. 清理Markdown代码块标记
                 String cleanedJson = rawJsonStr
                         .replaceAll("^```json\\s*", "")  // 移除开头的```json（忽略后续空白）
                         .replaceAll("\\s*```$", "")      // 移除结尾的```（忽略前面空白）
                         .trim();
-                List<RuleCheckResult> ruleCheckResults = JSON.parseArray(cleanedJson, RuleCheckResult.class);
-                return ruleCheckResults;
+                RuleCheckResultVo ruleCheckResultVo = JSON.parseObject(cleanedJson, RuleCheckResultVo.class);
+                return ruleCheckResultVo;
             } else {
                 log.error("响应中未找到outputs字段, response: {}", response.getBody());
                 throw new RuntimeException("响应中未找到outputs字段");

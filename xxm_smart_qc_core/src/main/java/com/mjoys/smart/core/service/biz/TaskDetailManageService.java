@@ -128,14 +128,15 @@ public class TaskDetailManageService {
      * @param map
      * @return
      */
-    public Boolean updateBatchTaskDetailAdditional(Map<Integer, Long> map, Integer qcAiStatus,String triggerQualityRule) {
+    public Boolean updateBatchTaskDetailAdditional(Map<Integer, Long> map, Integer qcAiStatus,String triggerQualityRule, String qcComment) {
         List<TaskDetailEntity> taskDetailList = map.entrySet().stream()
                 .map(entry -> new TaskDetailEntity()
                         .setId(entry.getValue())
                         .setTaskId(entry.getKey())
                         .setQcAiStatus(qcAiStatus)
                         .setTriggerQualityRule(triggerQualityRule)
-                        .setAiQcFinishTime(LocalDateTime.now()))
+                        .setAiQcFinishTime(LocalDateTime.now())
+                        .setQcComment(qcComment))
                 .collect(Collectors.toList());
         boolean success = taskDetailService.updateBatchById(taskDetailList);
         return success;

@@ -75,7 +75,8 @@ public class DataAdditionalManageService {
                     .setQcCrmStatus(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING)
                     .setIsManualModified(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY)
                     .setQcType(task.getQcType())
-                    .setQcObject(qcObject);
+                    .setQcObject(qcObject)
+                    .setCreatedBy("admin");
             //如果任务类型是AI质检并且任务未暂停，则将任务id添加质检任务集合中
             if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)&&!task.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP)){
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_RUNNING);
@@ -95,6 +96,9 @@ public class DataAdditionalManageService {
         //将符合条件的任务生成对应的任务详情并存储到数据库中（包括AI质检和人工质检的部分）
         Boolean saveBatch =taskDetailManageService.saveBatch(taskDetailList);
         //批量更新任务状态(AI质检状态以及完成时间)并清除完成时间
+        if (aiQcTaskIdAndQCStatus.size()==0){
+            return new ArrayList<>();
+        }
         taskManageService.updateBatchTask(aiQcTaskIdAndQCStatus,BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING, null);
 
         DialContentVo dialContentVo;

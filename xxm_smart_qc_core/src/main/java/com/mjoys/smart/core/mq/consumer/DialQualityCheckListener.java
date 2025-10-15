@@ -11,7 +11,7 @@ import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailResultManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
-import com.mjoys.smart.entity.RuleCheckResult;
+import com.mjoys.smart.entity.RuleCheckResultVo;
 import com.mjoys.smart.utils.DifyUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -62,7 +62,7 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
         TaskEntity taskById = taskManageService.getTaskById(taskId);
         ModelEntity modelInfo = modelManageService.getModelInfo(new ModelEntity().setId(taskById.getModelId()));
 
-        List<RuleCheckResult> ruleCheckResults = null;
+        RuleCheckResultVo ruleCheckResults = null;
         int maxRetries = 3;
         int retryCount = 0;
 

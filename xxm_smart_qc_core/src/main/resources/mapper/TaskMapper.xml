@@ -5,11 +5,10 @@
 <mapper namespace="com.mjoys.smart.core.mapper.TaskMapper">
     <update id="updateBatchTask">
         update t_qc_task
-        set ai_qc_status = #{qcStatus}
-            ai_qc_finish_time = #{aiQcFinishTime}
+        set ai_qc_status = #{qcStatus},
+        ai_qc_finish_time = #{aiQcFinishTime}
         where id in
-        <foreach item="item" index="index" collection="list"
-                 open="(" separator="," close=")">
+        <foreach item="item" index="index" collection="list" open="(" separator="," close=")">
             #{item}
         </foreach>
     </update>

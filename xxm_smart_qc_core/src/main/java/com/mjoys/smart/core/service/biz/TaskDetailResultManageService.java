@@ -17,6 +17,7 @@ import com.mjoys.smart.core.service.db.TaskService;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.entity.QualityCheckResponse;
 import com.mjoys.smart.entity.RuleCheckResult;
+import com.mjoys.smart.entity.RuleCheckResultVo;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -54,9 +55,9 @@ public class TaskDetailResultManageService {
      * @return
      */
     @Transactional(rollbackFor = Exception.class)
-    public Boolean updateQcResult(Map<Integer, Long> map, List<RuleCheckResult> ruleCheckResults) {
-        String triggerQualityRule = this.saveBatchTaskDetailResult(map, ruleCheckResults);
-        Boolean result=taskDetailManageService.updateBatchTaskDetailAdditional(map,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH,triggerQualityRule);
+    public Boolean updateQcResult(Map<Integer, Long> map, RuleCheckResultVo ruleCheckResults) {
+        String triggerQualityRule = this.saveBatchTaskDetailResult(map, ruleCheckResults.getRuleCheckResults());
+        Boolean result=taskDetailManageService.updateBatchTaskDetailAdditional(map,BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH,triggerQualityRule, ruleCheckResults.getQcComment());
         if (!result) {
             throw new BusinessException(CodeEnum.EXCEPTION.getCode(),"更新任务详情失败");
         }
@@ -101,7 +102,8 @@ public class TaskDetailResultManageService {
                 }
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)
                         .setTriggerQualityRule(triggerQualityRule)
-                        .setAiQcFinishTime(LocalDateTime.now());
+                        .setAiQcFinishTime(LocalDateTime.now())
+                        .setQcComment(result.getQcCommend());
                 listSuccess.add(taskDetailEntity);
             }else{
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL);
