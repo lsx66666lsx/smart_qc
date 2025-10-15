@@ -25,4 +25,13 @@ public class TaskStatisticVO extends TaskVO{
      */
     private int total;
 
+    /**
+     * 模型名称
+     */
+    private String modelName;
+
+    /**
+     * 审核员
+     */
+    private String userName;
 }

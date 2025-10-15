@@ -558,6 +558,11 @@ public class TaskManageService {
         taskStatisticVO.setAiCheckedCount(aiQcCount.intValue());
         taskStatisticVO.setManualCheckedCount(manualQcCount.intValue());
         taskStatisticVO.setTotal(total.intValue());
+        taskStatisticVO.setModelName(modelService.getById(task.getModelId()).getModelName());
+
+        //将UserId转换为用户名
+        List<UacUserSmartVo> uacUserSmartVos = fieldMetadataFeignClient.queryAllUsers(BusinessConstants.SecurityConstants.FROM_IN);
+        taskStatisticVO.setUserName(uacUserSmartVos.stream().filter(uacUserSmartVo -> uacUserSmartVo.getUserId().equals(task.getUserId())).findFirst().map(UacUserSmartVo::getUsername).orElse(""));
 
         if(total > 0){
              BigDecimal aiQcRate = BigDecimal.valueOf((aiQcCount.doubleValue() / total) * 100);
