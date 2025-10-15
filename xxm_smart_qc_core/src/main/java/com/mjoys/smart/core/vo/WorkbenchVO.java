@@ -29,6 +29,10 @@ public class WorkbenchVO {
      */
     private Integer crmQcStatus;
     /**
+     * 模型ID
+     */
+    private Integer modelId;
+    /**
      * 模型名称
      */
     private String modelName;

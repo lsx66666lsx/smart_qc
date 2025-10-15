@@ -32,6 +32,7 @@ public class WorkbenchManageService {
                 WorkbenchVO workbenchVO = new WorkbenchVO();
                 int taskId = task.getId();
                 workbenchVO.setId(taskId);
+                workbenchVO.setModelId(task.getModelId());
                 workbenchVO.setModelName(modelManageService.getModelNameById(task.getModelId()));
                 workbenchVO.setTaskName(task.getTaskName());
                 workbenchVO.setQcType(task.getQcType());
