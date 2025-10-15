@@ -95,7 +95,6 @@ public class TaskDetailManageController {
                 log.error("任务详情不存在");
                 return ResponseEntity.notFound().build();
             }
-
             String recordFilePath = taskDetailManageService.getRecordFile(taskDetail);
             if (StringUtils.isBlank(recordFilePath)) {
                 return ResponseEntity.noContent().build();
@@ -114,13 +113,13 @@ public class TaskDetailManageController {
             else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
                 // 加载文件资源
                 // 处理相对路径转换为绝对路径
-                Path path;
-                if (Paths.get(recordFilePath).isAbsolute()) {
-                    path = Paths.get(recordFilePath);
-                } else {
-                    // 基于应用工作目录转换相对路径
-                    path = Paths.get(System.getProperty("user.dir"), recordFilePath).normalize();
-                }
+                Path path = Paths.get(recordFilePath);
+//                if (Paths.get(recordFilePath).isAbsolute()) {
+//                    path = Paths.get(recordFilePath);
+//                } else {
+//                    // 基于应用工作目录转换相对路径
+//                    path = Paths.get(System.getProperty("user.dir"), recordFilePath).normalize();
+//                }
 
                 Resource resource = new UrlResource(path.toUri());
 
