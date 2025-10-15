@@ -113,7 +113,15 @@ public class TaskDetailManageController {
             // 对于手动上传的录音文件，返回文件内容
             else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
                 // 加载文件资源
-                Path path = Paths.get(recordFilePath);
+                // 处理相对路径转换为绝对路径
+                Path path;
+                if (Paths.get(recordFilePath).isAbsolute()) {
+                    path = Paths.get(recordFilePath);
+                } else {
+                    // 基于应用工作目录转换相对路径
+                    path = Paths.get(System.getProperty("user.dir"), recordFilePath).normalize();
+                }
+
                 Resource resource = new UrlResource(path.toUri());
 
                 if (resource.exists()) {
