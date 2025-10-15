@@ -27,6 +27,17 @@ public class FileUtil {
     private static final int BUFFER_SIZE = 4096;
 
     private static final List<String> allowedExtensions = Arrays.asList("mp3", "wav");
+
+    public static String getAudioContentType(String filePath) {
+        if (filePath.toLowerCase().endsWith(".wav")) {
+            return "audio/wav";
+        } else if (filePath.toLowerCase().endsWith(".mp3")) {
+            return "audio/mpeg";
+        }
+        // 根据实际支持的音频格式添加更多类型
+        return "未知音频格式";
+    }
+
     //将临时文件存放到目标目录中，对zip文件进行解压
     public List<String> temporaryFile(List<String> filePathList, String sourceFilePath){
         List<String> resultFilePaths = new ArrayList<>();

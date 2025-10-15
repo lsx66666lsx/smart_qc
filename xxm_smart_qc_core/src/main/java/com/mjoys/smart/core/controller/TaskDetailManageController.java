@@ -19,6 +19,7 @@ import com.mjoys.smart.core.vo.CallRecordVO;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
+import com.mjoys.smart.utils.FileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -114,7 +115,7 @@ public class TaskDetailManageController {
 
                 if (resource.exists()) {
                     return ResponseEntity.ok()
-                            .header(HttpHeaders.CONTENT_TYPE, getAudioContentType(recordFilePath))
+                            .header(HttpHeaders.CONTENT_TYPE, FileUtil.getAudioContentType(recordFilePath))
                             .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + path.getFileName().toString() + "\"")
                             .body(resource);
                 } else {
@@ -130,15 +131,6 @@ public class TaskDetailManageController {
         }
     }
 
-    private String getAudioContentType(String filePath) {
-        if (filePath.toLowerCase().endsWith(".wav")) {
-            return "audio/wav";
-        } else if (filePath.toLowerCase().endsWith(".mp3")) {
-            return "audio/mpeg";
-        }
-        // 根据实际支持的音频格式添加更多类型
-        return "audio/wav";
-    }
     /**
      * 任务详情的重试按钮
      */
