@@ -118,12 +118,20 @@ public class AsyncDifyBatchService {
         for (int i = 0; i < lists.size(); i++) {
             int batchIndex = i; // 捕获循环变量（lambda需final）
             List<DialBatchQualityCheckRequest> currentBatch = lists.get( i); // 当前批任务（20条）
+            log.info("for{}获取mq消费线程池中的线程"+i);
+            monitorThreadPool(executor1);
             // 链式调用：前一批完成后，执行当前批
             batchChain = batchChain.thenComposeAsync(v -> {
                 // 处理当前批（调用原有单批处理逻辑）
                 return batchQualityCheck(currentBatch, userInfo, timeoutMillis, maxRetries)
                         // 当前批完成后，合并子结果到总结果Map
                         .thenAccept(batchResult -> {
+                            try {
+                                Thread.sleep(100000);
+                            } catch (InterruptedException e) {
+                                throw new RuntimeException(e);
+                            }
+
                             if (batchResult == null|| batchResult.size() == 0){
                                 return;
                             }
@@ -246,7 +254,6 @@ public class AsyncDifyBatchService {
         String apiKey = request.getApiKey();
         return CompletableFuture.supplyAsync(() -> {
             try {
-                log.info("获取后负责AI质检的线程池信息");
                 Map<String, Object> inputs = new HashMap<>();
                 inputs.put("dialog", recording);
                 inputs.put("user_info", userInfo);
