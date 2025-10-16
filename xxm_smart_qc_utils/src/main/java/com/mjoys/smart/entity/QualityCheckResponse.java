@@ -15,7 +15,7 @@ public class QualityCheckResponse {
     private final String recording;
     private final List<RuleCheckResult> results;
     //质检总结
-    private final String QcComment;
+    private final String qcComment;
     private final String error;
     private final int retryCount;
 
@@ -26,7 +26,7 @@ public class QualityCheckResponse {
         this.results = results;
         this.error = error;
         this.retryCount = retryCount;
-        this.QcComment = qcComment;
+        this.qcComment = qcComment;
     }
 
 
