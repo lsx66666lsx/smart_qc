@@ -250,13 +250,18 @@ public class TaskDetailManageService {
                 .set(TaskDetailEntity::getQcCrmStatus, BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH)
                 .set(TaskDetailEntity::getCrmQcFinishTime, LocalDateTime.now())
                 .set(qcType.equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE), TaskDetailEntity::getIsManualModified,
-                        isManualModified(taskDetailResultDTOList) ? BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_MODIFY : BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY);
+                        isManualModified(taskDetailResultDTOList, qcComment) ? BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_MODIFY : BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY);
         taskDetailService.update(queryWrapper);
     }
-    public boolean isManualModified(List<TaskDetailResultDTO> taskDetailResultDTOList) {
+    public boolean isManualModified(List<TaskDetailResultDTO> taskDetailResultDTOList, String qcComment) {
         if(taskDetailResultDTOList.size() != taskDetailResultService.count(new LambdaQueryWrapper<TaskDetailResultEntity>()
                 .eq(TaskDetailResultEntity::getTaskDetailId, taskDetailResultDTOList.get(0).getTaskDetailId())
                 .eq(TaskDetailResultEntity::getQcResultType, BusinessConstants.TaskDetailResultConstants.AI_QC_RESULT_TYPE))){
+            return true;
+        }
+        TaskDetailEntity taskDetailEntity = taskDetailService.getById(taskDetailResultDTOList.get(0).getTaskDetailId());
+        //校验质检总结是否修改
+        if(!taskDetailEntity.getQcComment().equals(qcComment)){
             return true;
         }
         for (TaskDetailResultDTO taskDetailResultDTO : taskDetailResultDTOList) {
@@ -271,7 +276,6 @@ public class TaskDetailManageService {
                     .eq(TaskDetailResultEntity::getExcRecord, taskDetailResultDTO.getExcRecord())
                     //TODO 实际情况下，传递的comment字段不为null
                     .eq(taskDetailResultDTO.getComment() != null,TaskDetailResultEntity::getComment, taskDetailResultDTO.getComment());
-            //TODO 校验质检总结是否修改
             if (!taskDetailResultService.exists(queryWrapper)) {
                 return true;
             }
