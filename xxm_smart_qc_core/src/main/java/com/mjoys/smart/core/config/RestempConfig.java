@@ -10,6 +10,7 @@ public class RestempConfig {
     @Bean
     public RestTemplate longResttemplate(){
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        // 连接、读取超时 3秒
         requestFactory.setConnectTimeout(300 * 1000);
         requestFactory.setReadTimeout(300 * 1000);
         return new RestTemplate(requestFactory);

@@ -103,7 +103,7 @@ public class TaskDetailResultManageService {
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)
                         .setTriggerQualityRule(triggerQualityRule)
                         .setAiQcFinishTime(LocalDateTime.now())
-                        .setQcComment(result.getQcCommend());
+                        .setQcComment(result.getQcComment());
                 listSuccess.add(taskDetailEntity);
             }else{
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL);
