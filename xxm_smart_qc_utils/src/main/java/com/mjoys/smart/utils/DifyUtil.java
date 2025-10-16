@@ -3,18 +3,22 @@ package com.mjoys.smart.utils;
 import com.alibaba.fastjson.JSON;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mjoys.smart.entity.RuleCheckResult;
 import com.mjoys.smart.entity.RuleCheckResultVo;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
 
 @Service
 @Slf4j
@@ -85,6 +89,14 @@ public class DifyUtil {
                         .replaceAll("\\s*```$", "")      // 移除结尾的```（忽略前面空白）
                         .trim();
                 RuleCheckResultVo ruleCheckResultVo = JSON.parseObject(cleanedJson, RuleCheckResultVo.class);
+                //对质检结果中存在的ruleId为空的数据进行过滤（待dify解决后，删除即可）
+                List<RuleCheckResult> ruleCheckResults = new ArrayList<>();
+                ruleCheckResultVo.getRuleCheckResults().forEach(ruleCheckResult -> {
+                    if (!StringUtils.isBlank(ruleCheckResult.getRuleId())){
+                        ruleCheckResults.add(ruleCheckResult);
+                    }
+                });
+                ruleCheckResultVo.setRuleCheckResults(ruleCheckResults);
                 return ruleCheckResultVo;
             } else {
                 log.error("响应中未找到outputs字段, response: {}", response.getBody());
