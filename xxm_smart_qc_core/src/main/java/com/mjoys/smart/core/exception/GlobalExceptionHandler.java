@@ -5,6 +5,7 @@ import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.exception.BusinessException;
 import feign.FeignException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -52,7 +53,6 @@ public class GlobalExceptionHandler {
         return MessageBeanT.fail(CodeEnum.EXCEPTION.getCode(),"SQL 语法错误");
     }
 
-
     // 处理空指针异常
     @ExceptionHandler(NullPointerException.class)
     public MessageBeanT handleNullPointerException(NullPointerException ex) {
@@ -71,19 +71,28 @@ public class GlobalExceptionHandler {
 
     // 处理文件上传大小超出限制
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ResponseEntity<String> handleMaxSizeException(MaxUploadSizeExceededException exc) {
-        return ResponseEntity.status(400).body("上传文件大小超出限制，请上传小于10MB的文件。");
+    public MessageBeanT<String> handleMaxSizeException(MaxUploadSizeExceededException exc) {
+        return MessageBeanT.fail(HttpStatus.BAD_REQUEST.value(), "上传文件大小超出限制，请上传小于10MB的文件。");
+    }
+    // 处理数据完整性约束异常
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public MessageBeanT handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
+        log.error("数据完整性约束异常: {}", ex.getMessage(), ex);
+
+        if (ex.getMessage().contains("rule_code")) {
+            return MessageBeanT.fail(500, "数据插入失败：规则代码不能为空，请检查质检结果数据完整性");
+        }
+
+        return MessageBeanT.fail(500, "数据完整性约束异常: " + ex.getMessage());
     }
 
     @ExceptionHandler(FeignException.class)
-    public ResponseEntity<String> handleFeignException(FeignException ex) {
+    public MessageBeanT handleFeignException(FeignException ex) {
         log.error("Feign调用异常: {}", ex.getMessage());
         if (ex instanceof FeignException.NotFound) {
-            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-                    .body("服务调用失败：请求的服务未找到");
+            return MessageBeanT.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "服务调用失败：请求的服务未找到");
         }
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("服务调用失败，请稍后重试");
+        return MessageBeanT.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "服务调用失败，请稍后重试");
     }
     // 兜底处理所有未捕获异常
     @ExceptionHandler(Exception.class)
