@@ -150,6 +150,8 @@ public class AsyncDifyBatchService {
      */
     public CompletableFuture<List<QualityCheckResponse>> batchQualityCheck(
             List<DialBatchQualityCheckRequest> taskRecordings, String userInfo, long timeoutMillis, int maxRetries) {
+        log.info("获取中mq消费线程池中的线程状态");
+        monitorThreadPool(executor1);
         //判断质检任务是否暂停
         Boolean isStart = taskManageService.taskStartStop(taskRecordings.get(0).getTaskId());
         if (!isStart){
@@ -245,7 +247,6 @@ public class AsyncDifyBatchService {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 log.info("获取后负责AI质检的线程池信息");
-                monitorThreadPool(executor2);
                 Map<String, Object> inputs = new HashMap<>();
                 inputs.put("dialog", recording);
                 inputs.put("user_info", userInfo);
