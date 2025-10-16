@@ -32,18 +32,4 @@ public class StatisticsVO {
      * 质检完成率
      */
     private Double qcCompletionRate = 0.0;
-
-    /**
-     * 质检对象
-     */
-    private Integer qcObject;
-
-    /**
-     * 模型ID
-     */
-    private Integer modelId;
-    /**
-     * 模型名称
-     */
-    private String modelName;
 }
