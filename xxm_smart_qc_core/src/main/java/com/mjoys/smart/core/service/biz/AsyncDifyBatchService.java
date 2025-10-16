@@ -40,9 +40,17 @@ public class AsyncDifyBatchService {
     // 线程池配置
     private static final int BATCH_SIZE = 20; // 每批处理数量（核心参数）
 
+    //对mq消息进行消费使用的线程池
+    private final ExecutorService executor1 = new ThreadPoolExecutor(
+            Runtime.getRuntime().availableProcessors()-1, // 核心线程数
+            Runtime.getRuntime().availableProcessors()-1, // 最大线程数
+            60L, TimeUnit.SECONDS, // 空闲线程存活时间
+            new LinkedBlockingQueue<>(100), // 阻塞队列大小
+            new ThreadPoolExecutor.CallerRunsPolicy() // 拒绝策略
+    );
     // 根据可用处理器核心数计算线程池大小，最多不超过BATCH_SIZE个线程
     // 通常设置为CPU核心数的2倍，以充分利用CPU资源并减少线程上下文切换开销
-    private final ExecutorService executor = new ThreadPoolExecutor(
+    private final ExecutorService executor2 = new ThreadPoolExecutor(
             Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2), // 核心线程数
             Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2), // 最大线程数
             60L, TimeUnit.SECONDS, // 空闲线程存活时间
@@ -108,9 +116,10 @@ public class AsyncDifyBatchService {
         for (int i = 0; i < lists.size(); i++) {
             int batchIndex = i; // 捕获循环变量（lambda需final）
             List<DialBatchQualityCheckRequest> currentBatch = lists.get( i); // 当前批任务（20条）
-
+            log.info("获取mq消费线程池中的线程");
+            monitorThreadPool(executor1);
             // 链式调用：前一批完成后，执行当前批
-            batchChain = batchChain.thenCompose(v -> {
+            batchChain = batchChain.thenComposeAsync(v -> {
                 // 处理当前批（调用原有单批处理逻辑）
                 return batchQualityCheck(currentBatch, userInfo, timeoutMillis, maxRetries)
                         // 当前批完成后，合并子结果到总结果Map
@@ -124,7 +133,7 @@ public class AsyncDifyBatchService {
                             log.info("任务{}已完成第{}批/共{}批，累计处理任务{}条",
                                     dialBatchQualityCheckRequests.get(0).getTaskId(),batchIndex + 1, lists.size(), batchResult.size());
                         });
-            });
+            },executor1);
         }
 
         // 4. 四：所有批次完成后，返回总结果Map
@@ -226,7 +235,8 @@ public class AsyncDifyBatchService {
     private CompletableFuture<QualityCheckResponse> makeDifyRequest(
             DialBatchQualityCheckRequest request, String userInfo, long timeoutMillis) {
         //日志记录线程池的信息
-        monitorThreadPool();
+        log.info("获取负责AI质检的线程池信息");
+        monitorThreadPool(executor2);
         Integer taskId = request.getTaskId();
         Long taskDetailId = request.getTaskDetailId();
         String recording = request.getDialContentVo().getContent();
@@ -244,9 +254,9 @@ public class AsyncDifyBatchService {
             } catch (Exception e) {
                 return new QualityCheckResponse(taskId,taskDetailId, recording, null,null, "Exception: " + e.getMessage(), 0);
             }
-        }, executor);
+        }, executor2);
     }
-    private void monitorThreadPool() {
+    private void monitorThreadPool(ExecutorService executor) {
         ThreadPoolExecutor threadPoolExecutor = (ThreadPoolExecutor) executor;
         log.info("线程池状态: 活跃线程数={}, 队列长度={}, 完成任务数={}",
                 threadPoolExecutor.getActiveCount(),
@@ -277,7 +287,8 @@ public class AsyncDifyBatchService {
      * 关闭线程池
      */
     public void shutdown() {
-        executor.shutdown();
+        executor1.shutdown();
+        executor2.shutdown();
         scheduler.shutdown();
     }
 }
