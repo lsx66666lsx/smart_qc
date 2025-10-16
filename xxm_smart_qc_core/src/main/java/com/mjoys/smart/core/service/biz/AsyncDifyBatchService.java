@@ -113,8 +113,6 @@ public class AsyncDifyBatchService {
         // 初始用"已完成的空Future"启动链式调用
         CompletableFuture<Void> batchChain = CompletableFuture.completedFuture(null);
 
-        log.info("获取mq消费线程池中的线程");
-        monitorThreadPool(executor1);
         for (int i = 0; i < lists.size(); i++) {
             int batchIndex = i; // 捕获循环变量（lambda需final）
             List<DialBatchQualityCheckRequest> currentBatch = lists.get( i); // 当前批任务（20条）
@@ -126,12 +124,6 @@ public class AsyncDifyBatchService {
                 return batchQualityCheck(currentBatch, userInfo, timeoutMillis, maxRetries)
                         // 当前批完成后，合并子结果到总结果Map
                         .thenAccept(batchResult -> {
-                            try {
-                                Thread.sleep(100000);
-                            } catch (InterruptedException e) {
-                                throw new RuntimeException(e);
-                            }
-
                             if (batchResult == null|| batchResult.size() == 0){
                                 return;
                             }
@@ -143,8 +135,6 @@ public class AsyncDifyBatchService {
                         });
             },executor1);
         }
-        log.info("获取后mq消费线程池中的线程状态");
-        monitorThreadPool(executor1);
         // 4. 四：所有批次完成后，返回总结果Map
         return batchChain.thenApply(v -> concurrentList);
     }
@@ -158,8 +148,6 @@ public class AsyncDifyBatchService {
      */
     public CompletableFuture<List<QualityCheckResponse>> batchQualityCheck(
             List<DialBatchQualityCheckRequest> taskRecordings, String userInfo, long timeoutMillis, int maxRetries) {
-        log.info("获取中mq消费线程池中的线程状态");
-        monitorThreadPool(executor1);
         //判断质检任务是否暂停
         Boolean isStart = taskManageService.taskStartStop(taskRecordings.get(0).getTaskId());
         if (!isStart){
