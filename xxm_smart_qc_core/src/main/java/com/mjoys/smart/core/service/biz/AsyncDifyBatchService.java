@@ -5,6 +5,7 @@ import com.mjoys.smart.entity.QualityCheckResponse;
 import com.mjoys.smart.entity.RuleCheckResult;
 import com.mjoys.smart.entity.RuleCheckResultVo;
 import com.mjoys.smart.utils.DifyUtil;
+import jakarta.annotation.PreDestroy;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 
@@ -116,7 +117,6 @@ public class AsyncDifyBatchService {
         for (int i = 0; i < lists.size(); i++) {
             int batchIndex = i; // 捕获循环变量（lambda需final）
             List<DialBatchQualityCheckRequest> currentBatch = lists.get( i); // 当前批任务（20条）
-            log.info("for{}获取mq消费线程池中的线程"+i);
             monitorThreadPool(executor1);
             // 链式调用：前一批完成后，执行当前批
             batchChain = batchChain.thenComposeAsync(v -> {
@@ -285,9 +285,27 @@ public class AsyncDifyBatchService {
     /**
      * 关闭线程池
      */
+    @PreDestroy
     public void shutdown() {
         executor1.shutdown();
         executor2.shutdown();
         scheduler.shutdown();
+
+        try {
+            if (!executor1.awaitTermination(60, TimeUnit.SECONDS)) {
+                executor1.shutdownNow();
+            }
+            if (!executor2.awaitTermination(60, TimeUnit.SECONDS)) {
+                executor2.shutdownNow();
+            }
+            if (!scheduler.awaitTermination(60, TimeUnit.SECONDS)) {
+                scheduler.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            executor1.shutdownNow();
+            executor2.shutdownNow();
+            scheduler.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 }
