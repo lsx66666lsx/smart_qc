@@ -16,6 +16,7 @@ import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailResultManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.core.vo.CallRecordVO;
+import com.mjoys.smart.core.vo.TaskDetailResultResponse;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
@@ -232,7 +233,8 @@ public class TaskDetailManageController {
             return MessageBeanT.fail("任务详情不存在");
         }
         List<TaskDetailResultVO> taskDetailResultVOList = taskDetailResultManageService.getTaskDetailResult(taskDetailDTO);
-        return MessageBeanT.success(taskDetailResultVOList);
+        String summary = taskDetailManageService.getTaskDetailById(taskDetailDTO.getId()).getQcComment();
+        return MessageBeanT.success(new TaskDetailResultResponse().setTaskDetailResultVOList(taskDetailResultVOList).setSummary(summary));
     }
 
     /**
