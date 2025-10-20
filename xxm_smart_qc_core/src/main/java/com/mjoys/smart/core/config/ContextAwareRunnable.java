@@ -7,12 +7,12 @@ import java.util.List;
 public class ContextAwareRunnable implements Runnable {
     private final Runnable task;
     private final List<Integer> taskIds; // 任务 ID
-    private final Long taskDetails; // 批次信息
+    private final Long taskDetail; // 批次信息
 
     public ContextAwareRunnable(Runnable task, List<Integer> taskIds, Long taskDetails) {
         this.task = task;
         this.taskIds = taskIds;
-        this.taskDetails = taskDetails;
+        this.taskDetail = taskDetails;
     }
 
     @Override

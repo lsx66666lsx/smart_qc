@@ -1,15 +1,15 @@
 package com.mjoys.smart.core.config;
 
+import com.mjoys.smart.common.constants.BusinessConstants;
+import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.TaskManageService;
-import com.mjoys.smart.core.service.db.TaskService;
+import com.mjoys.smart.core.service.db.TaskDetailService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 
 import java.lang.reflect.Field;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ThreadPoolExecutor;
 @Slf4j
@@ -17,6 +17,8 @@ public class CustomRejectedHandler implements RejectedExecutionHandler {
     @Resource
     private TaskManageService taskManageService;
 
+    @Resource
+    private TaskDetailService taskDetailService;
     @Override
     public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {
         // 尝试从可能的 CompletableFuture.AsyncRun 中提取内部任务
@@ -47,9 +49,11 @@ public class CustomRejectedHandler implements RejectedExecutionHandler {
                 List<TaskEntity> taskByTaskIdList = taskManageService.getTaskByTaskIdList(taskIds);
                 taskByTaskIdList.stream().forEach(task ->taskManageService.stopTask(task.getId(), task.getQcType()) );
                 System.out.println("暂停任务：" + contextRunnable.getTaskIds());
-            } else if (contextRunnable.getTaskDetails() != null) {
+            } else if (contextRunnable.getTaskDetail() != null) {
                 // 处理任务详情逻辑
-                System.out.println("修改任务详情：" + contextRunnable.getTaskDetails());
+                Long taskDetails = contextRunnable.getTaskDetail();
+                taskDetailService.updateById(new TaskDetailEntity().setId(taskDetails).setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL));
+                System.out.println("修改任务详情：" + contextRunnable.getTaskDetail());
             }
         } catch (Exception e) {
             // 反射失败（如JDK版本差异导致字段名变化），记录日志不中断流程
