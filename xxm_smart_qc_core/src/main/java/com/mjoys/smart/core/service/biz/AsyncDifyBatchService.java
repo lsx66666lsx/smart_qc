@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.mjoys.smart.core.config.ContextAwareRunnable;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.entity.QualityCheckResponse;
 import com.mjoys.smart.entity.RuleCheckResultVo;
@@ -95,29 +96,38 @@ public class AsyncDifyBatchService {
         // 3. 第三步：构建批次链式Future（前一批完成→下一批执行）
         // 初始用"已完成的空Future"启动链式调用
         CompletableFuture<Void> batchChain = CompletableFuture.completedFuture(null);
-
+        List<Integer> idList = dialBatchQualityCheckRequests.stream().map(request -> request.getTaskId()).distinct().collect(Collectors.toList());
         for (int i = 0; i < lists.size(); i++) {
-            int batchIndex = i; // 捕获循环变量（lambda需final）
-            List<DialBatchQualityCheckRequest> currentBatch = lists.get( i); // 当前批任务（20条）
+            int batchIndex = i;
+            List<DialBatchQualityCheckRequest> currentBatch = lists.get(i);
             monitorThreadPool(executor1);
-            // 链式调用：前一批完成后，执行当前批
             batchChain = batchChain.thenComposeAsync(v -> {
-                // 打印当前线程名称，同样是executor1的线程
-                log.info("链式调用的执行线程：{}", Thread.currentThread().getName());
-                // 处理当前批（调用原有单批处理逻辑）
-                return batchQualityCheck(currentBatch, userInfo, timeoutMillis, maxRetries)
-                        // 当前批完成后，合并子结果到总结果Map
-                        .thenAccept(batchResult -> {
-                            if (batchResult == null|| batchResult.size() == 0){
-                                return;
-                            }
-                            //判断每个质检任务详情数据是否执行成功，将执行成功的质检结果进行存储，失败的就更新质检详情任务状态字段（更新任务详情的状态，保存AI质检结果）
-                            taskDetailResultManageService.saveBatchTaskDetailResult(batchResult);
-                            concurrentList.addAll(batchResult);
-                            log.info("任务{}已完成第{}批/共{}批，累计处理任务{}条",
-                                    dialBatchQualityCheckRequests.get(0).getTaskId(),batchIndex + 1, lists.size(), batchResult.size());
-                        });
-            },executor1);
+                // 定义当前批的处理逻辑，必须包含对异步操作的等待
+                Runnable task = () -> {
+                    log.info("链式调用的执行线程：{}", Thread.currentThread().getName());
+                    try {
+                        // 执行异步方法，并通过join()等待其完成（包括thenAccept的处理）
+                        batchQualityCheck(currentBatch, userInfo, timeoutMillis, maxRetries)
+                                .thenAccept(batchResult -> {
+                                    if (batchResult == null || batchResult.isEmpty()) {
+                                        return;
+                                    }
+                                    taskDetailResultManageService.saveBatchTaskDetailResult(batchResult);
+                                    concurrentList.addAll(batchResult);
+                                    log.info("任务{}已完成第{}批/共{}批，累计处理任务{}条",
+                                            dialBatchQualityCheckRequests.get(0).getTaskId(), batchIndex + 1, lists.size(), batchResult.size());
+                                })
+                                .join(); // 等待整个异步链（batchQualityCheck + thenAccept）完成
+                    } catch (Exception e) {
+                        log.error("当前批处理失败", e);
+                        // 可以在这里处理异常，避免异常被吞没
+                        throw new CompletionException(e); // 包装异常，让runAsync的Future感知到
+                    }
+                };
+                // 包装任务并提交
+                ContextAwareRunnable contextTask = new ContextAwareRunnable(task, idList, null);
+                return CompletableFuture.runAsync(contextTask, executor1);
+            });
         }
         // 4. 四：所有批次完成后，返回总结果Map
         return batchChain.thenApply(v -> concurrentList);

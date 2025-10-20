@@ -14,10 +14,9 @@ import java.util.concurrent.*;
 @Slf4j
 public class ThreadPoolConfig {
     // 线程池配置
-    private static final int QC_BATCH_SIZE = 20; // dify每批处理数量（核心参数）
+    private static final int BATCH_SIZE = 20; // dify每批处理数量（核心参数）
 
 
-    private static final int ASR_BATCH_SIZE = 10; // ASR每批处理数量（核心参数）
     /**
      * 质检任务使用的线程池
      * @return
@@ -35,7 +34,19 @@ public class ThreadPoolConfig {
         );
         return executor1;
     }
-
+//    @Bean
+//    public ExecutorService qcTaskThreadPool1() {
+//        //对mq消息进行消费使用的线程池（同一时间处理的任务数量）
+//        ExecutorService executor1 = new ThreadPoolExecutor(
+//                1, // 核心线程数
+//                1, // 最大线程数
+//                5, TimeUnit.SECONDS, // 空闲线程存活时间
+//                new LinkedBlockingQueue<>(1) , // 阻塞队列大小
+//                new DefaultThreadFactory("qcTask-thread-"),
+//                new CustomRejectedHandler() // 拒绝策略
+//        );
+//        return executor1;
+//    }
     /**
      * dify使用的线程池
      * @return
@@ -45,8 +56,8 @@ public class ThreadPoolConfig {
         // 根据可用处理器核心数计算线程池大小，最多不超过BATCH_SIZE个线程
         // 通常设置为CPU核心数的2倍，以充分利用CPU资源并减少线程上下文切换开销
         ExecutorService executor2 = new ThreadPoolExecutor(
-                Math.min(QC_BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2), // 核心线程数
-                Math.min(QC_BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 4), // 最大线程数
+                Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2), // 核心线程数
+                Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 4), // 最大线程数
                 5, TimeUnit.SECONDS, // 空闲线程存活时间
                 new LinkedBlockingQueue<>(1024), // 阻塞队列大小
                 new DefaultThreadFactory("dify-thread-"),
@@ -86,8 +97,8 @@ public class ThreadPoolConfig {
         // 根据可用处理器核心数计算线程池大小，最多不超过BATCH_SIZE个线程
         // 通常设置为CPU核心数的2倍，以充分利用CPU资源并减少线程上下文切换开销
         ExecutorService executor2 = new ThreadPoolExecutor(
-                Math.min(ASR_BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2), // 核心线程数
-                Math.min(ASR_BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 4), // 最大线程数
+                Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2), // 核心线程数
+                Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 4), // 最大线程数
                 5, TimeUnit.SECONDS, // 空闲线程存活时间
                 new LinkedBlockingQueue<>(1024), // 阻塞队列大小
                 new DefaultThreadFactory("asr-thread-"),

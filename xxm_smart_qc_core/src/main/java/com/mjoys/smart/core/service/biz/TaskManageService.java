@@ -387,6 +387,7 @@ public class TaskManageService {
             List<DialContentVo> dialContentVos = fieldMetadataFeignClient.queryBatchAiDialContent(integers, 0,
                     BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT,
                     BusinessConstants.SecurityConstants.FROM_IN);
+//            System.out.println("处理第"+i+"批次的开始时间" + LocalDateTime.now());
             //根据话单id找到对应的任务详情id
             dialContentVos.stream().forEach(dialContentVo -> {
                 Long taskDetailId = taskDetailMap.get(dialContentVo.getDialId());
@@ -396,6 +397,7 @@ public class TaskManageService {
                         .setApiKey(apiKey);
                 dialBatchQualityCheckRequests.add(dialBatchQualityCheckRequest);
             });
+//            System.out.println("处理第"+i+"批次的结束时间" + LocalDateTime.now());
         }
         return dialBatchQualityCheckRequests;
     }
@@ -588,5 +590,10 @@ public class TaskManageService {
             taskStatisticVO.setManualQcRate(0.0);
         }
         return taskStatisticVO;
+    }
+
+    public List<TaskEntity> getTaskByTaskIdList(List<Integer> taskIds) {
+        List<TaskEntity> taskByTaskIdList = taskService.getTaskByTaskIdList(taskIds);
+        return taskByTaskIdList;
     }
 }

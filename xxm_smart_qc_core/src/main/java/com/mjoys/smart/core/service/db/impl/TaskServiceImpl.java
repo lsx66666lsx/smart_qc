@@ -48,6 +48,12 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity>
         }
         return taskInfoList;
     }
+    @Override
+    public List<TaskEntity> getTaskByTaskIdList(List<Integer> taskIds) {
+        QueryWrapper<TaskEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.in("id", taskIds);
+        return this.list(queryWrapper);
+    }
 }
 
 

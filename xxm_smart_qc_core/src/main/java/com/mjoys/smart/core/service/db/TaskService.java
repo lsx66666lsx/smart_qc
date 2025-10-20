@@ -17,4 +17,6 @@ public interface TaskService extends IService<TaskEntity> {
     Boolean updateTaskById(TaskDTO taskDTO);
 
     List<TaskEntity> getTaskInfo(TaskDTO taskDTO);
+
+    List<TaskEntity> getTaskByTaskIdList(List<Integer> taskIds);
 }
