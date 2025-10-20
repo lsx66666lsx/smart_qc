@@ -1,12 +1,9 @@
 package com.mjoys.smart.core.service.biz;
 
-import com.mjoys.smart.core.config.CustomRejectedHandler;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.entity.QualityCheckResponse;
-import com.mjoys.smart.entity.RuleCheckResult;
 import com.mjoys.smart.entity.RuleCheckResultVo;
 import com.mjoys.smart.utils.DifyUtil;
-import io.netty.util.concurrent.DefaultThreadFactory;
 import jakarta.annotation.PreDestroy;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -41,32 +38,13 @@ public class AsyncDifyBatchService {
     private TaskManageService taskManageService;
 
     // 线程池配置
-    private static final int BATCH_SIZE = 20; // 每批处理数量（核心参数）
-
-    //对mq消息进行消费使用的线程池（同一时间处理的任务数量）
-    private final ExecutorService executor1 = new ThreadPoolExecutor(
-            Runtime.getRuntime().availableProcessors()-1, // 核心线程数
-            Runtime.getRuntime().availableProcessors()-1, // 最大线程数
-            5, TimeUnit.SECONDS, // 空闲线程存活时间
-            new LinkedBlockingQueue<>(100), // 阻塞队列大小
-            new DefaultThreadFactory("qcTask-thread-"),
-            new CustomRejectedHandler() // 拒绝策略
-    );
-    // 根据可用处理器核心数计算线程池大小，最多不超过BATCH_SIZE个线程
-    // 通常设置为CPU核心数的2倍，以充分利用CPU资源并减少线程上下文切换开销
-    private final ExecutorService executor2 = new ThreadPoolExecutor(
-            Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2), // 核心线程数
-            Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 4), // 最大线程数
-            5, TimeUnit.SECONDS, // 空闲线程存活时间
-            new LinkedBlockingQueue<>(1024), // 阻塞队列大小
-            new DefaultThreadFactory("dify-thread-"),
-            new CustomRejectedHandler() // 拒绝策略
-    );
-    //定时线程池
-    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(
-            Math.max(5, Runtime.getRuntime().availableProcessors())
-    );
-
+    private static final int QC_BATCH_SIZE = 20; // 每批处理数量（核心参数）
+    @Resource(name = "qcTaskThreadPool")
+    private ExecutorService executor1;
+    @Resource(name = "difyThreadPool")
+    private ExecutorService executor2;
+    @Resource(name = "schedulerThreadPool")
+    private ScheduledExecutorService scheduler;
 
     /**
      * 将大Map拆分为多个子Map（每批≤20条），用于分批处理
@@ -109,7 +87,7 @@ public class AsyncDifyBatchService {
             List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests, String userInfo, long timeoutMillis, int maxRetries) {
 
         // 1. 第一步：拆分任务为20条/批
-        List<List<DialBatchQualityCheckRequest>> lists = partitionMap(dialBatchQualityCheckRequests, BATCH_SIZE);
+        List<List<DialBatchQualityCheckRequest>> lists = partitionMap(dialBatchQualityCheckRequests, QC_BATCH_SIZE);
 
         // 2. 第二步：初始化全局总结果Map（并发安全，避免批次合并时线程安全问题）
         List<QualityCheckResponse> concurrentList = new CopyOnWriteArrayList<>();
