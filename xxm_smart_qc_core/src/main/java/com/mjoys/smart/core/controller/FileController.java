@@ -3,6 +3,7 @@ package com.mjoys.smart.core.controller;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.core.service.biz.FileManageService;
+import com.mjoys.smart.utils.FileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,6 +18,8 @@ import org.springframework.web.multipart.MultipartFile;
 public class FileController {
     @Autowired
     private FileManageService fileManageService;
+    @Autowired
+    private FileUtil fileUtil;
 
     /**
      * 统一文件上传接口（针对音频文件优化，后端校验文件大小）
@@ -39,6 +42,12 @@ public class FileController {
         try {
             if (file == null || file.isEmpty()) {
                 return MessageBeanT.fail("上传文件不能为空");
+            }
+
+            // 校验文件扩展名
+            String fileExtension = fileName != null ? fileUtil.getFileExtension1(fileName) :fileUtil.getFileExtension1(file.getOriginalFilename());
+            if (!fileUtil.isAllowedFileExtension(fileExtension)) {
+                return MessageBeanT.fail("不允许上传的文件格式,请上传zip、mp3、wav格式的文件。");
             }
 
             // 处理小文件直接上传（当没有分片参数时）

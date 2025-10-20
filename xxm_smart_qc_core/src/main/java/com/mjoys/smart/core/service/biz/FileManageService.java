@@ -39,13 +39,6 @@ public class FileManageService {
             return MessageBeanT.fail("文件大小超过限制，最大允许上传" + (BusinessConstants.FileUploadConstants.MAX_FILE_SIZE / 1024 / 1024) + "MB的文件");
         }
 
-        // 校验文件扩展名
-        String originalFileName = file.getOriginalFilename();
-        String fileExtension = fileUtil.getFileExtension1(originalFileName);
-        if (!fileUtil.isAllowedFileExtension(fileExtension)) {
-            return MessageBeanT.fail("不允许上传的文件格式,请上传zip、mp3、wav格式的文件。");
-        }
-
         try {
             // 获取项目根路径并拼接上传目录
             String rootPath = fileUtil.getProjectRootPath(this);
@@ -55,7 +48,7 @@ public class FileManageService {
                 Files.createDirectories(uploadDir);
             }
 
-            String filePath = uploadDirPath + File.separator + System.currentTimeMillis() + "_" + originalFileName;
+            String filePath = uploadDirPath + File.separator + System.currentTimeMillis() + "_" + file.getOriginalFilename();
             try (InputStream inputStream = file.getInputStream()) {
                 Files.copy(inputStream, Paths.get(filePath));
             }
@@ -92,12 +85,6 @@ public class FileManageService {
         // 校验文件总大小
         if (totalSize > BusinessConstants.FileUploadConstants.MAX_FILE_SIZE) {
             return MessageBeanT.fail("文件大小超过限制，最大允许上传" + (BusinessConstants.FileUploadConstants.MAX_FILE_SIZE / 1024 / 1024) + "MB的文件");
-        }
-
-        // 校验文件扩展名
-        String fileExtension = fileUtil.getFileExtension1(fileName);
-        if (!fileUtil.isAllowedFileExtension(fileExtension)) {
-            return MessageBeanT.fail("不允许上传的文件格式,请上传zip、mp3、wav格式的文件。");
         }
 
         try {
