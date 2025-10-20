@@ -1,10 +1,12 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.mjoys.smart.core.config.CustomRejectedHandler;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.entity.QualityCheckResponse;
 import com.mjoys.smart.entity.RuleCheckResult;
 import com.mjoys.smart.entity.RuleCheckResultVo;
 import com.mjoys.smart.utils.DifyUtil;
+import io.netty.util.concurrent.DefaultThreadFactory;
 import jakarta.annotation.PreDestroy;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -41,22 +43,24 @@ public class AsyncDifyBatchService {
     // 线程池配置
     private static final int BATCH_SIZE = 20; // 每批处理数量（核心参数）
 
-    //对mq消息进行消费使用的线程池
+    //对mq消息进行消费使用的线程池（同一时间处理的任务数量）
     private final ExecutorService executor1 = new ThreadPoolExecutor(
             Runtime.getRuntime().availableProcessors()-1, // 核心线程数
             Runtime.getRuntime().availableProcessors()-1, // 最大线程数
-            60L, TimeUnit.SECONDS, // 空闲线程存活时间
+            5, TimeUnit.SECONDS, // 空闲线程存活时间
             new LinkedBlockingQueue<>(100), // 阻塞队列大小
-            new ThreadPoolExecutor.CallerRunsPolicy() // 拒绝策略
+            new DefaultThreadFactory("qcTask-thread-"),
+            new CustomRejectedHandler() // 拒绝策略
     );
     // 根据可用处理器核心数计算线程池大小，最多不超过BATCH_SIZE个线程
     // 通常设置为CPU核心数的2倍，以充分利用CPU资源并减少线程上下文切换开销
     private final ExecutorService executor2 = new ThreadPoolExecutor(
             Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2), // 核心线程数
-            Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 2), // 最大线程数
-            60L, TimeUnit.SECONDS, // 空闲线程存活时间
-            new LinkedBlockingQueue<>(100), // 阻塞队列大小
-            new ThreadPoolExecutor.CallerRunsPolicy() // 拒绝策略
+            Math.min(BATCH_SIZE, Runtime.getRuntime().availableProcessors() * 4), // 最大线程数
+            5, TimeUnit.SECONDS, // 空闲线程存活时间
+            new LinkedBlockingQueue<>(1024), // 阻塞队列大小
+            new DefaultThreadFactory("dify-thread-"),
+            new CustomRejectedHandler() // 拒绝策略
     );
     //定时线程池
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(
@@ -67,7 +71,7 @@ public class AsyncDifyBatchService {
     /**
      * 将大Map拆分为多个子Map（每批≤20条），用于分批处理
      *
-     * @param dialBatchQualityCheckRequests 原始任务Map（8万条）
+     * @param dialBatchQualityCheckRequests 原始任务Map（1万条）
      * @param batchSize                     每批大小（20）
      * @return 子Map列表（每批≤20条）
      */
@@ -94,8 +98,8 @@ public class AsyncDifyBatchService {
 
 
     /**
-     * 分批批量质检（8万条→20条/批）
-     * @param dialBatchQualityCheckRequests 总任务（8万条）
+     * 分批批量质检（1万条→20条/批）
+     * @param dialBatchQualityCheckRequests 总任务（1万条）
      * @param userInfo 用户信息
      * @param timeoutMillis 单个请求超时
      * @param maxRetries 单个任务最大重试次数
@@ -120,6 +124,8 @@ public class AsyncDifyBatchService {
             monitorThreadPool(executor1);
             // 链式调用：前一批完成后，执行当前批
             batchChain = batchChain.thenComposeAsync(v -> {
+                // 打印当前线程名称，同样是executor1的线程
+                log.info("链式调用的执行线程：{}", Thread.currentThread().getName());
                 // 处理当前批（调用原有单批处理逻辑）
                 return batchQualityCheck(currentBatch, userInfo, timeoutMillis, maxRetries)
                         // 当前批完成后，合并子结果到总结果Map
@@ -140,7 +146,7 @@ public class AsyncDifyBatchService {
     }
     /**
      * 批量调用Dify工作流接口
-     * @param taskRecordings Map<质检任务详情ID, 录音内容>
+     * @param taskRecordings 质检任务信息
      * @param userInfo 用户信息
      * @param timeoutMillis 单个请求超时时间(毫秒)
      * @param maxRetries 最大重试次数
@@ -264,23 +270,6 @@ public class AsyncDifyBatchService {
         );
     }
 
-    /**
-     * 保存结果到数据库（示例）
-     */
-    private void saveResultsToDatabase(Map<Long, QualityCheckResponse> resultMap) {
-        log.info("开始保存结果到数据库...");
-        // 这里实现数据库保存逻辑
-        resultMap.forEach((taskId, result) -> {
-            if (result.isSuccess()) {
-                // 保存成功结果
-                log.info("保存任务 {} 的成功结果", taskId);
-            } else {
-                // 保存失败结果
-                log.warn("保存任务 {} 的失败结果: {}", taskId, result.getError());
-            }
-        });
-        log.info("结果保存完成");
-    }
     
     /**
      * 关闭线程池
