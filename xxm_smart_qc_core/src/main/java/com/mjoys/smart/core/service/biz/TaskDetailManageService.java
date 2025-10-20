@@ -172,7 +172,6 @@ public class TaskDetailManageService {
 
     /**
      * 判断某任务下的任务详情是否还存在未完成或已经失败的数据
-     *
      * @param taskId
      * @return
      */
