@@ -106,4 +106,8 @@ public interface FieldMetadataFeignClient {
     @GetMapping("/v1/qcSmart/queryCrmDialRecordFilePath")
     DialFilePathVo queryCrmDialRecordFilePath(@RequestParam("crmDialId") Integer crmDialId,
                                               @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
+
+    @PostMapping("/v1/sys_notify/save")
+    ManageResponseVO<Void> submitAnnouncement(@RequestBody AnnouncementSubmit announcementSubmit,
+                                              @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 }

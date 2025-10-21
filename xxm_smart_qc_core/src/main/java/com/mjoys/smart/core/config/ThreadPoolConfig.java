@@ -3,6 +3,7 @@ package com.mjoys.smart.core.config;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
+import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import io.netty.util.concurrent.DefaultThreadFactory;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +26,9 @@ public class ThreadPoolConfig {
     @Resource
     private TaskDetailService taskDetailService;
 
+    @Resource
+    private FieldMetadataFeignClient fieldMetadataFeignClient;
+
     /**
      * 质检任务使用的线程池
      * @return
@@ -38,7 +42,7 @@ public class ThreadPoolConfig {
                 5, TimeUnit.SECONDS, // 空闲线程存活时间
                 new LinkedBlockingQueue<>(100), // 阻塞队列大小
                 new DefaultThreadFactory("qcTask-thread-"),
-                new CustomRejectedHandler(taskManageService, taskDetailService) // 拒绝策略
+                new CustomRejectedHandler(taskManageService, taskDetailService,fieldMetadataFeignClient) // 拒绝策略
         );
         return executor1;
     }
@@ -57,7 +61,7 @@ public class ThreadPoolConfig {
                 5, TimeUnit.SECONDS, // 空闲线程存活时间
                 new LinkedBlockingQueue<>(1024), // 阻塞队列大小
                 new DefaultThreadFactory("dify-thread-"),
-                new CustomRejectedHandler(taskManageService, taskDetailService) // 拒绝策略
+                new CustomRejectedHandler(taskManageService, taskDetailService,fieldMetadataFeignClient) // 拒绝策略
         );
         return executor2;
     }
@@ -75,7 +79,7 @@ public class ThreadPoolConfig {
                 5, TimeUnit.SECONDS, // 空闲线程存活时间
                 new LinkedBlockingQueue<>(100), // 阻塞队列大小
                 new DefaultThreadFactory("recordAnalyTask-thread-"),
-                new CustomRejectedHandler(taskManageService, taskDetailService)
+                new CustomRejectedHandler(taskManageService, taskDetailService,fieldMetadataFeignClient)
         );
         return executor1;
     }
@@ -94,7 +98,7 @@ public class ThreadPoolConfig {
                 5, TimeUnit.SECONDS, // 空闲线程存活时间
                 new LinkedBlockingQueue<>(1024), // 阻塞队列大小
                 new DefaultThreadFactory("asr-thread-"),
-                new CustomRejectedHandler(taskManageService, taskDetailService)
+                new CustomRejectedHandler(taskManageService, taskDetailService,fieldMetadataFeignClient)
         );
         return executor2;
     }
