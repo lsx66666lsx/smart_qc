@@ -57,7 +57,7 @@ public class RecordBatchAnalyListener implements RocketMQListener<String> {
         Integer taskId = recordAnalyEntities.get(0).getTaskId();
         TaskEntity task = taskManageService.getTaskById(taskId);
         CompletableFuture<List<AsrRecordAnalyResponse>> batchFutureChain = asyncAsrBatchService.
-                batchQualityCheckWithPartition(recordAnalyEntities, "user", 5000, BusinessConstants.TaskDetailConstants.TASK_DETAIL_MAX_RETRIES);
+                batchQualityCheckWithPartition(recordAnalyEntities, "user",  BusinessConstants.TaskDetailConstants.TASK_DETAIL_MAX_RETRIES);
         // 添加结果处理链
         batchFutureChain
                 .thenApply(list -> {

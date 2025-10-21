@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 @Service
@@ -82,12 +83,11 @@ public class AsyncAsrBatchService {
      * 分批批量质检（1万条→20条/批）
      * @param recordAnalyEntities 总任务（1万条）
      * @param userInfo 用户信息
-     * @param timeoutMillis 单个请求超时
      * @param maxRetries 单个任务最大重试次数
      * @return 总结果Map的异步Future
      */
     public CompletableFuture<List<AsrRecordAnalyResponse>> batchQualityCheckWithPartition(
-            List<RecordAnalyEntity> recordAnalyEntities, String userInfo, long timeoutMillis, int maxRetries) {
+            List<RecordAnalyEntity> recordAnalyEntities, String userInfo, int maxRetries) {
 
         // 1. 第一步：拆分任务为20条/批
         List<List<RecordAnalyEntity>> lists = partitionMap(recordAnalyEntities, ASR_BATCH_SIZE);
@@ -109,7 +109,7 @@ public class AsyncAsrBatchService {
                     // 处理当前批（调用原有单批处理逻辑）
                     try {
                         // 当前批完成后，合并子结果到总结果List
-                        batchQualityCheck(currentBatch, userInfo, timeoutMillis, maxRetries)
+                        batchQualityCheck(currentBatch, userInfo, maxRetries)
                                 .thenAccept(batchResult -> {
                                     if (batchResult == null || batchResult.size() == 0) {
                                         return;
@@ -139,12 +139,11 @@ public class AsyncAsrBatchService {
      * 批量调用ASR工作流接口
      * @param taskRecordings 录音分析任务
      * @param userInfo 用户信息
-     * @param timeoutMillis 单个请求超时时间(毫秒)
      * @param maxRetries 最大重试次数
      * @return ASR结果List<AsrRecordAnalyResponse>
      */
     public CompletableFuture<List<AsrRecordAnalyResponse>> batchQualityCheck(
-            List<RecordAnalyEntity> taskRecordings, String userInfo, long timeoutMillis, int maxRetries) {
+            List<RecordAnalyEntity> taskRecordings, String userInfo, int maxRetries) {
         //判断质检任务是否暂停
         Boolean isStart = taskManageService.taskStartStop(taskRecordings.get(0).getTaskId());
         if (!isStart){
@@ -157,7 +156,6 @@ public class AsyncAsrBatchService {
                 .map(entry -> callWithRetry(
                         entry,
                         userInfo,
-                        timeoutMillis,
                         maxRetries,
                         0  // 初始重试次数
                 ))
@@ -182,9 +180,9 @@ public class AsyncAsrBatchService {
     /**
      * 带重试机制的单个质检调用
      */
-    private CompletableFuture<AsrRecordAnalyResponse> callWithRetry(RecordAnalyEntity recordAnaly, String userInfo, long timeoutMillis, int maxRetries, int retryCount) {
+    private CompletableFuture<AsrRecordAnalyResponse> callWithRetry(RecordAnalyEntity recordAnaly, String userInfo, int maxRetries, int retryCount) {
 
-        return makeAsrRequest(recordAnaly, userInfo, timeoutMillis)
+        return makeAsrRequest(recordAnaly, userInfo)
                 .handle((result, ex) -> {
                     if (result != null && result.isSuccess()) {
                         return CompletableFuture.completedFuture(result);
@@ -199,7 +197,7 @@ public class AsyncAsrBatchService {
                             // 创建延迟重试的Future
                             CompletableFuture<AsrRecordAnalyResponse> retryFuture = new CompletableFuture<>();
                             scheduler.schedule(() -> {
-                                callWithRetry(recordAnaly, userInfo, timeoutMillis, maxRetries, retryCount + 1)
+                                callWithRetry(recordAnaly, userInfo, maxRetries, retryCount + 1)
                                         .whenComplete((retryResult, retryEx) -> {
                                             if (retryEx != null) {
                                                 retryFuture.completeExceptionally(retryEx);
@@ -227,24 +225,35 @@ public class AsyncAsrBatchService {
      * 执行单个ASR请求
      */
     private CompletableFuture<AsrRecordAnalyResponse> makeAsrRequest(
-            RecordAnalyEntity recordAnaly, String userInfo, long timeoutMillis) {
+            RecordAnalyEntity recordAnaly, String userInfo) {
 
         Integer id = recordAnaly.getId();
         Integer taskId = recordAnaly.getTaskId();
         Long taskDetailId = recordAnaly.getTaskDetailId();
         String filePath = recordAnaly.getFilePath();
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                log.info("任务{}中的任务详情{}的开始调用ASR接口进行录音分析",taskId,taskDetailId);
 
-                String result = asrUtil.callAnalysisService(filePath);
+        // 1. 原子引用：保存业务逻辑的返回结果
+        AtomicReference<AsrRecordAnalyResponse> resultRef = new AtomicReference<>();
+        // 2. 用 ContextAwareRunnable 包装业务逻辑（Runnable 类型）
+        ContextAwareRunnable contextRunnable = new ContextAwareRunnable(
+                () -> {
+                    try {
+                        log.info("任务{}中的任务详情{}的开始调用ASR接口进行录音分析",taskId,taskDetailId);
 
-                log.info("任务{}中的任务详情{}的ASR结果results:{}",taskId,taskDetailId,result);
-                return new AsrRecordAnalyResponse(id,taskId,taskDetailId, filePath, result,  null,0);
-            } catch (Exception e) {
-                return new AsrRecordAnalyResponse(id,taskId,taskDetailId, filePath,  "","Exception: " + e.getMessage(), 0);
-            }
-        }, executor2);
+                        String result = asrUtil.callAnalysisService(filePath);
+
+                        log.info("任务{}中的任务详情{}的ASR结果results:{}",taskId,taskDetailId,result);
+                        resultRef.set(new AsrRecordAnalyResponse(id,taskId,taskDetailId, filePath, result,  null,0));
+                    } catch (Exception e) {
+                        resultRef.set(new AsrRecordAnalyResponse(id,taskId,taskDetailId, filePath,  "","Exception: " + e.getMessage(), 0));
+                    }
+                },
+                null, // 若有 taskIds 则传入，否则为 null
+                taskDetailId
+        );
+        // 3. 用 runAsync 提交 ContextAwareRunnable，再通过 thenApply 补全返回值
+        return CompletableFuture.runAsync(contextRunnable, executor2)
+                .thenApply(v -> resultRef.get());
     }
 
     /**

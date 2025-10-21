@@ -14,11 +14,14 @@ import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ThreadPoolExecutor;
 @Slf4j
 public class CustomRejectedHandler implements RejectedExecutionHandler {
-    @Resource
     private TaskManageService taskManageService;
 
-    @Resource
     private TaskDetailService taskDetailService;
+
+    public CustomRejectedHandler(TaskManageService taskManageService, TaskDetailService taskDetailService) {
+        this.taskManageService = taskManageService;
+        this.taskDetailService = taskDetailService;
+    }
     @Override
     public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {
         // 尝试从可能的 CompletableFuture.AsyncRun 中提取内部任务
@@ -27,7 +30,7 @@ public class CustomRejectedHandler implements RejectedExecutionHandler {
         }
         Class<?> rClass = r.getClass();
         // 判断是否是 CompletableFuture 的内部类 AsyncRun（通过类名特征）
-        if (!rClass.getName().contains("java.util.concurrent.CompletableFuture$AsyncRun")) {
+        if (!rClass.getName().contains("java.util.concurrent.CompletableFuture")) {
             return;
         }
         try {

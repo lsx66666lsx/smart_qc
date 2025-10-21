@@ -1,6 +1,9 @@
 package com.mjoys.smart.core.config;
 
+import com.mjoys.smart.core.service.biz.TaskManageService;
+import com.mjoys.smart.core.service.db.TaskDetailService;
 import io.netty.util.concurrent.DefaultThreadFactory;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +19,10 @@ public class ThreadPoolConfig {
     // 线程池配置
     private static final int BATCH_SIZE = 20; // dify每批处理数量（核心参数）
 
+    @Resource
+    private TaskManageService taskManageService;
+    @Resource
+    private TaskDetailService taskDetailService;
 
     /**
      * 质检任务使用的线程池
@@ -30,23 +37,11 @@ public class ThreadPoolConfig {
                 5, TimeUnit.SECONDS, // 空闲线程存活时间
                 new LinkedBlockingQueue<>(100), // 阻塞队列大小
                 new DefaultThreadFactory("qcTask-thread-"),
-                new CustomRejectedHandler() // 拒绝策略
+                new CustomRejectedHandler(taskManageService, taskDetailService) // 拒绝策略
         );
         return executor1;
     }
-//    @Bean
-//    public ExecutorService qcTaskThreadPool1() {
-//        //对mq消息进行消费使用的线程池（同一时间处理的任务数量）
-//        ExecutorService executor1 = new ThreadPoolExecutor(
-//                1, // 核心线程数
-//                1, // 最大线程数
-//                5, TimeUnit.SECONDS, // 空闲线程存活时间
-//                new LinkedBlockingQueue<>(1) , // 阻塞队列大小
-//                new DefaultThreadFactory("qcTask-thread-"),
-//                new CustomRejectedHandler() // 拒绝策略
-//        );
-//        return executor1;
-//    }
+
     /**
      * dify使用的线程池
      * @return
@@ -61,7 +56,7 @@ public class ThreadPoolConfig {
                 5, TimeUnit.SECONDS, // 空闲线程存活时间
                 new LinkedBlockingQueue<>(1024), // 阻塞队列大小
                 new DefaultThreadFactory("dify-thread-"),
-                new CustomRejectedHandler() // 拒绝策略
+                new CustomRejectedHandler(taskManageService, taskDetailService) // 拒绝策略
         );
         return executor2;
     }
@@ -79,17 +74,13 @@ public class ThreadPoolConfig {
                 5, TimeUnit.SECONDS, // 空闲线程存活时间
                 new LinkedBlockingQueue<>(100), // 阻塞队列大小
                 new DefaultThreadFactory("recordAnalyTask-thread-"),
-                (r, executor) -> {
-                    log.warn("Task rejected from recordAnalyExecutor1: {}", r.toString());
-                    log.warn("录音分析任务线程池任务队列已满，任务被拒绝执行。当前活跃线程数：{}，队列大小：{}",
-                            executor.getActiveCount(), executor.getQueue().size());
-                } // 拒绝策略
+                new CustomRejectedHandler(taskManageService, taskDetailService)
         );
         return executor1;
     }
 
     /**
-     * dify使用的线程池
+     * asr使用的线程池
      * @return
      */
     @Bean
@@ -102,11 +93,7 @@ public class ThreadPoolConfig {
                 5, TimeUnit.SECONDS, // 空闲线程存活时间
                 new LinkedBlockingQueue<>(1024), // 阻塞队列大小
                 new DefaultThreadFactory("asr-thread-"),
-                (r, executor) -> {
-                    log.warn("Task rejected from asrExecutor2: {}", r.toString());
-                    log.warn("asr线程池任务队列已满，任务被拒绝执行。当前活跃线程数：{}，队列大小：{}",
-                            executor.getActiveCount(), executor.getQueue().size());
-                } // 拒绝策略
+                new CustomRejectedHandler(taskManageService, taskDetailService)
         );
         return executor2;
     }

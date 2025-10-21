@@ -47,7 +47,7 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
         log.info("DialBatchQualityCheckListener接收到质检数据 ");
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = JSON.parseArray(unCompress, DialBatchQualityCheckRequest.class);
         CompletableFuture<List<QualityCheckResponse>> batchFutureChain = asyncDifyBatchService.
-                batchQualityCheckWithPartition(dialBatchQualityCheckRequests, "user", 5000, BusinessConstants.TaskDetailConstants.TASK_DETAIL_MAX_RETRIES);
+                batchQualityCheckWithPartition(dialBatchQualityCheckRequests, "user", BusinessConstants.TaskDetailConstants.TASK_DETAIL_MAX_RETRIES);
 
         // 添加结果处理链
         batchFutureChain

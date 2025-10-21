@@ -16,6 +16,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 @Service
@@ -80,12 +81,11 @@ public class AsyncDifyBatchService {
      * 分批批量质检（1万条→20条/批）
      * @param dialBatchQualityCheckRequests 总任务（1万条）
      * @param userInfo 用户信息
-     * @param timeoutMillis 单个请求超时
      * @param maxRetries 单个任务最大重试次数
      * @return 总结果Map的异步Future
      */
     public CompletableFuture<List<QualityCheckResponse>> batchQualityCheckWithPartition(
-            List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests, String userInfo, long timeoutMillis, int maxRetries) {
+            List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests, String userInfo, int maxRetries) {
 
         // 1. 第一步：拆分任务为20条/批
         List<List<DialBatchQualityCheckRequest>> lists = partitionMap(dialBatchQualityCheckRequests, QC_BATCH_SIZE);
@@ -100,14 +100,13 @@ public class AsyncDifyBatchService {
         for (int i = 0; i < lists.size(); i++) {
             int batchIndex = i;
             List<DialBatchQualityCheckRequest> currentBatch = lists.get(i);
-            monitorThreadPool(executor1);
             batchChain = batchChain.thenComposeAsync(v -> {
                 // 定义当前批的处理逻辑，必须包含对异步操作的等待
                 Runnable task = () -> {
                     log.info("链式调用的执行线程：{}", Thread.currentThread().getName());
                     try {
                         // 执行异步方法，并通过join()等待其完成（包括thenAccept的处理）
-                        batchQualityCheck(currentBatch, userInfo, timeoutMillis, maxRetries)
+                        batchQualityCheck(currentBatch, userInfo, maxRetries)
                                 .thenAccept(batchResult -> {
                                     if (batchResult == null || batchResult.isEmpty()) {
                                         return;
@@ -136,12 +135,11 @@ public class AsyncDifyBatchService {
      * 批量调用Dify工作流接口
      * @param taskRecordings 质检任务信息
      * @param userInfo 用户信息
-     * @param timeoutMillis 单个请求超时时间(毫秒)
      * @param maxRetries 最大重试次数
      * @return 质检结果Map<质检任务详情ID, 质检结果>
      */
     public CompletableFuture<List<QualityCheckResponse>> batchQualityCheck(
-            List<DialBatchQualityCheckRequest> taskRecordings, String userInfo, long timeoutMillis, int maxRetries) {
+            List<DialBatchQualityCheckRequest> taskRecordings, String userInfo, int maxRetries) {
         //判断质检任务是否暂停
         Boolean isStart = taskManageService.taskStartStop(taskRecordings.get(0).getTaskId());
         if (!isStart){
@@ -154,7 +152,6 @@ public class AsyncDifyBatchService {
                 .map(entry -> callWithRetry(
                         entry,
                         userInfo,
-                        timeoutMillis,
                         maxRetries,
                         0  // 初始重试次数
                 ))
@@ -179,11 +176,11 @@ public class AsyncDifyBatchService {
     /**
      * 带重试机制的单个质检调用
      */
-    private CompletableFuture<QualityCheckResponse> callWithRetry(DialBatchQualityCheckRequest request, String userInfo, long timeoutMillis, int maxRetries, int retryCount) {
+    private CompletableFuture<QualityCheckResponse> callWithRetry(DialBatchQualityCheckRequest request, String userInfo, int maxRetries, int retryCount) {
         Integer taskId = request.getTaskId();
         Long taskDetailId = request.getTaskDetailId();
         String recording = request.getDialContentVo().getContent();
-        return makeDifyRequest(request, userInfo, timeoutMillis)
+        return makeDifyRequest(request, userInfo)
                 .handle((result, ex) -> {
                     if (result != null && result.isSuccess()) {
                         return CompletableFuture.completedFuture(result);
@@ -198,7 +195,7 @@ public class AsyncDifyBatchService {
                             // 创建延迟重试的Future
                             CompletableFuture<QualityCheckResponse> retryFuture = new CompletableFuture<>();
                             scheduler.schedule(() -> {
-                                callWithRetry(request, userInfo, timeoutMillis, maxRetries, retryCount + 1)
+                                callWithRetry(request, userInfo, maxRetries, retryCount + 1)
                                         .whenComplete((retryResult, retryEx) -> {
                                             if (retryEx != null) {
                                                 retryFuture.completeExceptionally(retryEx);
@@ -226,28 +223,44 @@ public class AsyncDifyBatchService {
      * 执行单个Dify请求
      */
     private CompletableFuture<QualityCheckResponse> makeDifyRequest(
-            DialBatchQualityCheckRequest request, String userInfo, long timeoutMillis) {
-        //日志记录线程池的信息
-        log.info("获取负责AI质检的线程池信息");
-        monitorThreadPool(executor2);
+            DialBatchQualityCheckRequest request, String userInfo) {
         Integer taskId = request.getTaskId();
         Long taskDetailId = request.getTaskDetailId();
         String recording = request.getDialContentVo().getContent();
         String apiKey = request.getApiKey();
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                Map<String, Object> inputs = new HashMap<>();
-                inputs.put("dialog", recording);
-                inputs.put("user_info", userInfo);
-                log.info("任务{}中的任务详情{}的开始调用dify接口进行AI质检",taskId,taskDetailId);
-                // 调用Dify工作流接口
-                RuleCheckResultVo mjoys = difyUtil.workflow(inputs, "mjoys", apiKey);
-                log.info("任务{}中的任务详情{}的质检完成",taskId,taskDetailId);
-                return new QualityCheckResponse(taskId,taskDetailId, recording, mjoys.getRuleCheckResults(), mjoys.getQcComment(), null, 0);
-            } catch (Exception e) {
-                return new QualityCheckResponse(taskId,taskDetailId, recording, null,null, "Exception: " + e.getMessage(), 0);
-            }
-        }, executor2);
+
+        // 1. 原子引用：保存业务逻辑的返回结果
+        AtomicReference<QualityCheckResponse> resultRef = new AtomicReference<>();
+        // 2. 用 ContextAwareRunnable 包装业务逻辑（Runnable 类型）
+        ContextAwareRunnable contextRunnable = new ContextAwareRunnable(
+                () -> {
+                    try {
+                        Map<String, Object> inputs = new HashMap<>();
+                        inputs.put("dialog", recording);
+                        inputs.put("user_info", userInfo);
+                        log.info("任务{}中的任务详情{}的开始调用dify接口进行AI质检", taskId, taskDetailId);
+                        // 调用Dify工作流接口
+                        RuleCheckResultVo mjoys = difyUtil.workflow(inputs, "mjoys", apiKey);
+                        log.info("任务{}中的任务详情{}的质检完成", taskId, taskDetailId);
+                        resultRef.set(new QualityCheckResponse(
+                                taskId, taskDetailId, recording,
+                                mjoys.getRuleCheckResults(), mjoys.getQcComment(),
+                                null, 0
+                        ));
+                    } catch (Exception e) {
+                        resultRef.set(new QualityCheckResponse(
+                                taskId, taskDetailId, recording,
+                                null, null,
+                                "Exception: " + e.getMessage(), 0
+                        ));
+                    }
+                },
+                null, // 若有 taskIds 则传入，否则为 null
+                taskDetailId // 传入当前任务详情ID
+        );
+        // 3. 用 runAsync 提交 ContextAwareRunnable，再通过 thenApply 补全返回值
+        return CompletableFuture.runAsync(contextRunnable, executor2)
+                .thenApply(v -> resultRef.get());
     }
     private void monitorThreadPool(ExecutorService executor) {
         ThreadPoolExecutor threadPoolExecutor = (ThreadPoolExecutor) executor;
