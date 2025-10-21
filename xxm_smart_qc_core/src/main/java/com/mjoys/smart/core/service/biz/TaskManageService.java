@@ -235,7 +235,6 @@ public class TaskManageService {
                 taskQueryVO.setQcPercent(0.0);
             }
             //将UserId转换为用户名
-
             taskQueryVO.setUserName(uacUserSmartVos.stream().filter(uacUserSmartVo -> uacUserSmartVo.getUserId().equals(taskEntity.getUserId())).findFirst().map(UacUserSmartVo::getUsername).orElse(""));
             BeanUtil.copyProperties(taskEntity, taskQueryVO);
             taskQueryVO.setModelName(name);
@@ -550,6 +549,7 @@ public class TaskManageService {
         rocketMQTemplate.asyncSend(RocketmqConstant.RECORD_BATCH_ANALY_TOPIC,recordAnalyEntities,new SendCallback() {
             @Override
             public void onSuccess(SendResult sendResult) {
+                task.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
                 task.setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING);
                 taskService.saveOrUpdate(task);
                 log.info("任务{}向{}发送消息成功",task.getId(),RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
