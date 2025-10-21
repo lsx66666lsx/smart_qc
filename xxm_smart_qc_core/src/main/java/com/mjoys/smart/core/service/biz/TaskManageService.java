@@ -198,6 +198,7 @@ public class TaskManageService {
         if (records.isEmpty()) {
             return new Page<>();
         }
+        List<UacUserSmartVo> uacUserSmartVos = fieldMetadataFeignClient.queryAllUsers(BusinessConstants.SecurityConstants.FROM_IN);
         //将任务实体转换为VO对象，并补充模型名称和质检统计信息
         List<TaskQueryVO> taskQueryVOList =  records.stream().map(taskEntity -> {
             TaskQueryVO taskQueryVO = new TaskQueryVO();
@@ -234,7 +235,7 @@ public class TaskManageService {
                 taskQueryVO.setQcPercent(0.0);
             }
             //将UserId转换为用户名
-            List<UacUserSmartVo> uacUserSmartVos = fieldMetadataFeignClient.queryAllUsers(BusinessConstants.SecurityConstants.FROM_IN);
+
             taskQueryVO.setUserName(uacUserSmartVos.stream().filter(uacUserSmartVo -> uacUserSmartVo.getUserId().equals(taskEntity.getUserId())).findFirst().map(UacUserSmartVo::getUsername).orElse(""));
             BeanUtil.copyProperties(taskEntity, taskQueryVO);
             taskQueryVO.setModelName(name);
