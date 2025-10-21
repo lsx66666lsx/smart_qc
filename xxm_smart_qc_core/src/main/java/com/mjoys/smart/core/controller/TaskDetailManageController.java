@@ -61,7 +61,6 @@ public class TaskDetailManageController {
      */
     @PostMapping("/getTaskDetailList")
     public MessageBeanT getTaskDetailList(@RequestBody TaskDetailDTO taskDetailDTO){
-        log.info("获取任务详情列表");
         if(taskDetailDTO.getTaskId() == null){
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
