@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.mjoys.smart.core.config.ContextAwareRunnable;
 import com.mjoys.smart.core.config.CustomRejectedHandler;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
@@ -101,23 +102,34 @@ public class AsyncAsrBatchService {
         for (int i = 0; i < lists.size(); i++) {
             int batchIndex = i; // 捕获循环变量（lambda需final）
             List<RecordAnalyEntity> currentBatch = lists.get( i); // 当前批任务（10条）
-
+            List<Integer> idList = recordAnalyEntities.stream().map(request -> request.getTaskId()).distinct().collect(Collectors.toList());
             // 链式调用：前一批完成后，执行当前批
             batchChain = batchChain.thenComposeAsync(v -> {
-                // 处理当前批（调用原有单批处理逻辑）
-                return batchQualityCheck(currentBatch, userInfo, timeoutMillis, maxRetries)
-                        // 当前批完成后，合并子结果到总结果Map
-                        .thenAccept(batchResult -> {
-                            if (batchResult == null|| batchResult.size() == 0){
-                                return;
-                            }
-                            //判断每个质检任务详情数据是否执行成功，将执行成功的质检结果进行存储，失败的就更新质检详情任务状态字段
-                            recordAnalyManageService.updateBatchRecordAnaly(batchResult);
-                            concurrentList.addAll(batchResult);
-                            log.info("已完成第{}批/共{}批，累计处理任务{}条",
-                                    batchIndex + 1, lists.size(), batchResult.size());
-                        });
-            },executor1);
+                Runnable task = () -> {
+                    // 处理当前批（调用原有单批处理逻辑）
+                    try {
+                        // 当前批完成后，合并子结果到总结果List
+                        batchQualityCheck(currentBatch, userInfo, timeoutMillis, maxRetries)
+                                .thenAccept(batchResult -> {
+                                    if (batchResult == null || batchResult.size() == 0) {
+                                        return;
+                                    }
+                                    //判断每个质检任务详情数据是否执行成功，将执行成功的质检结果进行存储，失败的就更新质检详情任务状态字段
+                                    recordAnalyManageService.updateBatchRecordAnaly(batchResult);
+                                    concurrentList.addAll(batchResult);
+                                    log.info("已完成第{}批/共{}批，累计处理任务{}条",
+                                            batchIndex + 1, lists.size(), batchResult.size());
+                                }).join();
+                    } catch (Exception e) {
+                        log.error("当前批处理失败", e);
+                        // 可以在这里处理异常，避免异常被吞没
+                        throw new CompletionException(e); // 包装异常，让runAsync的Future感知到
+                    }
+                };
+                // 包装任务并提交
+                ContextAwareRunnable contextTask = new ContextAwareRunnable(task, idList, null);
+                return CompletableFuture.runAsync(contextTask, executor1);
+            });
         }
 
         // 4. 四：所有批次完成后，返回总结果Map
