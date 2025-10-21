@@ -16,7 +16,7 @@ import com.mjoys.smart.core.service.db.TaskService;
 import com.mjoys.smart.core.vo.CallRecordVO;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
-import com.mjoys.smart.entity.CallRecord;
+import com.mjoys.smart.entity.DialContentVo;
 import com.mjoys.smart.entity.DialFilePathVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
@@ -27,8 +27,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
@@ -206,8 +204,11 @@ public class TaskDetailManageService {
     }
 
     public String getRecordAnalyByCallId(Integer resId) {
-        String recordAnalyContent = fieldMetadataFeignClient.queryAiDialContent(resId, BusinessConstants.SecurityConstants.FROM_IN).getContent();
-        return recordAnalyContent;
+        DialContentVo dialContentVo = fieldMetadataFeignClient.queryAiDialContent(resId, BusinessConstants.SecurityConstants.FROM_IN);
+        if(dialContentVo==null){
+            return "";
+        }
+        return dialContentVo.getContent();
     }
 
     public void retry(TaskDetailEntity taskDetail) {
