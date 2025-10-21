@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.config.ContextAwareRunnable;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.entity.QualityCheckResponse;
@@ -39,8 +40,6 @@ public class AsyncDifyBatchService {
     @Resource
     private TaskManageService taskManageService;
 
-    // 线程池配置
-    private static final int QC_BATCH_SIZE = 20; // 每批处理数量（核心参数）
     @Resource(name = "qcTaskThreadPool")
     private ExecutorService executor1;
     @Resource(name = "difyThreadPool")
@@ -49,11 +48,11 @@ public class AsyncDifyBatchService {
     private ScheduledExecutorService scheduler;
 
     /**
-     * 将大Map拆分为多个子Map（每批≤20条），用于分批处理
+     * 将大Map拆分为多个子Map（每批≤n条），用于分批处理
      *
      * @param dialBatchQualityCheckRequests 原始任务Map（1万条）
-     * @param batchSize                     每批大小（20）
-     * @return 子Map列表（每批≤20条）
+     * @param batchSize                     每批大小（n）
+     * @return 子Map列表（每批≤n条）
      */
     private List<List<DialBatchQualityCheckRequest>> partitionMap(List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests, int batchSize) {
         List<List<DialBatchQualityCheckRequest>> taskPartitions = new ArrayList<>();
@@ -64,7 +63,7 @@ public class AsyncDifyBatchService {
             currentBatch.add(dialBatchQualityCheckRequest);
             count++;
 
-            // 条件1：当前批满20条 → 加入批次列表；条件2：遍历到最后一条 → 加入批次列表（避免遗漏）
+            // 条件1：当前批满n条 → 加入批次列表；条件2：遍历到最后一条 → 加入批次列表（避免遗漏）
             if (count == batchSize || dialBatchQualityCheckRequest.equals(dialBatchQualityCheckRequests.stream().reduce((first, last) -> last).orElse(null))) {
                 taskPartitions.add(currentBatch);
                 currentBatch = new ArrayList<>(); // 重置为新批
@@ -78,7 +77,7 @@ public class AsyncDifyBatchService {
 
 
     /**
-     * 分批批量质检（1万条→20条/批）
+     * 分批批量质检（1万条→n条/批）
      * @param dialBatchQualityCheckRequests 总任务（1万条）
      * @param userInfo 用户信息
      * @param maxRetries 单个任务最大重试次数
@@ -87,8 +86,8 @@ public class AsyncDifyBatchService {
     public CompletableFuture<List<QualityCheckResponse>> batchQualityCheckWithPartition(
             List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests, String userInfo, int maxRetries) {
 
-        // 1. 第一步：拆分任务为20条/批
-        List<List<DialBatchQualityCheckRequest>> lists = partitionMap(dialBatchQualityCheckRequests, QC_BATCH_SIZE);
+        // 1. 第一步：拆分任务为n条/批
+        List<List<DialBatchQualityCheckRequest>> lists = partitionMap(dialBatchQualityCheckRequests, BusinessConstants.ThreadPoolConstants.BATCH_SIZE);
 
         // 2. 第二步：初始化全局总结果Map（并发安全，避免批次合并时线程安全问题）
         List<QualityCheckResponse> concurrentList = new CopyOnWriteArrayList<>();

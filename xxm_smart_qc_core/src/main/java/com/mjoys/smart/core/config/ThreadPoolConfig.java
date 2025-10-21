@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.config;
 
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import io.netty.util.concurrent.DefaultThreadFactory;
@@ -17,7 +18,7 @@ import java.util.concurrent.*;
 @Slf4j
 public class ThreadPoolConfig {
     // 线程池配置
-    private static final int BATCH_SIZE = 20; // dify每批处理数量（核心参数）
+    private static final int BATCH_SIZE = BusinessConstants.ThreadPoolConstants.BATCH_SIZE;
 
     @Resource
     private TaskManageService taskManageService;

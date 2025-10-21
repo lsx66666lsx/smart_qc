@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.config.ContextAwareRunnable;
 import com.mjoys.smart.core.config.CustomRejectedHandler;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
@@ -41,7 +42,6 @@ public class AsyncAsrBatchService {
     @Resource
     private TaskManageService taskManageService;
 
-    private static final int ASR_BATCH_SIZE = 10; // ASR每批处理数量（核心参数）
     @Resource(name = "recordAnalyThreadPool")
     private ExecutorService executor1;
     @Resource(name = "asrThreadPool")
@@ -51,11 +51,11 @@ public class AsyncAsrBatchService {
 
 
     /**
-     * 将大Map拆分为多个子Map（每批≤20条），用于分批处理
+     * 将大Map拆分为多个子Map，用于分批处理
      *
      * @param recordAnalyEntities 原始任务Map（1万条）
-     * @param batchSize           每批大小（20）
-     * @return （每批≤20条）
+     * @param batchSize           每批大小
+     * @return
      */
     private List<List<RecordAnalyEntity>> partitionMap(List<RecordAnalyEntity> recordAnalyEntities, int batchSize) {
         List<List<RecordAnalyEntity>> taskPartitions = new ArrayList<>();
@@ -66,7 +66,7 @@ public class AsyncAsrBatchService {
             currentBatch.add(recordAnalyEntity);
             count++;
 
-            // 条件1：当前批满10条 → 加入批次列表；条件2：遍历到最后一条 → 加入批次列表（避免遗漏）
+            // 条件1：当前批满n条 → 加入批次列表；条件2：遍历到最后一条 → 加入批次列表（避免遗漏）
             if (count == batchSize || recordAnalyEntity.equals(recordAnalyEntities.stream().reduce((first, last) -> last).orElse(null))) {
                 taskPartitions.add(currentBatch);
                 currentBatch = new ArrayList<>(); // 重置为新批
@@ -80,7 +80,7 @@ public class AsyncAsrBatchService {
 
 
     /**
-     * 分批批量质检（1万条→20条/批）
+     * 分批批量质检（1万条→n条/批）
      * @param recordAnalyEntities 总任务（1万条）
      * @param userInfo 用户信息
      * @param maxRetries 单个任务最大重试次数
@@ -89,8 +89,8 @@ public class AsyncAsrBatchService {
     public CompletableFuture<List<AsrRecordAnalyResponse>> batchQualityCheckWithPartition(
             List<RecordAnalyEntity> recordAnalyEntities, String userInfo, int maxRetries) {
 
-        // 1. 第一步：拆分任务为20条/批
-        List<List<RecordAnalyEntity>> lists = partitionMap(recordAnalyEntities, ASR_BATCH_SIZE);
+        // 1. 第一步：拆分任务为n条/批
+        List<List<RecordAnalyEntity>> lists = partitionMap(recordAnalyEntities, BusinessConstants.ThreadPoolConstants.BATCH_SIZE);
 
         // 2. 第二步：初始化全局总结果Map（并发安全，避免批次合并时线程安全问题）
         List<AsrRecordAnalyResponse> concurrentList = new CopyOnWriteArrayList<>();
@@ -101,7 +101,7 @@ public class AsyncAsrBatchService {
 
         for (int i = 0; i < lists.size(); i++) {
             int batchIndex = i; // 捕获循环变量（lambda需final）
-            List<RecordAnalyEntity> currentBatch = lists.get( i); // 当前批任务（10条）
+            List<RecordAnalyEntity> currentBatch = lists.get( i); // 当前批任务（n条）
             List<Integer> idList = recordAnalyEntities.stream().map(request -> request.getTaskId()).distinct().collect(Collectors.toList());
             // 链式调用：前一批完成后，执行当前批
             batchChain = batchChain.thenComposeAsync(v -> {

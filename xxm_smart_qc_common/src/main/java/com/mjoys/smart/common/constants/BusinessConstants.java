@@ -96,4 +96,7 @@ public class BusinessConstants {
         // 音频文件分片大小（10MB）
         public static final long CHUNK_SIZE = 10 * 1024 * 1024; // 10MB
     }
+    public final class ThreadPoolConstants {
+        public static final int BATCH_SIZE = 16;
+    }
 }
