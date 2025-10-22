@@ -116,15 +116,15 @@ public class TaskManageController {
         if (qcType.equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
             if (taskById.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_FINISH)){
                 log.error("任务已完成，无需暂停");
-                return MessageBeanT.success("任务已完成，无需暂停");
+                return MessageBeanT.fail("任务已完成，无需暂停");
             }else if (taskById.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP)){
                 log.error("AI质检任务已暂停");
-                return MessageBeanT.success("AI质检任务已暂停");
+                return MessageBeanT.fail("AI质检任务已暂停");
             }
         }else if (qcType.equals(BusinessConstants.TaskConstants.MANUAL_QC_TYPE)) {
             if (taskById.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_STOP)) {
                 log.error("人工质检任务已暂停");
-                return MessageBeanT.success("人工质检任务已暂停");
+                return MessageBeanT.fail("人工质检任务已暂停");
             }else if (taskById.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object)||taskById.getQcObject().equals(BusinessConstants.TaskConstants.MANUAL_QC_Object)){
                 log.error("该质检对象的人工质检任务不允许暂停");
                 return MessageBeanT.fail("该质检对象的人工质检任务不允许暂停");

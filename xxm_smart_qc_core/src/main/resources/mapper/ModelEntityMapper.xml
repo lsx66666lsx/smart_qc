@@ -8,13 +8,13 @@
         SELECT * FROM t_qc_model
         <where>
             <if test="entity.id != null">
-                id = #{entity.id}
+                and id = #{entity.id}
             </if>
             <if test="entity.modelName != null and entity.modelName != ''">
-                model_name = #{entity.modelName}
+                and model_name = #{entity.modelName}
             </if>
             <if test="entity.modelType != null">
-                model_type = #{entity.modelType}
+                and model_type = #{entity.modelType}
             </if>
                 and is_deleted = 0
         </where>
