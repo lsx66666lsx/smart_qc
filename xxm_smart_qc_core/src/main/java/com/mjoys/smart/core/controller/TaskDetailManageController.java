@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.controller;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.TypeReference;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -253,5 +254,17 @@ public class TaskDetailManageController {
         }
         log.info("{}更新任务详情{}的人工审核结果完成","admin",taskDetailResultDTOList.get(0).getTaskDetailId());
         return MessageBeanT.success();
+    }
+    /**
+     * 根据某个id查询详情数据
+     */
+    @GetMapping("/getTaskDetailById")
+    public MessageBeanT getTaskDetailById(@RequestParam("id") Long id){
+        TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(id);
+        if(taskDetail == null){
+            log.error("任务详情不存在");
+            return MessageBeanT.fail("任务详情不存在");
+        }
+        return MessageBeanT.success(BeanUtil.copyProperties(taskDetail, TaskDetailVO.class));
     }
 }
