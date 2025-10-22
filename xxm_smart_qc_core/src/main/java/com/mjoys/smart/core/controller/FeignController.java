@@ -6,11 +6,9 @@ import com.mjoys.smart.core.dto.request.SmartQCTaskRequest;
 import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
 import com.mjoys.smart.entity.ConditionGroup;
 import com.mjoys.smart.entity.DialCountVo;
-import com.mjoys.smart.entity.DialResultVo;
 import com.mjoys.smart.entity.UacUserSmartVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
