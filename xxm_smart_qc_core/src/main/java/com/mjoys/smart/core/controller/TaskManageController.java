@@ -114,7 +114,7 @@ public class TaskManageController {
         }
         Integer qcType = taskById.getQcType();
         if (qcType.equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
-            if (taskById.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING)){
+            if (taskById.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_FINISH)){
                 log.error("任务已完成，无需暂停");
                 return MessageBeanT.success("任务已完成，无需暂停");
             }else if (taskById.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP)){
