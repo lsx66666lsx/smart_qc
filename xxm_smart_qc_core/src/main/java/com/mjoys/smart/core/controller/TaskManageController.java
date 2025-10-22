@@ -2,6 +2,7 @@ package com.mjoys.smart.core.controller;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.generator.IFill;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
@@ -112,21 +113,22 @@ public class TaskManageController {
             return MessageBeanT.fail("任务不存在");
         }
         Integer qcType = taskById.getQcType();
-        if (taskById.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_FINISH)){
-            log.error("任务已完成，无需暂停");
-            return MessageBeanT.success("任务已完成，无需暂停");
-        }
-        if (qcType.equals(BusinessConstants.TaskConstants.AI_QC_TYPE) && taskById.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP)){
-            log.error("AI质检任务已暂停");
-            return MessageBeanT.success("AI质检任务已暂停");
-        }
-        if(qcType.equals(BusinessConstants.TaskConstants.MANUAL_QC_TYPE) && taskById.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_STOP)){
-            log.error("人工质检任务已暂停");
-            return MessageBeanT.success("人工质检任务已暂停");
-        }
-        if(qcType.equals(BusinessConstants.TaskConstants.MANUAL_QC_TYPE) && (taskById.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object)) || taskById.getQcObject().equals(BusinessConstants.TaskConstants.MANUAL_QC_Object)){
-            log.error("该质检对象的人工质检任务不允许暂停");
-            return MessageBeanT.fail("该质检对象的人工质检任务不允许暂停");
+        if (qcType.equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
+            if (taskById.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING)){
+                log.error("任务已完成，无需暂停");
+                return MessageBeanT.success("任务已完成，无需暂停");
+            }else if (taskById.getAiQcStatus().equals(BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP)){
+                log.error("AI质检任务已暂停");
+                return MessageBeanT.success("AI质检任务已暂停");
+            }
+        }else if (qcType.equals(BusinessConstants.TaskConstants.MANUAL_QC_TYPE)) {
+            if (taskById.getCrmQcStatus().equals(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_STOP)) {
+                log.error("人工质检任务已暂停");
+                return MessageBeanT.success("人工质检任务已暂停");
+            }else if (taskById.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object)||taskById.getQcObject().equals(BusinessConstants.TaskConstants.MANUAL_QC_Object)){
+                log.error("该质检对象的人工质检任务不允许暂停");
+                return MessageBeanT.fail("该质检对象的人工质检任务不允许暂停");
+            }
         }
         //TODO 获取当前登录用户
         log.info("开始暂停id为{}的任务", id);
