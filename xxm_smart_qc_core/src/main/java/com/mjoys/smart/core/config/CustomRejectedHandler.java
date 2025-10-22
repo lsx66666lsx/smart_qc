@@ -61,7 +61,6 @@ public class CustomRejectedHandler implements RejectedExecutionHandler {
                     taskManageService.stopTask(task.getId(), task.getQcType());
                     AnnouncementSubmit announcementSubmit = getAnnouncementSubmit();
                     announcementSubmit.setContent("因资源不足导致质检任务"+task.getTaskName()+"被迫暂停,待资源充足可点击开启按钮继续执行");
-                    announcementSubmit.setUser_role_ids(task.getUserId().toString());
                     fieldMetadataFeignClient.submitAnnouncement(announcementSubmit, BusinessConstants.SecurityConstants.FROM_IN);
                 });
 
@@ -73,7 +72,6 @@ public class CustomRejectedHandler implements RejectedExecutionHandler {
                 taskDetailService.updateById(new TaskDetailEntity().setId(taskDetails).setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL));
                 AnnouncementSubmit announcementSubmit = getAnnouncementSubmit();
                 announcementSubmit.setContent("因资源不足导致质检任务"+task.getTaskName()+"中的任务详情"+taskDetailEntity.getId()+"执行失败,待资源充足可点击重试按钮");
-                announcementSubmit.setUser_role_ids(task.getUserId().toString());
                 fieldMetadataFeignClient.submitAnnouncement(announcementSubmit, BusinessConstants.SecurityConstants.FROM_IN);
             }
         } catch (Exception e) {
@@ -90,6 +88,7 @@ public class CustomRejectedHandler implements RejectedExecutionHandler {
         announcementSubmit.setType(1);
         announcementSubmit.setTime_create(LocalDateTime.now());
         announcementSubmit.setTitle("告警通知");
+        announcementSubmit.setUser_role_ids("8,1,2");
         return announcementSubmit;
     }
 
