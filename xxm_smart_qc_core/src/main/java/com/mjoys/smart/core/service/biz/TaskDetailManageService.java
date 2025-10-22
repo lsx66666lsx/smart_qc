@@ -240,8 +240,7 @@ public class TaskDetailManageService {
                         .build());
     }
 
-    public void updateTaskDetailByResult(List<TaskDetailResultDTO> taskDetailResultDTOList, String qcComment, String triggerQcRules) {
-        Long taskDetailId = taskDetailResultDTOList.get(0).getTaskDetailId();
+    public void updateTaskDetailByResult(Long taskDetailId, List<TaskDetailResultDTO> taskDetailResultDTOList, String qcComment, String triggerQcRules) {
         Integer qcType = taskDetailService.getById(taskDetailId).getQcType();
         LambdaUpdateWrapper<TaskDetailEntity> queryWrapper = new LambdaUpdateWrapper<TaskDetailEntity>()
                 .eq(TaskDetailEntity::getId, taskDetailId)
@@ -250,31 +249,26 @@ public class TaskDetailManageService {
                 .set(TaskDetailEntity::getQcCrmStatus, BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH)
                 .set(TaskDetailEntity::getCrmQcFinishTime, LocalDateTime.now())
                 .set(qcType.equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE), TaskDetailEntity::getIsManualModified,
-                        isManualModified(taskDetailResultDTOList, qcComment) ? BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_MODIFY : BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY);
+                        isManualModified(taskDetailId, taskDetailResultDTOList, qcComment) ? BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_MODIFY : BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_NOT_MODIFY);
         taskDetailService.update(queryWrapper);
     }
-    public boolean isManualModified(List<TaskDetailResultDTO> taskDetailResultDTOList, String qcComment) {
+    public boolean isManualModified(Long taskDetailId, List<TaskDetailResultDTO> taskDetailResultDTOList, String qcComment) {
         if(taskDetailResultDTOList.size() != taskDetailResultService.count(new LambdaQueryWrapper<TaskDetailResultEntity>()
-                .eq(TaskDetailResultEntity::getTaskDetailId, taskDetailResultDTOList.get(0).getTaskDetailId())
+                .eq(TaskDetailResultEntity::getTaskDetailId, taskDetailId)
                 .eq(TaskDetailResultEntity::getQcResultType, BusinessConstants.TaskDetailResultConstants.AI_QC_RESULT_TYPE))){
             return true;
         }
-        TaskDetailEntity taskDetailEntity = taskDetailService.getById(taskDetailResultDTOList.get(0).getTaskDetailId());
+        TaskDetailEntity taskDetailEntity = taskDetailService.getById(taskDetailId);
         //校验质检总结是否修改
         if(!taskDetailEntity.getQcComment().equals(qcComment)){
             return true;
         }
         for (TaskDetailResultDTO taskDetailResultDTO : taskDetailResultDTOList) {
-            if(taskDetailResultDTO.getRuleId() != null){
-                return true;
-            }
             LambdaUpdateWrapper<TaskDetailResultEntity> queryWrapper = new LambdaUpdateWrapper<TaskDetailResultEntity>()
-                    .eq(TaskDetailResultEntity::getTaskDetailId, taskDetailResultDTO.getTaskDetailId())
+                    .eq(TaskDetailResultEntity::getTaskDetailId, taskDetailId)
                     .eq(TaskDetailResultEntity::getQcResultType, BusinessConstants.TaskDetailResultConstants.AI_QC_RESULT_TYPE)
                     .eq(TaskDetailResultEntity::getRuleCode, taskDetailResultDTO.getRuleCode())
-                    .eq(TaskDetailResultEntity::getRuleDesc, taskDetailResultDTO.getRuleDesc())
                     .eq(TaskDetailResultEntity::getExcRecord, taskDetailResultDTO.getExcRecord())
-                    //TODO 实际情况下，传递的comment字段不为null
                     .eq(taskDetailResultDTO.getComment() != null,TaskDetailResultEntity::getComment, taskDetailResultDTO.getComment());
             if (!taskDetailResultService.exists(queryWrapper)) {
                 return true;
@@ -308,7 +302,7 @@ public class TaskDetailManageService {
         for(TaskDetailResultVO result : taskDetailResult){
             callRecords.stream()
                     .filter(callRecord -> callRecord.getCallContent() != null &&
-                            isSimilarContent(callRecord.getCallContent(), result.getExcRecord(), 0.8))
+                            isSimilarContent(callRecord.getCallContent(), result.getExcRecord(), 0.9))
                     .forEach(callRecord -> {
                         callRecord.setRuleCode(callRecord.getRuleCode() != null ?
                                 callRecord.getRuleCode() + "、" + result.getRuleCode() : result.getRuleCode());
@@ -331,7 +325,7 @@ public class TaskDetailManageService {
         String clean1 = content1.replaceAll("\\s+", "").trim();
         String clean2 = content2.replaceAll("\\s+", "").trim();
 
-        if(clean1.contains(clean2) || clean2.contains(clean1)){
+        if(clean1.equals(clean2)){
             return true;
         }
         // 计算相似度

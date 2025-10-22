@@ -25,6 +25,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -213,23 +215,23 @@ public class TaskDetailManageController {
      */
     @PostMapping("/saveResult")
     public MessageBeanT saveResult(@RequestBody TaskDetailResultRequest taskDetailResultRequest){
-        List<TaskDetailResultDTO> taskDetailResultDTOList = taskDetailResultRequest.getTaskDetailResultDTOList();
-        String qcComment = taskDetailResultRequest.getQcComment();
+        Long taskDetailId = taskDetailResultRequest.getTaskDetailId();
+        if( taskDetailId== null){
+            log.error("任务详情id不能为空");
+            return MessageBeanT.fail("任务详情id不能为空");
+        }
+        TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(taskDetailId);
+        if( taskDetail== null){
+            log.error("任务详情不存在");
+            return MessageBeanT.fail("任务详情不存在");
+        }
 
-        if(taskDetailResultDTOList == null || taskDetailResultDTOList.isEmpty()){
-            log.error("任务详情质检结果不能为空");
-            return MessageBeanT.fail("任务详情质检结果不能为空");
-        }
-        if(StringUtils.isBlank(qcComment)){
-            log.error("质检总结不能为空");
-            return MessageBeanT.fail("质检总结不能为空");
-        }
-        log.info("{}保存任务详情{}的人工审核结果","admin",taskDetailResultDTOList.get(0).getTaskDetailId());
-        if(!taskDetailResultManageService.saveBatchTaskDetailManualResult(taskDetailResultDTOList,qcComment)){
+        log.info("{}保存任务详情{}的人工审核结果","admin", taskDetailId);
+        if(!taskDetailResultManageService.saveBatchTaskDetailManualResult(taskDetailResultRequest)){
              log.error("保存任务详情人工审核结果失败");
             return MessageBeanT.fail("保存任务详情人工审核结果失败");
         }
-        log.info("{}保存任务详情{}的人工审核结果完成","admin",taskDetailResultDTOList.get(0).getTaskDetailId());
+        log.info("{}保存任务详情{}的人工审核结果完成","admin", taskDetailId);
         return MessageBeanT.success();
     }
     /**
@@ -237,22 +239,24 @@ public class TaskDetailManageController {
      */
     @PostMapping("/updateResult")
     public MessageBeanT updateResult(@RequestBody TaskDetailResultRequest taskDetailResultRequest){
-        List<TaskDetailResultDTO> taskDetailResultDTOList = taskDetailResultRequest.getTaskDetailResultDTOList();
-        String qcComment = taskDetailResultRequest.getQcComment();
-        if(taskDetailResultDTOList == null || taskDetailResultDTOList.isEmpty()){
-            log.error("任务详情质检结果不能为空");
-            return MessageBeanT.fail("任务详情质检结果不能为空");
+        Long taskDetailId = taskDetailResultRequest.getTaskDetailId();
+        if( taskDetailId== null){
+            log.error("任务详情id不能为空");
+            return MessageBeanT.fail("任务详情id不能为空");
         }
-        if(StringUtils.isBlank(qcComment)){
-            log.error("质检总结不能为空");
-            return MessageBeanT.fail("质检总结不能为空");
+
+        TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(taskDetailId);
+        if( taskDetail== null){
+            log.error("任务详情不存在");
+            return MessageBeanT.fail("任务详情不存在");
         }
-        log.info("{}更新任务详情{}的人工审核结果","admin",taskDetailResultDTOList.get(0).getTaskDetailId());
-        if(!taskDetailResultManageService.updateBatchTaskDetailManualResult(taskDetailResultDTOList, qcComment)){
+
+        log.info("{}更新任务详情{}的人工审核结果","admin", taskDetailId);
+        if(!taskDetailResultManageService.updateBatchTaskDetailManualResult(taskDetailResultRequest)){
             log.error("更新任务详情人工审核结果失败");
             return MessageBeanT.fail("更新任务详情人工审核结果失败");
         }
-        log.info("{}更新任务详情{}的人工审核结果完成","admin",taskDetailResultDTOList.get(0).getTaskDetailId());
+        log.info("{}更新任务详情{}的人工审核结果完成","admin", taskDetailId);
         return MessageBeanT.success();
     }
     /**

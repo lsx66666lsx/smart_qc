@@ -8,12 +8,15 @@ import com.mjoys.smart.common.exception.BusinessException;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.dto.TaskDetailResultDTO;
+import com.mjoys.smart.core.dto.request.TaskDetailResultRequest;
 import com.mjoys.smart.core.entity.RuleEntity;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskDetailResultEntity;
+import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.service.db.TaskService;
+import com.mjoys.smart.core.vo.RuleVO;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.entity.QualityCheckResponse;
 import com.mjoys.smart.entity.RuleCheckResult;
@@ -29,7 +32,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @Slf4j
@@ -183,87 +188,93 @@ public class TaskDetailResultManageService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public boolean saveBatchTaskDetailManualResult(List<TaskDetailResultDTO> taskDetailResultDTOList, String qcComment) {
-        List<TaskDetailResultEntity> list = getTaskDetailResultList(taskDetailResultDTOList);
-        if(list == null ){
-            return false;
+    public boolean saveBatchTaskDetailManualResult(TaskDetailResultRequest taskDetailResultRequest) {
+        //详情id
+        Long taskDetailId = taskDetailResultRequest.getTaskDetailId();
+        //质检总结
+        String qcComment = taskDetailResultRequest.getQcComment();
+        //质检结果列表
+        List<TaskDetailResultDTO> taskDetailResultDTOList = taskDetailResultRequest.getTaskDetailResultDTOList();
+
+        List<TaskDetailResultEntity> list = getTaskDetailResultList(taskDetailResultDTOList, taskDetailId);
+
+        String ruleCodes = "";
+        if(!list.isEmpty()){
+            //拼接触发质检规则，以顿号分隔
+            ruleCodes = list.stream()
+                    .map(TaskDetailResultEntity::getRuleCode)
+                    .collect(Collectors.joining("、"));
         }
-        //拼接触发质检规则，以顿号分隔
-        String ruleCodes = list.stream()
-                .map(TaskDetailResultEntity::getRuleCode)
-                .collect(Collectors.joining("、"));
         //更新详情表中的人工审核状态及是否人工修改,更新质检总结、触发质检规则、人工审核完成时间
-        taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment, ruleCodes);
+        taskDetailManageService.updateTaskDetailByResult(taskDetailId, taskDetailResultDTOList, qcComment, ruleCodes);
 
         int taskId = list.get(0).getTaskId();
         //如果质检任务对应的所有任务详情都质检完成，则更新任务人工质检状态为已完成，并保存完成时间
-        if(!taskDetailManageService.isAllTaskDetailManualFinished(taskId, list.get(0).getTaskDetailId())){
+        if(!taskDetailManageService.isAllTaskDetailManualFinished(taskId, taskDetailId)){
             taskService.updateTaskById(new TaskDTO().setId(taskId).setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_FINISH).setCrmQcFinishTime(LocalDateTime.now()));
         }
         return taskDetailResultService.saveBatch(list);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public boolean updateBatchTaskDetailManualResult(List<TaskDetailResultDTO> taskDetailResultDTOList, String qcComment) {
+    public boolean updateBatchTaskDetailManualResult(TaskDetailResultRequest taskDetailResultRequest) {
+        //详情id
+        Long taskDetailId = taskDetailResultRequest.getTaskDetailId();
+        //质检总结
+        String qcComment = taskDetailResultRequest.getQcComment();
+        //质检结果列表
+        List<TaskDetailResultDTO> taskDetailResultDTOList = taskDetailResultRequest.getTaskDetailResultDTOList();
+
         taskDetailResultService.remove(new LambdaQueryWrapper<TaskDetailResultEntity>()
-                .eq(TaskDetailResultEntity::getTaskDetailId, taskDetailResultDTOList.get(0).getTaskDetailId())
+                .eq(TaskDetailResultEntity::getTaskDetailId, taskDetailId)
                 .eq(TaskDetailResultEntity::getQcResultType, BusinessConstants.TaskDetailResultConstants.MANUAL_QC_RESULT_TYPE));
 
-        List<TaskDetailResultEntity> list = getTaskDetailResultList(taskDetailResultDTOList);
-        if(list == null ){
-            return false;
+        List<TaskDetailResultEntity> list = getTaskDetailResultList(taskDetailResultDTOList, taskDetailId);
+
+        String ruleCodes = "";
+        if(!list.isEmpty()){
+            //拼接触发质检规则，以顿号分隔
+            ruleCodes = list.stream()
+                    .map(TaskDetailResultEntity::getRuleCode)
+                    .collect(Collectors.joining("、"));
         }
-        //拼接触发质检规则，以顿号分隔
-        String ruleCodes = list.stream()
-                .map(TaskDetailResultEntity::getRuleCode)
-                .collect(Collectors.joining("、"));
-        //更新质检总结、是否人工修改、触发质检规则
-        taskDetailManageService.updateTaskDetailByResult(taskDetailResultDTOList, qcComment, ruleCodes);
+        //更新详情表中的人工审核状态及是否人工修改,更新质检总结、触发质检规则、人工审核完成时间
+        taskDetailManageService.updateTaskDetailByResult(taskDetailId, taskDetailResultDTOList, qcComment, ruleCodes);
 
         int taskId = list.get(0).getTaskId();
         //如果质检任务对应的所有任务详情都质检完成，则更新任务人工质检状态为已完成，并保存完成时间
-        if(!taskDetailManageService.isAllTaskDetailManualFinished(taskId, list.get(0).getTaskDetailId())) {
+        if(!taskDetailManageService.isAllTaskDetailManualFinished(taskId, taskDetailId)){
             taskService.updateTaskById(new TaskDTO().setId(taskId).setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_FINISH).setCrmQcFinishTime(LocalDateTime.now()));
         }
         return taskDetailResultService.saveBatch(list);
     }
 
-    public List<TaskDetailResultEntity> getTaskDetailResultList(List<TaskDetailResultDTO> taskDetailResultDTOList){
-        TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(taskDetailResultDTOList.get(0).getTaskDetailId());
-        if(taskDetail==null){
-            log.error("任务详情不存在");
-            return null;
-        }
+    public List<TaskDetailResultEntity> getTaskDetailResultList(List<TaskDetailResultDTO> taskDetailResultDTOList, Long taskDetailId){
         //拿到详情对应的任务id
-        Integer taskId = taskDetail.getTaskId();
-        //详情id
-        Long taskDetailId = taskDetailResultDTOList.get(0).getTaskDetailId();
+        Integer taskId = taskDetailManageService.getTaskDetailById(taskDetailId).getTaskId();
 
-        return taskDetailResultDTOList.stream().map(taskDetailResultDTO -> {
+        TaskEntity taskEntity = taskService.getById(taskId);
+
+        List<RuleVO> list = ruleManageService.getRulesByModelId(taskEntity.getModelId());
+
+        List<TaskDetailResultEntity> list1 = !taskDetailResultDTOList.isEmpty() ? taskDetailResultDTOList.stream().map(taskDetailResultDTO -> {
             TaskDetailResultEntity taskDetailResultEntity = new TaskDetailResultEntity();
-            //规则描述
-            String ruleDesc = taskDetailResultDTO.getRuleDesc();
-            //规则编号
-            String ruleCode = taskDetailResultDTO.getRuleCode();
-            //获取规则
-            if(taskDetailResultDTO.getRuleId()!=null){
-                RuleEntity ruleById = ruleManageService.getRuleById(taskDetailResultDTO.getRuleId());
-                //获取规则编号对应的描述
-                ruleDesc = ruleById.getRuleDesc();
-                ruleCode = ruleById.getRuleCode();
-                taskDetailResultEntity.setRuleId(ruleById.getId());
-                taskDetailResultEntity.setRuleDesc(ruleDesc);
+            for(RuleVO ruleVO : list){
+                if(ruleVO.getRuleCode().equals(taskDetailResultDTO.getRuleCode())){
+                    taskDetailResultEntity.setRuleDesc(ruleVO.getRuleDesc()).setRuleId(ruleVO.getId());
+                    break;
+                }
             }
             taskDetailResultEntity.setTaskDetailId(taskDetailId)
                     .setTaskId(taskId)
-                    .setRuleCode(ruleCode)
+                    .setRuleCode(taskDetailResultDTO.getRuleCode())
                     .setQcResultType(BusinessConstants.TaskDetailResultConstants.MANUAL_QC_RESULT_TYPE)
                     .setExcRecord(taskDetailResultDTO.getExcRecord())
                     .setComment(taskDetailResultDTO.getComment())
-                    .setRuleDesc(ruleDesc)
                     //TODO 获取当前用户信息
                     .setCreatedBy("AI");
             return taskDetailResultEntity;
-        }).toList();
+        }).toList() : new ArrayList<>();
+        return list1;
     }
 }
