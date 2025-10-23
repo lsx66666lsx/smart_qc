@@ -180,7 +180,7 @@ public class TaskDetailManageController {
             }
         }else if(taskDetail.getQcType().equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE) && taskDetail.getQcAiStatus().equals(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)){
             //查询AI质检结果
-            List<TaskDetailResultVO> aiTaskDetailResult = taskDetailResultManageService.getTaskDetailResult(new TaskDetailDTO().setId(taskDetail.getId()).setQcType(BusinessConstants.TaskDetailConstants.AI_QC_TYPE));
+            List<TaskDetailResultVO> aiTaskDetailResult = taskDetailResultManageService.getTaskDetailResult(new TaskDetailDTO().setId(taskDetail.getId()).setQcType(BusinessConstants.TaskDetailResultConstants.AI_QC_RESULT_TYPE));
             if(!aiTaskDetailResult.isEmpty()){
                 callRecords = taskDetailManageService.generateCallRecords(callRecords, aiTaskDetailResult);
             }
