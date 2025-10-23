@@ -250,7 +250,11 @@ public class TaskDetailResultManageService {
         if(!taskDetailManageService.isAllTaskDetailManualFinished(taskId, taskDetailId)){
             taskService.updateTaskById(new TaskDTO().setId(taskId).setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_FINISH).setCrmQcFinishTime(LocalDateTime.now()));
         }
-        return taskDetailResultService.saveBatch(list);
+        if (!list.isEmpty()) {
+            return taskDetailResultService.saveBatch(list);
+        } else {
+            return true;
+        }
     }
 
     public List<TaskDetailResultEntity> getTaskDetailResultList(List<TaskDetailResultDTO> taskDetailResultDTOList, Long taskDetailId){
