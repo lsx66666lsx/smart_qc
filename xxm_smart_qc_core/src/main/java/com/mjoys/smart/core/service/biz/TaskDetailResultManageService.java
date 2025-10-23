@@ -213,7 +213,11 @@ public class TaskDetailResultManageService {
         if(!taskDetailManageService.isAllTaskDetailManualFinished(taskId, taskDetailId)){
             taskService.updateTaskById(new TaskDTO().setId(taskId).setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_FINISH).setCrmQcFinishTime(LocalDateTime.now()));
         }
-        return taskDetailResultService.saveBatch(list);
+        if (!list.isEmpty()) {
+            return taskDetailResultService.saveBatch(list);
+        } else {
+            return true;
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -257,7 +261,11 @@ public class TaskDetailResultManageService {
 
         List<RuleVO> list = ruleManageService.getRulesByModelId(taskEntity.getModelId());
 
-        return !taskDetailResultDTOList.isEmpty() ? taskDetailResultDTOList.stream().map(taskDetailResultDTO -> {
+        if (taskDetailResultDTOList == null || taskDetailResultDTOList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return taskDetailResultDTOList.stream().map(taskDetailResultDTO -> {
             TaskDetailResultEntity taskDetailResultEntity = new TaskDetailResultEntity();
             for(RuleVO ruleVO : list){
                 if(ruleVO.getRuleCode().equals(taskDetailResultDTO.getRuleCode())){
@@ -274,6 +282,6 @@ public class TaskDetailResultManageService {
                     //TODO 获取当前用户信息
                     .setCreatedBy("AI");
             return taskDetailResultEntity;
-        }).toList() : new ArrayList<>();
+        }).toList();
     }
 }
