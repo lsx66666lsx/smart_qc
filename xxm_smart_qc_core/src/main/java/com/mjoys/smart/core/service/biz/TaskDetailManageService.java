@@ -328,7 +328,7 @@ public class TaskDetailManageService {
             clean2 = clean2.split("→")[1];
         }
 
-        if(clean1.equals(clean2) || clean1.contains(clean2) || clean2.contains(clean1)){
+        if(clean1.equals(clean2) || clean1.contains(clean2)){
             return true;
         }
         // 计算相似度
