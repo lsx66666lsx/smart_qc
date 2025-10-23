@@ -7,6 +7,16 @@ public class UploadInfo {
     private long totalSize;
     private boolean[] uploadedChunks;
     private int uploadedCount;
+    private volatile boolean merged = false;
+
+    public synchronized boolean isMerged() {
+        return merged;
+    }
+
+    public synchronized void setMerged(boolean merged) {
+        this.merged = merged;
+    }
+
 
     public UploadInfo(int totalChunks, String filename, long totalSize) {
         this.totalChunks = totalChunks;

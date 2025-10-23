@@ -120,7 +120,8 @@ public class FileManageService {
                 }
 
                 // 检查是否所有分片都已上传完成
-                if (uploadInfo != null && uploadInfo.areAllChunksUploaded()) {
+                if (uploadInfo != null && uploadInfo.areAllChunksUploaded() && !uploadInfo.isMerged()) {
+                    uploadInfo.setMerged(true);
                     // 合并所有分片
                     String finalFilePath = fileUtil.mergeChunks(rootPath, identifier, fileName, totalChunks);
 
