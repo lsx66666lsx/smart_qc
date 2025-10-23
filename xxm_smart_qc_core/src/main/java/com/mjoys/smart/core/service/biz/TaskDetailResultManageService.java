@@ -208,7 +208,7 @@ public class TaskDetailResultManageService {
         //更新详情表中的人工审核状态及是否人工修改,更新质检总结、触发质检规则、人工审核完成时间
         taskDetailManageService.updateTaskDetailByResult(taskDetailId, taskDetailResultDTOList, qcComment, ruleCodes);
 
-        int taskId = list.get(0).getTaskId();
+        int taskId = taskDetailService.getById(taskDetailId).getTaskId();
         //如果质检任务对应的所有任务详情都质检完成，则更新任务人工质检状态为已完成，并保存完成时间
         if(!taskDetailManageService.isAllTaskDetailManualFinished(taskId, taskDetailId)){
             taskService.updateTaskById(new TaskDTO().setId(taskId).setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_FINISH).setCrmQcFinishTime(LocalDateTime.now()));
@@ -241,7 +241,7 @@ public class TaskDetailResultManageService {
         //更新详情表中的人工审核状态及是否人工修改,更新质检总结、触发质检规则、人工审核完成时间
         taskDetailManageService.updateTaskDetailByResult(taskDetailId, taskDetailResultDTOList, qcComment, ruleCodes);
 
-        int taskId = list.get(0).getTaskId();
+        int taskId = taskDetailService.getById(taskDetailId).getTaskId();
         //如果质检任务对应的所有任务详情都质检完成，则更新任务人工质检状态为已完成，并保存完成时间
         if(!taskDetailManageService.isAllTaskDetailManualFinished(taskId, taskDetailId)){
             taskService.updateTaskById(new TaskDTO().setId(taskId).setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_FINISH).setCrmQcFinishTime(LocalDateTime.now()));
