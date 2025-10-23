@@ -13,9 +13,8 @@ import org.springframework.boot.web.servlet.MultipartConfigFactory;
          @Bean
          public MultipartConfigElement multipartConfigElement() {
              MultipartConfigFactory factory = new MultipartConfigFactory();
-             factory.setMaxFileSize(DataSize.ofMegabytes(10));
-             factory.setMaxRequestSize(DataSize.ofMegabytes(10));
+             factory.setMaxFileSize(DataSize.ofMegabytes(500));
+             factory.setMaxRequestSize(DataSize.ofMegabytes(500));
              return factory.createMultipartConfig();
          }
      }
-     
