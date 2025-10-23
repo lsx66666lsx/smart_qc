@@ -257,7 +257,7 @@ public class TaskDetailResultManageService {
 
         List<RuleVO> list = ruleManageService.getRulesByModelId(taskEntity.getModelId());
 
-        List<TaskDetailResultEntity> list1 = !taskDetailResultDTOList.isEmpty() ? taskDetailResultDTOList.stream().map(taskDetailResultDTO -> {
+        return !taskDetailResultDTOList.isEmpty() ? taskDetailResultDTOList.stream().map(taskDetailResultDTO -> {
             TaskDetailResultEntity taskDetailResultEntity = new TaskDetailResultEntity();
             for(RuleVO ruleVO : list){
                 if(ruleVO.getRuleCode().equals(taskDetailResultDTO.getRuleCode())){
@@ -275,6 +275,5 @@ public class TaskDetailResultManageService {
                     .setCreatedBy("AI");
             return taskDetailResultEntity;
         }).toList() : new ArrayList<>();
-        return list1;
     }
 }
