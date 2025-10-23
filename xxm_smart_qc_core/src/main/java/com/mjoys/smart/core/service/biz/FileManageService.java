@@ -16,6 +16,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 
 @Slf4j
 @Service
@@ -106,7 +107,7 @@ public class FileManageService {
 
             String chunkFilePath = chunkDirPath + File.separator + chunkNumber;
             try (InputStream inputStream = chunkFile.getInputStream()) {
-                Files.copy(inputStream, Paths.get(chunkFilePath));
+                Files.copy(inputStream, Paths.get(chunkFilePath), StandardCopyOption.REPLACE_EXISTING);
             }
 
             // 记录已上传的分片
