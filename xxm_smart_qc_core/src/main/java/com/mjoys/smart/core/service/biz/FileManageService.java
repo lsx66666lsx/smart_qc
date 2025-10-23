@@ -24,7 +24,8 @@ public class FileManageService {
     @Autowired
     FileUtil fileUtil;
 
-    private static final java.util.Map<String, UploadInfo> UPLOAD_INFO_MAP = new java.util.HashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<String, UploadInfo> UPLOAD_INFO_MAP = new java.util.concurrent.ConcurrentHashMap<>();
+
     /**
      * 处理小文件直接上传（后端校验文件大小）
      * @param file 文件
@@ -72,11 +73,11 @@ public class FileManageService {
      * @return
      */
     public MessageBeanT handleChunkUpload(MultipartFile chunkFile,
-                                           String identifier,
-                                           Integer chunkNumber,
-                                           Integer totalChunks,
-                                           Long totalSize,
-                                           String fileName) {
+                                          String identifier,
+                                          Integer chunkNumber,
+                                          Integer totalChunks,
+                                          Long totalSize,
+                                          String fileName) {
 
         // 参数校验
         if (chunkNumber < 0 || chunkNumber >= totalChunks) {
@@ -88,54 +89,58 @@ public class FileManageService {
             return MessageBeanT.fail("文件大小超过限制，最大允许上传" + (BusinessConstants.FileUploadConstants.MAX_FILE_SIZE / 1024 / 1024) + "MB的文件");
         }
 
-        try {
-            // 获取项目根路径
-            String rootPath = fileUtil.getProjectRootPath(this);
+        // 使用 synchronized 块确保同一文件标识符的操作是线程安全的
+        synchronized (identifier.intern()) {
+            try {
+                // 获取项目根路径
+                String rootPath = fileUtil.getProjectRootPath(this);
 
-            // 如果是第一个分片，初始化上传信息
-            if (chunkNumber == 0) {
-                UploadInfo uploadInfo = new UploadInfo(totalChunks, fileName, totalSize);
-                UPLOAD_INFO_MAP.put(identifier, uploadInfo);
+                // 如果是第一个分片，初始化上传信息
+                if (chunkNumber == 0) {
+                    UploadInfo uploadInfo = new UploadInfo(totalChunks, fileName, totalSize);
+                    UPLOAD_INFO_MAP.put(identifier, uploadInfo);
+                }
+
+                // 保存分片文件的路径地址
+                String chunkDirPath = fileUtil.getChunkDirectoryPath(rootPath, identifier);
+                Path chunkDir = Paths.get(chunkDirPath);
+                if (!Files.exists(chunkDir)) {
+                    Files.createDirectories(chunkDir);
+                }
+
+                String chunkFilePath = chunkDirPath + File.separator + chunkNumber;
+                try (InputStream inputStream = chunkFile.getInputStream()) {
+                    Files.copy(inputStream, Paths.get(chunkFilePath), StandardCopyOption.REPLACE_EXISTING);
+                }
+
+                // 记录已上传的分片
+                UploadInfo uploadInfo = UPLOAD_INFO_MAP.get(identifier);
+                if (uploadInfo != null) {
+                    uploadInfo.markChunkAsUploaded(chunkNumber);
+                }
+
+                // 检查是否所有分片都已上传完成
+                if (uploadInfo != null && uploadInfo.areAllChunksUploaded()) {
+                    // 合并所有分片
+                    String finalFilePath = fileUtil.mergeChunks(rootPath, identifier, fileName, totalChunks);
+
+                    // 清理临时数据
+                    fileUtil.cleanupUpload(chunkDirPath);
+                    // 清除上传信息
+                    UPLOAD_INFO_MAP.remove(identifier);
+
+                    log.info("音频文件分片上传成功,文件路径为:{}", finalFilePath);
+                    return new MessageBeanT(CodeEnum.SUCCESS.getCode(), "音频文件上传成功", finalFilePath);
+                }
+
+                log.info("音频文件分片上传成功: identifier={}, chunkNumber={}", identifier, chunkNumber);
+                return new MessageBeanT(CodeEnum.SUCCESS.getCode(), "音频文件分片上传成功", chunkNumber);
+
+            } catch (Exception e) {
+                log.error("音频文件分片上传失败", e);
+                return MessageBeanT.fail("音频文件分片上传失败: " + e.getMessage());
             }
-
-            // 保存分片文件的路径地址
-            String chunkDirPath = fileUtil.getChunkDirectoryPath(rootPath, identifier);
-            Path chunkDir = Paths.get(chunkDirPath);
-            if (!Files.exists(chunkDir)) {
-                Files.createDirectories(chunkDir);
-            }
-
-            String chunkFilePath = chunkDirPath + File.separator + chunkNumber;
-            try (InputStream inputStream = chunkFile.getInputStream()) {
-                Files.copy(inputStream, Paths.get(chunkFilePath), StandardCopyOption.REPLACE_EXISTING);
-            }
-
-            // 记录已上传的分片
-            UploadInfo uploadInfo = UPLOAD_INFO_MAP.get(identifier);
-            if (uploadInfo != null) {
-                uploadInfo.markChunkAsUploaded(chunkNumber);
-            }
-
-            // 检查是否所有分片都已上传完成
-            if (uploadInfo != null && uploadInfo.areAllChunksUploaded()) {
-                // 合并所有分片
-                String finalFilePath = fileUtil.mergeChunks(rootPath, identifier, fileName, totalChunks);
-
-                // 清理临时数据
-                fileUtil.cleanupUpload(chunkDirPath);
-                // 清除上传信息
-                UPLOAD_INFO_MAP.remove(identifier);
-
-                log.info("音频文件分片上传成功,文件路径为:{}", finalFilePath);
-                return new MessageBeanT(CodeEnum.SUCCESS.getCode(), "音频文件上传成功", finalFilePath);
-            }
-
-            log.info("音频文件分片上传成功: identifier={}, chunkNumber={}", identifier, chunkNumber);
-            return new MessageBeanT(CodeEnum.SUCCESS.getCode(), "音频文件分片上传成功", chunkNumber);
-
-        } catch (Exception e) {
-            log.error("音频文件分片上传失败", e);
-            return MessageBeanT.fail("音频文件分片上传失败: " + e.getMessage());
         }
     }
+
 }
