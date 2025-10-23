@@ -306,8 +306,7 @@ public class TaskDetailManageService {
                     .forEach(callRecord -> {
                         callRecord.setRuleCode(callRecord.getRuleCode() != null ?
                                 callRecord.getRuleCode() + "、" + result.getRuleCode() : result.getRuleCode());
-                        callRecord.setComment(callRecord.getComment() != null ?
-                                callRecord.getComment() + "," + result.getComment() : result.getComment());
+                        callRecord.setComment(result.getComment());
                     });
         }
         return callRecords;
