@@ -72,7 +72,7 @@ public class GlobalExceptionHandler {
     // 处理文件上传大小超出限制
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public MessageBeanT<String> handleMaxSizeException(MaxUploadSizeExceededException exc) {
-        return MessageBeanT.fail(HttpStatus.BAD_REQUEST.value(), "上传文件大小超出限制，请上传小于10MB的文件。");
+        return MessageBeanT.fail(HttpStatus.BAD_REQUEST.value(), "上传文件大小超出限制，请上传小于500MB的文件。");
     }
     // 处理数据完整性约束异常
     @ExceptionHandler(DataIntegrityViolationException.class)
