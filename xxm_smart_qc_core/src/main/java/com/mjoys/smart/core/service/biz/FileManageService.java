@@ -119,19 +119,10 @@ public class FileManageService {
                     uploadInfo.markChunkAsUploaded(chunkNumber);
                 }
 
-                // 检查是否所有分片都已上传完成
-                if (uploadInfo != null && uploadInfo.areAllChunksUploaded() && !uploadInfo.isMerged()) {
-                    uploadInfo.setMerged(true);
-                    // 合并所有分片
-                    String finalFilePath = fileUtil.mergeChunks(rootPath, identifier, fileName, totalChunks);
-
-                    // 清理临时数据
-                    fileUtil.cleanupUpload(chunkDirPath);
-                    // 清除上传信息
-                    UPLOAD_INFO_MAP.remove(identifier);
-
-                    log.info("音频文件分片上传成功,文件路径为:{}", finalFilePath);
-                    return new MessageBeanT(CodeEnum.SUCCESS.getCode(), "音频文件上传成功", finalFilePath);
+                // 检查并处理合并逻辑
+                MessageBeanT result = checkAndHandleMerge(identifier, rootPath, fileName, totalChunks, chunkDirPath, uploadInfo);
+                if (result != null) {
+                    return result;
                 }
 
                 log.info("音频文件分片上传成功: identifier={}, chunkNumber={}", identifier, chunkNumber);
@@ -144,4 +135,38 @@ public class FileManageService {
         }
     }
 
+    /**
+     * 检查并处理文件合并逻辑
+     * @param identifier 文件标识符
+     * @param rootPath 项目根路径
+     * @param fileName 文件名
+     * @param totalChunks 总分片数
+     * @param chunkDirPath 分片目录路径
+     * @param uploadInfo 上传信息
+     * @return 如果已合并则返回结果，否则返回null
+     */
+    private MessageBeanT checkAndHandleMerge(String identifier, String rootPath, String fileName,
+                                             int totalChunks, String chunkDirPath, UploadInfo uploadInfo) {
+        if (uploadInfo != null && uploadInfo.areAllChunksUploaded() && !uploadInfo.isMerged()) {
+            uploadInfo.setMerged(true);
+            try {
+                // 合并所有分片
+                String finalFilePath = fileUtil.mergeChunks(rootPath, identifier, fileName, totalChunks);
+
+                // 清理临时数据
+                fileUtil.cleanupUpload(chunkDirPath);
+                // 清除上传信息
+                UPLOAD_INFO_MAP.remove(identifier);
+
+                log.info("音频文件分片上传成功,文件路径为:{}", finalFilePath);
+                return new MessageBeanT(CodeEnum.SUCCESS.getCode(), "音频文件上传成功", finalFilePath);
+            } catch (Exception e) {
+                log.error("文件合并失败", e);
+                // 发生异常时重置合并状态，允许重试
+                uploadInfo.setMerged(false);
+                throw new RuntimeException("文件合并失败", e);
+            }
+        }
+        return null;
+    }
 }
