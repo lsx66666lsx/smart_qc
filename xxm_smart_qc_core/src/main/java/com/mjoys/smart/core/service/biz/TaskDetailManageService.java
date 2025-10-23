@@ -301,7 +301,7 @@ public class TaskDetailManageService {
     public List<CallRecordVO> generateCallRecords(List<CallRecordVO> callRecords, List<TaskDetailResultVO> taskDetailResult) {
         for(TaskDetailResultVO result : taskDetailResult){
             callRecords.stream()
-                    .filter(callRecord -> callRecord.getCallContent() != null &&
+                    .filter(callRecord -> callRecord.getCallContent() != null && result.getExcRecord() != null &&
                             isSimilarContent(callRecord.getCallContent(), result.getExcRecord(), 0.9))
                     .forEach(callRecord -> {
                         callRecord.setRuleCode(callRecord.getRuleCode() != null ?
