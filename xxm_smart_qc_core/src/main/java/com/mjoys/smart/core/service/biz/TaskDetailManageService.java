@@ -327,16 +327,18 @@ public class TaskDetailManageService {
      * @return 是否相似
      */
     private boolean isSimilarContent(String content1, String content2, double threshold) {
+
         if(content1.equals(content2) || content1.contains(content2)){
             return true;
         }
-        // 预处理：移除空格和标点
-        String clean1= content1.replaceAll("\\s+", "").trim();
-        String clean2= content2.replaceAll("\\s+", "").trim();
         //如果有箭头，截取箭头后的内容
-        if(clean2.contains("→")){
-            clean2 = clean2.split("→")[1];
+        if(content2.contains("→")){
+            content2 = content2.split("→")[1];
         }
+        // 预处理：只保留中文、英文和数字
+        String clean1 = content1.replaceAll("[^\\u4e00-\\u9fa5a-zA-Z0-9]", "").trim();
+        String clean2 = content2.replaceAll("[^\\u4e00-\\u9fa5a-zA-Z0-9]", "").trim();
+
 
         if(clean1.equals(clean2) || clean1.contains(clean2)){
             return true;
