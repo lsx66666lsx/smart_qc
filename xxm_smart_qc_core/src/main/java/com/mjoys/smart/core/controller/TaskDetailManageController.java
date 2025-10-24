@@ -31,8 +31,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.File;
-import java.net.HttpURLConnection;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
@@ -128,7 +126,7 @@ public class TaskDetailManageController {
                             .replaceAll("\\+", "%20");
 
                     return ResponseEntity.ok()
-                            .header(HttpHeaders.CONTENT_TYPE, getAudioContentType(recordFilePath))
+                            .header(HttpHeaders.CONTENT_TYPE, FileUtil.getAudioContentType(recordFilePath))
                             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFilename)
                             .body(resource);
                 } else {
@@ -142,17 +140,6 @@ public class TaskDetailManageController {
             log.error("获取录音文件失败", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(MessageBeanT.fail("获取录音文件失败"));
         }
-    }
-
-
-    public static String getAudioContentType(String filePath) {
-        if (filePath.toLowerCase().endsWith(".wav")) {
-            return "audio/wav";
-        } else if (filePath.toLowerCase().endsWith(".mp3")) {
-            return "audio/mpeg";
-        }
-        // 根据实际支持的音频格式添加更多类型
-        return "未知音频格式";
     }
 
     /**

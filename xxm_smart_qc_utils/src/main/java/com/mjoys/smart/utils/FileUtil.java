@@ -1,12 +1,9 @@
 package com.mjoys.smart.utils;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.common.constants.MessageBeanT;
-import com.mjoys.smart.common.enums.CodeEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.system.ApplicationHome;
 import org.springframework.stereotype.Component;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
 import java.nio.charset.Charset;
@@ -18,7 +15,6 @@ import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 
 @Component
@@ -279,6 +275,12 @@ public class FileUtil {
             }
         }
         return false;
+    }
+    public static String getAudioContentType(String filePath) {
+        if (filePath.toLowerCase().endsWith(".wav")) {
+            return "audio/wav";
+        }
+        return "audio/mpeg";
     }
 
 }

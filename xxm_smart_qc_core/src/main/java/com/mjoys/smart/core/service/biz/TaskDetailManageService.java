@@ -1,6 +1,5 @@
 package com.mjoys.smart.core.service.biz;
 
-import cn.hutool.core.io.resource.InputStreamResource;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -21,11 +20,13 @@ import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.entity.DialContentVo;
 import com.mjoys.smart.entity.DialFilePathVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
+import com.mjoys.smart.utils.FileUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -397,7 +398,7 @@ public class TaskDetailManageService {
 
                 // 设置响应头并返回文件流
                 HttpHeaders headers = new HttpHeaders();
-                headers.add(HttpHeaders.CONTENT_TYPE, getAudioContentType(filePath));
+                headers.add(HttpHeaders.CONTENT_TYPE, FileUtil.getAudioContentType(filePath));
                 headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFilename);
 
                 InputStreamResource resource = new InputStreamResource(connection.getInputStream());
@@ -411,14 +412,5 @@ public class TaskDetailManageService {
             log.error("下载远程文件失败", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(MessageBeanT.fail("下载远程文件失败"));
         }
-    }
-    public static String getAudioContentType(String filePath) {
-        if (filePath.toLowerCase().endsWith(".wav")) {
-            return "audio/wav";
-        } else if (filePath.toLowerCase().endsWith(".mp3")) {
-            return "audio/mpeg";
-        }
-        // 根据实际支持的音频格式添加更多类型
-        return "未知音频格式";
     }
 }
