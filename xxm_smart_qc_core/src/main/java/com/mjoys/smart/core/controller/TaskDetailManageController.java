@@ -203,7 +203,7 @@ public class TaskDetailManageController {
         }
         if(StringUtils.isBlank(recordAnalyContent)){
             log.error("录音对话分析内容为空");
-            return MessageBeanT.fail("录音对话分析内容为空");
+            return MessageBeanT.noData();
         }
         List<CallRecordVO> callRecords = JSON.parseObject(recordAnalyContent, new TypeReference<List<CallRecordVO>>() {});
 
