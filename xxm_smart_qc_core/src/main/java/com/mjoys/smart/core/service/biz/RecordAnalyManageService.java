@@ -71,7 +71,7 @@ public class RecordAnalyManageService {
                 TaskDetailEntity taskDetailEntity = new TaskDetailEntity();
                 taskDetailEntity.setId(result.getTaskDetailId())
                         .setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL)
-                        .setQcComment(result.getError());
+                        .setAiQcComment(result.getError());
                 taskDetailList.add(taskDetailEntity);
             }
         });

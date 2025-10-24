@@ -70,9 +70,14 @@ public class TaskDetailDTO extends PageInfo {
     private Integer qcObject;
 
     /**
-     * 质检总结
+     * AI质检总结
      */
-    private String qcComment;
+    private String aiQcComment;
+
+    /**
+     * AI质检总结
+     */
+    private String crmQcComment;
 
     /**
      * 创建人

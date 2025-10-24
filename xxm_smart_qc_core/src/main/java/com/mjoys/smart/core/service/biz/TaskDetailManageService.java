@@ -144,7 +144,7 @@ public class TaskDetailManageService {
                         .setQcAiStatus(qcAiStatus)
                         .setTriggerQualityRule(triggerQualityRule)
                         .setAiQcFinishTime(LocalDateTime.now())
-                        .setQcComment(qcComment))
+                        .setAiQcComment(qcComment))
                 .collect(Collectors.toList());
         boolean success = taskDetailService.updateBatchById(taskDetailList);
         return success;

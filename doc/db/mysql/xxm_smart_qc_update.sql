@@ -12,3 +12,11 @@ ALTER TABLE `t_qc_task`
 ALTER TABLE `t_qc_task_detail`
     ADD COLUMN `ai_qc_finish_time` datetime DEFAULT NULL COMMENT 'AI质检完成时间',
     ADD COLUMN `crm_qc_finish_time` datetime DEFAULT NULL COMMENT '人工质检完成时间';
+-- 先删除原质检总结字段
+ALTER TABLE `t_qc_task_detail`
+DROP COLUMN `qc_comment`;
+
+-- 新增AI质检总结和人工质检总结字段（放在原字段位置附近，保持结构合理性）
+ALTER TABLE `t_qc_task_detail`
+    ADD COLUMN `ai_qc_comment` text COMMENT 'AI质检总结' AFTER `qc_object`,
+ADD COLUMN `crm_qc_comment` text COMMENT '人工质检总结' AFTER `ai_qc_comment`;

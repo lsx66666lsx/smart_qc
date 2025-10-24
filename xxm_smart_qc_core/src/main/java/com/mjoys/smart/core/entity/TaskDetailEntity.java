@@ -88,6 +88,18 @@ public class TaskDetailEntity {
     private String qcComment;
 
     /**
+     * AI质检总结
+     */
+    @TableField(value = "ai_qc_comment")
+    private String aiQcComment;
+
+    /**
+     * AI质检总结
+     */
+    @TableField(value = "crm_qc_comment")
+    private String crmQcComment;
+
+    /**
      * 创建人
      */
     @TableField(value = "created_by")

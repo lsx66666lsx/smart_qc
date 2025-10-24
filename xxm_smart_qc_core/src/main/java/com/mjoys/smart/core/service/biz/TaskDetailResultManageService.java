@@ -9,7 +9,6 @@ import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.dto.TaskDetailResultDTO;
 import com.mjoys.smart.core.dto.request.TaskDetailResultRequest;
-import com.mjoys.smart.core.entity.RuleEntity;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskDetailResultEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
@@ -32,9 +31,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Service
 @Slf4j
@@ -108,7 +105,7 @@ public class TaskDetailResultManageService {
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)
                         .setTriggerQualityRule(triggerQualityRule)
                         .setAiQcFinishTime(LocalDateTime.now())
-                        .setQcComment(result.getQcComment());
+                        .setAiQcComment(result.getAiQcComment());
                 listSuccess.add(taskDetailEntity);
             }else{
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL);
