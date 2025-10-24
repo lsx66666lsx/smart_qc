@@ -38,10 +38,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -270,7 +267,7 @@ public class TaskDetailManageService {
         }
         TaskDetailEntity taskDetailEntity = taskDetailService.getById(taskDetailId);
         //校验质检总结是否修改
-        if(!taskDetailEntity.getAiQcComment().equals(qcComment)){
+        if (!Objects.equals(taskDetailEntity.getAiQcComment(), qcComment)) {
             return true;
         }
         for (TaskDetailResultDTO taskDetailResultDTO : taskDetailResultDTOList) {
