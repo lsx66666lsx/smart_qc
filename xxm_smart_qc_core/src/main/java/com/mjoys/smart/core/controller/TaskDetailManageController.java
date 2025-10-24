@@ -31,6 +31,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
@@ -103,7 +104,7 @@ public class TaskDetailManageController {
                 return ResponseEntity.ok().body(MessageBeanT.noData());
             }
             if(taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)){
-                recordFilePath = "/sound" + recordFilePath;
+                recordFilePath = File.separator + "sound" + recordFilePath;
             }
 
             // 统一处理为文件流返回
