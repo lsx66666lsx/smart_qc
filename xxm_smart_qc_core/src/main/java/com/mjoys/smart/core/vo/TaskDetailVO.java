@@ -70,7 +70,7 @@ public class TaskDetailVO {
     private String aiQcComment;
 
     /**
-     * AI质检总结
+     * 人工质检总结
      */
     private String crmQcComment;
 
