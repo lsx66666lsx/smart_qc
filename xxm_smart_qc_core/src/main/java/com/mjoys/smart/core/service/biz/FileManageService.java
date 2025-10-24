@@ -123,7 +123,7 @@ public class FileManageService {
                 }
 
                 log.info("音频文件分片上传成功: identifier={}, chunkNumber={}", identifier, chunkNumber);
-                return new MessageBeanT(CodeEnum.SUCCESS.getCode(), "音频文件分片上传成功", chunkNumber);
+                return new MessageBeanT(CodeEnum.SUCCESS.getCode(), "音频文件分片上传成功");
 
             } catch (Exception e) {
                 log.error("音频文件分片上传失败", e);
