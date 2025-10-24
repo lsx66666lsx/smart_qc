@@ -82,19 +82,13 @@ public class TaskDetailEntity {
     private Integer qcObject;
 
     /**
-     * 质检总结
-     */
-    @TableField(value = "qc_comment")
-    private String qcComment;
-
-    /**
      * AI质检总结
      */
     @TableField(value = "ai_qc_comment")
     private String aiQcComment;
 
     /**
-     * AI质检总结
+     * 人工质检总结
      */
     @TableField(value = "crm_qc_comment")
     private String crmQcComment;

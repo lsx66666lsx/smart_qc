@@ -241,7 +241,15 @@ public class TaskDetailManageController {
             return MessageBeanT.fail("任务详情不存在");
         }
         List<TaskDetailResultVO> taskDetailResultVOList = taskDetailResultManageService.getTaskDetailResult(taskDetailDTO);
-        String summary = taskDetailManageService.getTaskDetailById(taskDetailDTO.getId()).getQcComment();
+        String summary = "";
+        if(taskDetailDTO.getQcType().equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE)){
+            summary = taskDetailManageService.getTaskDetailById(taskDetailDTO.getId()).getAiQcComment();
+        } else if(taskDetailDTO.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)){
+            summary = taskDetailManageService.getTaskDetailById(taskDetailDTO.getId()).getCrmQcComment();
+        }else {
+            log.error("质检类型不支持");
+            return MessageBeanT.fail("质检类型不支持");
+        }
         return MessageBeanT.success(new TaskDetailResultResponse().setTaskDetailResultVOList(taskDetailResultVOList).setSummary(summary));
     }
 

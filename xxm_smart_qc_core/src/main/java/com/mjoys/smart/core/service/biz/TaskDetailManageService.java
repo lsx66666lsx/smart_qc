@@ -255,7 +255,7 @@ public class TaskDetailManageService {
         LambdaUpdateWrapper<TaskDetailEntity> queryWrapper = new LambdaUpdateWrapper<TaskDetailEntity>()
                 .eq(TaskDetailEntity::getId, taskDetailId)
                 .set(TaskDetailEntity::getTriggerQualityRule, triggerQcRules)
-                .set(TaskDetailEntity::getQcComment, qcComment)
+                .set(TaskDetailEntity::getCrmQcComment, qcComment)
                 .set(TaskDetailEntity::getQcCrmStatus, BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_FINISH)
                 .set(TaskDetailEntity::getCrmQcFinishTime, LocalDateTime.now())
                 .set(qcType.equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE), TaskDetailEntity::getIsManualModified,
@@ -270,7 +270,7 @@ public class TaskDetailManageService {
         }
         TaskDetailEntity taskDetailEntity = taskDetailService.getById(taskDetailId);
         //校验质检总结是否修改
-        if(!taskDetailEntity.getQcComment().equals(qcComment)){
+        if(!taskDetailEntity.getAiQcComment().equals(qcComment)){
             return true;
         }
         for (TaskDetailResultDTO taskDetailResultDTO : taskDetailResultDTOList) {
