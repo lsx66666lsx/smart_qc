@@ -32,6 +32,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.File;
+import java.net.HttpURLConnection;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
@@ -85,6 +86,9 @@ public class TaskDetailManageController {
     /**
      * 查询某任务详情的录音文件
      */
+    /**
+     * 查询某任务详情的录音文件
+     */
     @GetMapping("/getRecordFile")
     public ResponseEntity<?> getRecordFile(@RequestParam("id") Long id) {
         try {
@@ -103,32 +107,43 @@ public class TaskDetailManageController {
             if (StringUtils.isBlank(recordFilePath)) {
                 return ResponseEntity.ok().body(MessageBeanT.noData());
             }
-            if(taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)){
-                recordFilePath = File.separator + "sound" + recordFilePath;
-            }
 
-            // 统一处理为文件流返回
-            Path path = Paths.get(recordFilePath);
-            Resource resource = new UrlResource(path.toUri());
+            // 根据质检对象类型处理文件路径
+            if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)) {
+                // AI外呼：拼接/sound前缀
+                recordFilePath = "/sound" + recordFilePath;
+                return taskDetailManageService.downloadAndReturnFile(recordFilePath);
+            } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)) {
+                // 人工外呼：直接使用原路径
+                return taskDetailManageService.downloadAndReturnFile(recordFilePath);
+            } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
+                // 手动上传：使用现有逻辑返回本地文件
+                Path path = Paths.get(recordFilePath);
+                Resource resource = new UrlResource(path.toUri());
 
-            if (resource.exists()) {
-                String filename = path.getFileName().toString();
-                // 使用UTF-8编码文件名，避免中文文件名乱码问题
-                String encodedFilename = java.net.URLEncoder.encode(filename, java.nio.charset.StandardCharsets.UTF_8.toString())
-                        .replaceAll("\\+", "%20");
+                if (resource.exists()) {
+                    String filename = path.getFileName().toString();
+                    // 使用UTF-8编码文件名，避免中文文件名乱码问题
+                    String encodedFilename = java.net.URLEncoder.encode(filename, java.nio.charset.StandardCharsets.UTF_8.toString())
+                            .replaceAll("\\+", "%20");
 
-                return ResponseEntity.ok()
-                        .header(HttpHeaders.CONTENT_TYPE, getAudioContentType(recordFilePath))
-                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFilename)
-                        .body(resource);
+                    return ResponseEntity.ok()
+                            .header(HttpHeaders.CONTENT_TYPE, getAudioContentType(recordFilePath))
+                            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFilename)
+                            .body(resource);
+                } else {
+                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(MessageBeanT.fail("文件不存在"));
+                }
             } else {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(MessageBeanT.fail("文件不存在"));
+                log.error("不支持的质检对象类型");
+                return ResponseEntity.badRequest().body(MessageBeanT.fail("不支持的质检对象类型"));
             }
         } catch (Exception e) {
             log.error("获取录音文件失败", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(MessageBeanT.fail("获取录音文件失败"));
         }
     }
+
 
     public static String getAudioContentType(String filePath) {
         if (filePath.toLowerCase().endsWith(".wav")) {

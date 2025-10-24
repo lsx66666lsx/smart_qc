@@ -1,9 +1,11 @@
 package com.mjoys.smart.core.service.biz;
 
+import cn.hutool.core.io.resource.InputStreamResource;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
+import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
@@ -24,9 +26,16 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
@@ -368,5 +377,48 @@ public class TaskDetailManageService {
         }
 
         return dp[str1.length()][str2.length()];
+    }
+
+    /**
+     * 从远程服务器下载文件并返回给前端
+     */
+    public ResponseEntity<?> downloadAndReturnFile(String filePath) {
+        try {
+            String remoteUrl = "http://192.168.191.63" + filePath;
+            URL url = new URL(remoteUrl);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+
+            if (connection.getResponseCode() == HttpURLConnection.HTTP_OK) {
+                // 获取文件名
+                String filename = Paths.get(filePath).getFileName().toString();
+                String encodedFilename = java.net.URLEncoder.encode(filename, java.nio.charset.StandardCharsets.UTF_8.toString())
+                        .replaceAll("\\+", "%20");
+
+                // 设置响应头并返回文件流
+                HttpHeaders headers = new HttpHeaders();
+                headers.add(HttpHeaders.CONTENT_TYPE, getAudioContentType(filePath));
+                headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFilename);
+
+                InputStreamResource resource = new InputStreamResource(connection.getInputStream());
+                return ResponseEntity.ok()
+                        .headers(headers)
+                        .body(resource);
+            } else {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(MessageBeanT.fail("远程文件不存在"));
+            }
+        } catch (Exception e) {
+            log.error("下载远程文件失败", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(MessageBeanT.fail("下载远程文件失败"));
+        }
+    }
+    public static String getAudioContentType(String filePath) {
+        if (filePath.toLowerCase().endsWith(".wav")) {
+            return "audio/wav";
+        } else if (filePath.toLowerCase().endsWith(".mp3")) {
+            return "audio/mpeg";
+        }
+        // 根据实际支持的音频格式添加更多类型
+        return "未知音频格式";
     }
 }
