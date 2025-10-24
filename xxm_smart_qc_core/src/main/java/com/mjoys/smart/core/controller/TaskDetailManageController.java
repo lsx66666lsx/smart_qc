@@ -20,10 +20,19 @@ import com.mjoys.smart.core.vo.TaskDetailResultResponse;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
+import com.mjoys.smart.utils.FileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 
@@ -76,30 +85,58 @@ public class TaskDetailManageController {
      * 查询某任务详情的录音文件
      */
     @GetMapping("/getRecordFile")
-    public MessageBeanT getRecordFile(@RequestParam("id") Long id) {
+    public ResponseEntity<?> getRecordFile(@RequestParam("id") Long id) {
         try {
             if (id == null) {
                 log.error("任务详情id不能为空");
-                return MessageBeanT.fail("任务详情id不能为空");
+                return ResponseEntity.badRequest().body(MessageBeanT.fail("任务详情id不能为空"));
             }
 
             TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(id);
             if (taskDetail == null) {
                 log.error("任务详情不存在");
-                return MessageBeanT.fail("任务详情不存在");
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(MessageBeanT.fail("任务详情不存在"));
             }
 
             String recordFilePath = taskDetailManageService.getRecordFile(taskDetail);
             if (StringUtils.isBlank(recordFilePath)) {
-                return MessageBeanT.noData();
+                return ResponseEntity.ok().body(MessageBeanT.noData());
             }
-            // 统一返回文件路径
-            return MessageBeanT.success(recordFilePath);
+            if(taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)){
+                recordFilePath = "/sound" + recordFilePath;
+            }
 
+            // 统一处理为文件流返回
+            Path path = Paths.get(recordFilePath);
+            Resource resource = new UrlResource(path.toUri());
+
+            if (resource.exists()) {
+                String filename = path.getFileName().toString();
+                // 使用UTF-8编码文件名，避免中文文件名乱码问题
+                String encodedFilename = java.net.URLEncoder.encode(filename, java.nio.charset.StandardCharsets.UTF_8.toString())
+                        .replaceAll("\\+", "%20");
+
+                return ResponseEntity.ok()
+                        .header(HttpHeaders.CONTENT_TYPE, getAudioContentType(recordFilePath))
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFilename)
+                        .body(resource);
+            } else {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(MessageBeanT.fail("文件不存在"));
+            }
         } catch (Exception e) {
             log.error("获取录音文件失败", e);
-            return MessageBeanT.fail("获取录音文件失败");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(MessageBeanT.fail("获取录音文件失败"));
         }
+    }
+
+    public static String getAudioContentType(String filePath) {
+        if (filePath.toLowerCase().endsWith(".wav")) {
+            return "audio/wav";
+        } else if (filePath.toLowerCase().endsWith(".mp3")) {
+            return "audio/mpeg";
+        }
+        // 根据实际支持的音频格式添加更多类型
+        return "未知音频格式";
     }
 
     /**
