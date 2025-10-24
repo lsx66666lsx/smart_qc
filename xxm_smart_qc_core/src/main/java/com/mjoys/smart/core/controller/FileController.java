@@ -4,6 +4,7 @@ import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.core.service.biz.FileManageService;
 import com.mjoys.smart.utils.FileUtil;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,7 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/file")
 @Slf4j
 public class FileController {
-    @Autowired
+    @Resource
     private FileManageService fileManageService;
     @Autowired
     private FileUtil fileUtil;
@@ -50,8 +51,8 @@ public class FileController {
                 return MessageBeanT.fail("不允许上传的文件格式,请上传zip、mp3、wav格式的文件。");
             }
 
-            // 处理小文件直接上传（当没有分片参数时）
-            if (identifier == null && chunkNumber == -1 && totalChunks == -1) {
+            // 处理小文件直接上传（当没有分片参数或分片参数为默认值时）
+            if (identifier == null || chunkNumber == -1 || totalChunks == -1) {
                 log.info("音频文件直接上传开始，文件大小: {} bytes", file.getSize());
                 return fileManageService.handleDirectUpload(file);
             }

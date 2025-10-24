@@ -95,12 +95,12 @@ public class FileManageService {
                 // 获取项目根路径
                 String rootPath = fileUtil.getProjectRootPath(this);
 
-                // 如果是第一个分片，初始化上传信息
-                if (chunkNumber == 0) {
-                    UploadInfo uploadInfo = new UploadInfo(totalChunks, fileName, totalSize);
+                UploadInfo uploadInfo = UPLOAD_INFO_MAP.get(identifier);
+                if (uploadInfo == null) {
+                    // 如果 UploadInfo 不存在，则创建（替代原先仅 chunkNumber==0 时初始化的逻辑）
+                    uploadInfo = new UploadInfo(totalChunks, fileName, totalSize);
                     UPLOAD_INFO_MAP.put(identifier, uploadInfo);
                 }
-
                 // 保存分片文件的路径地址
                 String chunkDirPath = fileUtil.getChunkDirectoryPath(rootPath, identifier);
                 Path chunkDir = Paths.get(chunkDirPath);
@@ -114,10 +114,7 @@ public class FileManageService {
                 }
 
                 // 记录已上传的分片
-                UploadInfo uploadInfo = UPLOAD_INFO_MAP.get(identifier);
-                if (uploadInfo != null) {
-                    uploadInfo.markChunkAsUploaded(chunkNumber);
-                }
+                uploadInfo.markChunkAsUploaded(chunkNumber);
 
                 // 检查并处理合并逻辑
                 MessageBeanT result = checkAndHandleMerge(identifier, rootPath, fileName, totalChunks, chunkDirPath, uploadInfo);

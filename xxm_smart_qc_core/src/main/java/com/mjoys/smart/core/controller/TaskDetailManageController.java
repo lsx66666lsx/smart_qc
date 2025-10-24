@@ -81,9 +81,7 @@ public class TaskDetailManageController {
         return new MessageBeanT(CodeEnum.SUCCESS.getCode(), "获取任务详情列表成功", taskDetailVO.getRecords(), taskDetailVO.getTotal());
     }
 
-    /**
-     * 查询某任务详情的录音文件
-     */
+
     /**
      * 查询某任务详情的录音文件
      */
