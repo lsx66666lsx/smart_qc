@@ -268,6 +268,10 @@ public class TaskDetailManageController {
             log.error("任务详情不存在");
             return MessageBeanT.fail("任务详情不存在");
         }
+        if(taskDetail.getQcType().equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE) && !taskDetail.getQcAiStatus().equals(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)){
+            log.error("任务详情AI质检未完成，请在完成AI质检后重试");
+            return MessageBeanT.fail("任务详情AI质检未完成，请在完成AI质检后重试");
+        }
 
         log.info("{}保存任务详情{}的人工审核结果","admin", taskDetailId);
         if(!taskDetailResultManageService.saveBatchTaskDetailManualResult(taskDetailResultRequest)){
