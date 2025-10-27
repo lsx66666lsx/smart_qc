@@ -66,7 +66,7 @@ public class TaskDetailManageService {
     @Resource
     private TaskService taskService;
 
-    @Value("${service.address}")
+    @Value("${spring.data.redis.host}")
     private String serviceAddress;
 
     public Page<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
