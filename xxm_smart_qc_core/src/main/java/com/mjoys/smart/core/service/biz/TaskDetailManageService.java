@@ -408,7 +408,8 @@ public class TaskDetailManageService {
                         .headers(headers)
                         .body(resource);
             } else {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(MessageBeanT.fail("远程文件不存在"));
+                return ResponseEntity.ok()
+                        .body(MessageBeanT.fail("文件暂时不可用，请稍后再试"));
             }
         } catch (Exception e) {
             log.error("下载远程文件失败", e);
