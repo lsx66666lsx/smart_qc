@@ -1,6 +1,7 @@
 package com.mjoys.smart.core.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -14,7 +15,7 @@ public class RuleDTO {
     /**
      * 模型id
      */
-    @NotBlank(message = "模型id不能为空")
+    @NotNull(message = "modelId不能为空")
     private Integer modelId;
 
     /**
