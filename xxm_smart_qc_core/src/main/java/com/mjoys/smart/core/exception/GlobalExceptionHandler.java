@@ -37,7 +37,8 @@ public class GlobalExceptionHandler {
         log.warn("参数校验异常: {}", e.getMessage(), e);
         Map<String, String> errors = e.getBindingResult().getFieldErrors().stream()
                 .collect(Collectors.toMap(FieldError::getField, FieldError::getDefaultMessage, (v1, v2) -> v1));
-        return MessageBeanT.fail(400, errors.get("ruleName"));
+        String field = e.getBindingResult().getFieldErrors().get(0).getField();
+        return MessageBeanT.fail(400, errors.get(field));
     }
 
     // 3. 处理资源不存在异常
