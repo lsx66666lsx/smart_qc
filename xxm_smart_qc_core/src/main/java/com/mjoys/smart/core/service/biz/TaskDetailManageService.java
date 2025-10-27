@@ -39,6 +39,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.net.HttpURLConnection;
+import java.net.InetAddress;
 import java.net.URL;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
@@ -394,7 +395,10 @@ public class TaskDetailManageService {
      */
     public ResponseEntity<?> downloadAndReturnFile(String filePath) {
         try {
-            String remoteUrl = "http://" + serviceAddress + filePath;
+            InetAddress inetAddress = InetAddress.getByName(serviceAddress);
+            // 获取解析后的IP地址
+            String resolvedHost = inetAddress.getHostAddress();
+            String remoteUrl = "http://" + resolvedHost + filePath;
             URL url = new URL(remoteUrl);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("GET");
