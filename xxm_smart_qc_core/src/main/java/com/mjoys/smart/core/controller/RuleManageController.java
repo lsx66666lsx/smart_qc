@@ -27,7 +27,7 @@ public class RuleManageController {
      * @param ruleDTO
      */
     @PostMapping("/addRule")
-    public MessageBeanT addRule(@RequestBody RuleDTO ruleDTO){
+    public MessageBeanT addRule(@Valid @RequestBody RuleDTO ruleDTO){
         //校验规则编号是否唯一
         boolean isCodeExist = ruleManageService.isRuleCodeExist(ruleDTO);
         if(isCodeExist){
