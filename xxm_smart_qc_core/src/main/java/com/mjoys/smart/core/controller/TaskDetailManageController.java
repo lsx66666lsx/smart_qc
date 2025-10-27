@@ -112,6 +112,7 @@ public class TaskDetailManageController {
                 return taskDetailManageService.downloadAndReturnFile(recordFilePath);
             } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)) {
                 // 人工外呼：直接使用原路径
+                recordFilePath = File.separator + recordFilePath;
                 return taskDetailManageService.downloadAndReturnFile(recordFilePath);
             } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
                 // 手动上传：使用现有逻辑返回本地文件
