@@ -27,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -64,6 +65,9 @@ public class TaskDetailManageService {
     private ModelManageService modelManageService;
     @Resource
     private TaskService taskService;
+
+    @Value("${service.address}")
+    private String serviceAddress;
 
     public Page<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
         Page<TaskDetailVO> taskDetailVO = taskDetailService.getTaskDetailList(taskDetailDTO);
@@ -390,10 +394,7 @@ public class TaskDetailManageService {
      */
     public ResponseEntity<?> downloadAndReturnFile(String filePath) {
         try {
-            ServletRequestAttributes requestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            HttpServletRequest request = requestAttributes.getRequest();
-            String localAddr = request.getLocalAddr();
-            String remoteUrl = "http://" + localAddr + filePath;
+            String remoteUrl = "http://" + serviceAddress + filePath;
             URL url = new URL(remoteUrl);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("GET");
