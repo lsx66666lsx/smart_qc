@@ -105,7 +105,7 @@ public class RuleManageService{
                 .set(RuleEntity::getRuleCode, ruleDTO.getRuleCode())
                 .set(RuleEntity::getRuleName, ruleDTO.getRuleName())
                 .set(RuleEntity::getRuleDesc, ruleDTO.getRuleDesc())
-                .set(!ruleDTO.getRuleTags().isBlank(),RuleEntity::getRuleTags, ruleDTO.getRuleTags())
+                .set(RuleEntity::getRuleTags, ruleDTO.getRuleTags())
                 //TODO ：获取当前用户信息
                 .set(RuleEntity::getUpdateBy, "admin")
                 .set(RuleEntity::getUpdateTime, LocalDateTime.now());
