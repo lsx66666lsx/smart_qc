@@ -31,6 +31,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
@@ -107,7 +108,7 @@ public class TaskDetailManageController {
             // 根据质检对象类型处理文件路径
             if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)) {
                 // AI外呼：拼接/sound前缀
-                recordFilePath = "/sound" + recordFilePath;
+                recordFilePath = File.separator +  "sound" + File.separator + recordFilePath;
                 return taskDetailManageService.downloadAndReturnFile(recordFilePath);
             } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)) {
                 // 人工外呼：直接使用原路径
