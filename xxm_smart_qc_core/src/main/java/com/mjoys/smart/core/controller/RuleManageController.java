@@ -7,6 +7,7 @@ import com.mjoys.smart.core.dto.RuleDTO;
 import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.RuleManageService;
 import com.mjoys.smart.core.vo.RuleVO;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -75,7 +76,7 @@ public class RuleManageController {
      * @param ruleDTO
      */
     @PostMapping("/updateRule")
-    public MessageBeanT updateRule(@RequestBody RuleDTO ruleDTO){
+    public MessageBeanT updateRule(@Valid @RequestBody RuleDTO ruleDTO){
         if(ruleDTO.getId() == null){
             log.error("规则id不能为空");
             return MessageBeanT.fail("规则id不能为空");

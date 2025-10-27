@@ -75,8 +75,6 @@ jasypt:
     # 使用SM4加密器
     bean: sm4EncryptorEnhanced
 
-service:
-  address: mysql.mjoys
 
 # SM4加密器配置
 sm4:
