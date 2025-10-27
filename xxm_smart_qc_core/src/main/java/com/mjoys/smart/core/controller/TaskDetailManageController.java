@@ -105,16 +105,17 @@ public class TaskDetailManageController {
             if (StringUtils.isBlank(recordFilePath)) {
                 return ResponseEntity.ok().body(MessageBeanT.noData());
             }
-
+            //获取服务器IP地址
+            String serverName = request.getServerName();
             // 根据质检对象类型处理文件路径
             if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)) {
                 // AI外呼：拼接/sound前缀
                 recordFilePath = File.separator +  "sound" + File.separator + recordFilePath;
-                return taskDetailManageService.downloadAndReturnFile(recordFilePath);
+                return taskDetailManageService.downloadAndReturnFile(recordFilePath,serverName);
             } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)) {
                 // 人工外呼：直接使用原路径
                 recordFilePath = File.separator + recordFilePath;
-                return taskDetailManageService.downloadAndReturnFile(recordFilePath);
+                return taskDetailManageService.downloadAndReturnFile(recordFilePath,serverName);
             } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
                 // 手动上传：使用现有逻辑返回本地文件
                 Path path = Paths.get(recordFilePath);

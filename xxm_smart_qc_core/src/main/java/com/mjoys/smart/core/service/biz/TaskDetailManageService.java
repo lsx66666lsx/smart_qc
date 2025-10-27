@@ -67,8 +67,6 @@ public class TaskDetailManageService {
     @Resource
     private TaskService taskService;
 
-    @Value("${spring.data.redis.host}")
-    private String serviceAddress;
 
     public Page<TaskDetailVO> getTaskDetailList(TaskDetailDTO taskDetailDTO) {
         Page<TaskDetailVO> taskDetailVO = taskDetailService.getTaskDetailList(taskDetailDTO);
@@ -393,12 +391,9 @@ public class TaskDetailManageService {
     /**
      * 从远程服务器下载文件并返回给前端
      */
-    public ResponseEntity<?> downloadAndReturnFile(String filePath) {
+    public ResponseEntity<?> downloadAndReturnFile(String filePath, String serviceAddress) {
         try {
-            InetAddress inetAddress = InetAddress.getByName(serviceAddress);
-            // 获取解析后的IP地址
-            String resolvedHost = inetAddress.getHostAddress();
-            String remoteUrl = "http://" + resolvedHost + filePath;
+            String remoteUrl = "http://" + serviceAddress + filePath;
             URL url = new URL(remoteUrl);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("GET");
