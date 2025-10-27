@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -44,17 +45,32 @@ public class TaskDetailServiceImpl extends ServiceImpl<TaskDetailMapper, TaskDet
                 .like(StringUtils.isNotBlank(taskDetailDTO.getCustReceiver()), TaskDetailEntity::getCustReceiver, taskDetailDTO.getCustReceiver())
                 .eq(taskDetailDTO.getQcAiStatus() != null, TaskDetailEntity::getQcAiStatus, taskDetailDTO.getQcAiStatus())
                 .eq(taskDetailDTO.getQcCrmStatus() != null, TaskDetailEntity::getQcCrmStatus, taskDetailDTO.getQcCrmStatus())
-                .eq(taskDetailDTO.getIsManualModified() != null, TaskDetailEntity::getIsManualModified, taskDetailDTO.getIsManualModified())
-                .like(StringUtils.isNotBlank(taskDetailDTO.getTriggerQualityRule()), TaskDetailEntity::getTriggerQualityRule, taskDetailDTO.getTriggerQualityRule());
+                .eq(taskDetailDTO.getIsManualModified() != null, TaskDetailEntity::getIsManualModified, taskDetailDTO.getIsManualModified());
         page = page(page, queryWrapper);
-        List<TaskDetailEntity> records = page.getRecords();
-        if(records.isEmpty()){
-            return new Page<>();
-        }
         Page<TaskDetailVO> pageVO = new Page<>();
-        pageVO.setRecords(BeanUtil.copyToList(records, TaskDetailVO.class));
+        if(StringUtils.isNotBlank(taskDetailDTO.getTriggerQualityRule())){
+            List<String> requiredRules = Arrays.asList(taskDetailDTO.getTriggerQualityRule().split("[,]"));
+            List<TaskDetailEntity> filteredRecords = page.getRecords().stream()
+                    .filter(entity -> containsAllRules(entity.getTriggerQualityRule(), requiredRules))
+                    .collect(Collectors.toList());
+            if(filteredRecords.isEmpty()){
+                return pageVO;
+            }
+            pageVO.setRecords(BeanUtil.copyToList(filteredRecords, TaskDetailVO.class));
+            pageVO.setTotal(filteredRecords.size());
+            return pageVO;
+        }
+        pageVO.setRecords(BeanUtil.copyToList(page.getRecords(), TaskDetailVO.class));
         pageVO.setTotal(page.getTotal());
         return pageVO;
+    }
+
+    private boolean containsAllRules(String triggerQualityRule, List<String> requiredRules) {
+        if (StringUtils.isBlank(triggerQualityRule) || requiredRules.isEmpty()) {
+            return false;
+        }
+        Set<String> existingRules = new HashSet<>(Arrays.asList(triggerQualityRule.split("[,]")));
+        return existingRules.containsAll(requiredRules);
     }
 
 

@@ -318,7 +318,7 @@ public class TaskDetailManageService {
                             isSimilarContent(callRecord.getCallContent(), result.getExcRecord(), 0.9))
                     .forEach(callRecord -> {
                         callRecord.setRuleCode(callRecord.getRuleCode() != null ?
-                                callRecord.getRuleCode() + "、" + result.getRuleCode() : result.getRuleCode());
+                                callRecord.getRuleCode() + "," + result.getRuleCode() : result.getRuleCode());
                         callRecord.setComment(result.getComment());
                     });
         }
@@ -418,8 +418,8 @@ public class TaskDetailManageService {
                         .body(MessageBeanT.fail("文件暂时不可用，请稍后再试"));
             }
         } catch (Exception e) {
-            log.error("下载远程文件失败", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(MessageBeanT.fail("下载远程文件失败"));
+            log.error("获取录音文件失败", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(MessageBeanT.fail("获取录音文件失败"));
         }
     }
 }
