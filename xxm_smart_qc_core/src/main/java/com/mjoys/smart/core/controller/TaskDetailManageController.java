@@ -21,6 +21,7 @@ import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.utils.FileUtil;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -87,7 +88,7 @@ public class TaskDetailManageController {
      * 查询某任务详情的录音文件
      */
     @GetMapping("/getRecordFile")
-    public ResponseEntity<?> getRecordFile(@RequestParam("id") Long id) {
+    public ResponseEntity<?> getRecordFile(@RequestParam("id") Long id, HttpServletRequest request) {
         try {
             if (id == null) {
                 log.error("任务详情id不能为空");
