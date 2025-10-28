@@ -422,4 +422,31 @@ public class TaskDetailManageService {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(MessageBeanT.fail("获取录音文件失败"));
         }
     }
+    /**
+     * 提取目标字符串后面的路径部分
+     * @param originalPath 原始路径
+     * @param target 目标分隔字符串（如"/xxm-smart-qc"）
+     * @return 目标字符串后面的路径，若未找到目标则返回null
+     */
+    public String extractAfterTarget(String originalPath, String target) {
+        if (originalPath == null || target == null) {
+            return null;
+        }
+
+        // 查找目标字符串在原始路径中的位置
+        int targetIndex = originalPath.indexOf(target);
+        if (targetIndex == -1) {
+            return null; // 未找到目标
+        }
+
+        // 计算目标字符串后面的起始索引（目标长度 + 目标起始位置）
+        int startIndex = targetIndex + target.length();
+
+        // 截取从起始索引到末尾的字符串（若起始索引超过路径长度，返回空串）
+        if (startIndex >= originalPath.length()) {
+            return "";
+        }
+
+        return originalPath.substring(startIndex);
+    }
 }
