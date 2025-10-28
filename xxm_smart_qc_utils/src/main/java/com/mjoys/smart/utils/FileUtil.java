@@ -95,7 +95,14 @@ public class FileUtil {
             Enumeration<? extends ZipEntry> entries = zip.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
-                String filePath = destDirectory + File.separator + entry.getName();
+                UUID uuid = UUID.randomUUID();
+                String _uuid = uuid.toString();
+                // 获取原始文件名
+                String originalFileName = getOriginalFileName(entry.getName());
+                //获取文件扩展名
+                String fileExtension = getFileExtension(originalFileName);
+                String targetFileName = _uuid + "." +fileExtension ;
+                String filePath = destDirectory + File.separator + targetFileName;
 
                 if (entry.isDirectory()) {
                     new File(filePath).mkdirs();
@@ -106,7 +113,6 @@ public class FileUtil {
                         parent.mkdirs();
                     }
                     // 判断文件扩展名
-                    String fileExtension = this.getFileExtension(entry.getName());
                     if (!this.isAllowedFileExtension(fileExtension)) {
                         continue;
                     }
