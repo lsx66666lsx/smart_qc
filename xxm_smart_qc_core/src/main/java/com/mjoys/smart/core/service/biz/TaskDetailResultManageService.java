@@ -15,6 +15,7 @@ import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.service.db.TaskService;
+import com.mjoys.smart.core.vo.CallRecordVO;
 import com.mjoys.smart.core.vo.RuleVO;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.entity.QualityCheckResponse;
@@ -284,5 +285,23 @@ public class TaskDetailResultManageService {
                     .setCreatedBy("AI");
             return taskDetailResultEntity;
         }).toList();
+    }
+    public List<TaskDetailResultVO> getRobotResult(List<CallRecordVO> callRecords,List<TaskDetailResultVO> taskDetailResultVOList) {
+        List<String> manualContent = callRecords.stream()
+                .filter(callRecordVO -> callRecordVO.getRobot() == false)
+                .map(callRecordVO -> callRecordVO.getCallContent().replaceAll("\\s+", ""))
+                .collect(Collectors.toList());
+        List<TaskDetailResultVO> collect = taskDetailResultVOList.stream()
+                .filter(taskDetailResultVO -> {
+                    for (String manual : manualContent){
+                        if (StringUtils.equals(taskDetailResultVO.getExcRecord(), manual)){
+                            return false;
+                        }
+                    }
+                    return true;
+                })
+                .collect(Collectors.toList());
+        return collect;
+
     }
 }
