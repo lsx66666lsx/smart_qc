@@ -6,7 +6,6 @@ import com.mjoys.smart.core.service.biz.FileManageService;
 import com.mjoys.smart.utils.FileUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -19,8 +18,6 @@ import org.springframework.web.multipart.MultipartFile;
 public class FileController {
     @Resource
     private FileManageService fileManageService;
-    @Autowired
-    private FileUtil fileUtil;
 
     /**
      * 统一文件上传接口（针对音频文件优化，后端校验文件大小）
@@ -46,8 +43,8 @@ public class FileController {
             }
 
             // 校验文件扩展名
-            String fileExtension = fileName != null ? fileUtil.getFileExtension1(fileName) :fileUtil.getFileExtension1(file.getOriginalFilename());
-            if (!fileUtil.isAllowedFileExtension(fileExtension)) {
+            String fileExtension = fileName != null ? FileUtil.getFileExtension1(fileName) : FileUtil.getFileExtension1(file.getOriginalFilename());
+            if (!FileUtil.isAllowedFileExtension(fileExtension)) {
                 return MessageBeanT.fail("不允许上传的文件格式,请上传zip、mp3、wav格式的文件。");
             }
 

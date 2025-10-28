@@ -92,8 +92,7 @@ public class TaskManageService {
 
     @Resource
     private RecordAnalyService recordAnalyService;
-    @Resource
-    private FileUtil fileUtil;
+
 
     public List<TaskEntity> getTaskInfo(TaskDTO taskDTO) {
         List<TaskEntity> taskEntityList=taskService.getTaskInfo(taskDTO);
@@ -357,9 +356,9 @@ public class TaskManageService {
                 .setCreatedBy("admin");
         taskService.save(taskEntity);
         //拼接目标目录，并进行存储，存储完成后删除临时目录对应的文件
-        String rootPath = fileUtil.getProjectRootPath(this);
+        String rootPath = FileUtil.getProjectRootPath(this);
         String sourcePatch=rootPath+File.separator+"file"+File.separator+"upload"+File.separator+taskEntity.getId();
-        List<String> sourceFilePathList = fileUtil.temporaryFile(filePathList, sourcePatch);
+        List<String> sourceFilePathList = FileUtil.temporaryFile(filePathList, sourcePatch);
         if (sourceFilePathList.size()==0){
             throw new BusinessException("上传文件列表为空，无法创建任务");
         }

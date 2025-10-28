@@ -22,8 +22,6 @@ import java.nio.file.StandardCopyOption;
 @Slf4j
 @Service
 public class FileManageService {
-    @Autowired
-    FileUtil fileUtil;
 
     private static final java.util.concurrent.ConcurrentHashMap<String, UploadInfo> UPLOAD_INFO_MAP = new java.util.concurrent.ConcurrentHashMap<>();
     @Value("${record.file.temporaryPath}")
@@ -45,7 +43,7 @@ public class FileManageService {
 
         try {
             // 获取项目根路径并拼接上传目录
-            String rootPath = fileUtil.getProjectRootPath(this);
+            String rootPath = FileUtil.getProjectRootPath(this);
             String uploadDirPath = rootPath + temporaryPath;
             Path uploadDir = Paths.get(uploadDirPath);
             if (!Files.exists(uploadDir)) {
@@ -95,7 +93,7 @@ public class FileManageService {
         synchronized (identifier.intern()) {
             try {
                 // 获取项目根路径
-                String rootPath = fileUtil.getProjectRootPath(this);
+                String rootPath = FileUtil.getProjectRootPath(this);
 
                 UploadInfo uploadInfo = UPLOAD_INFO_MAP.get(identifier);
                 if (uploadInfo == null) {
@@ -104,7 +102,7 @@ public class FileManageService {
                     UPLOAD_INFO_MAP.put(identifier, uploadInfo);
                 }
                 // 保存分片文件的路径地址
-                String chunkDirPath = fileUtil.getChunkDirectoryPath(rootPath, identifier);
+                String chunkDirPath = FileUtil.getChunkDirectoryPath(rootPath, identifier);
                 Path chunkDir = Paths.get(chunkDirPath);
                 if (!Files.exists(chunkDir)) {
                     Files.createDirectories(chunkDir);
@@ -150,10 +148,10 @@ public class FileManageService {
             uploadInfo.setMerged(true);
             try {
                 // 合并所有分片
-                String finalFilePath = fileUtil.mergeChunks(rootPath, identifier, fileName, totalChunks);
+                String finalFilePath = FileUtil.mergeChunks(rootPath, identifier, fileName, totalChunks);
 
                 // 清理临时数据
-                fileUtil.cleanupUpload(chunkDirPath);
+                FileUtil.cleanupUpload(chunkDirPath);
                 // 清除上传信息
                 UPLOAD_INFO_MAP.remove(identifier);
 

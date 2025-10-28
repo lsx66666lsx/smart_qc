@@ -58,8 +58,6 @@ public class TaskDetailManageController {
     private TaskDetailResultManageService taskDetailResultManageService;
     @Autowired
     private TaskManageService taskManageService;
-    @Autowired
-    private FileUtil fileUtil;
 
     @Value("${record.file.uploadPath}")
     private String uploadPath;
@@ -149,7 +147,7 @@ public class TaskDetailManageController {
             log.error("文件路径为空");
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(MessageBeanT.fail("文件路径为空"));
         }
-        filepath=fileUtil.getProjectRootPath(this)+uploadPath+filepath;
+        filepath= FileUtil.getProjectRootPath(this)+uploadPath+filepath;
         // 手动上传：使用现有逻辑返回本地文件
         Path path = Paths.get(filepath);
         Resource resource = new UrlResource(path.toUri());

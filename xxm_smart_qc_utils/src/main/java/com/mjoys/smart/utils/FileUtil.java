@@ -23,10 +23,10 @@ public class FileUtil {
     private static final List<String> allowedExtensions = Arrays.asList("mp3", "wav");
 
     @Value("${record.file.temporaryPath}")
-    private String temporaryPath;
+    private static String temporaryPath;
 
     //将临时文件存放到目标目录中，对zip文件进行解压
-    public List<String> temporaryFile(List<String> filePathList, String sourceFilePath){
+    public static List<String> temporaryFile(List<String> filePathList, String sourceFilePath){
         List<String> resultFilePaths = new ArrayList<>();
 
         // 创建目标目录
@@ -71,7 +71,7 @@ public class FileUtil {
      * @param fileName 带时间戳的文件名
      * @return 原始文件名
      */
-    private String getOriginalFileName(String fileName) {
+    private static String getOriginalFileName(String fileName) {
         int underscoreIndex = fileName.indexOf("_");
         if (underscoreIndex != -1) {
             return fileName.substring(underscoreIndex + 1);
@@ -85,7 +85,7 @@ public class FileUtil {
      * @param destDirectory 目标目录
      * @return 解压后的文件路径列表
      */
-    private List<String> unzipFile(String zipFilePath, String destDirectory) {
+    private static List<String> unzipFile(String zipFilePath, String destDirectory) {
         List<String> unzippedFiles = new ArrayList<>();
         File zipFile = new File(zipFilePath);
 
@@ -117,7 +117,7 @@ public class FileUtil {
                         parent.mkdirs();
                     }
                     // 判断文件扩展名
-                    if (!this.isAllowedFileExtension(fileExtension)) {
+                    if (!isAllowedFileExtension(fileExtension)) {
                         continue;
                     }
                     // 解压文件
@@ -145,7 +145,7 @@ public class FileUtil {
      * @param filePath
      * @throws IOException
      */
-    private void extractFile(ZipInputStream zipIn, String filePath) throws IOException {
+    private static void extractFile(ZipInputStream zipIn, String filePath) throws IOException {
         // 创建父目录（如果需要）
         File file = new File(filePath);
         File parentDir = file.getParentFile();
@@ -168,7 +168,7 @@ public class FileUtil {
      * @param destFile 目标文件
      * @throws IOException
      */
-    private void copyFile(File sourceFile, File destFile) throws IOException {
+    private static void copyFile(File sourceFile, File destFile) throws IOException {
         try (InputStream in = new FileInputStream(sourceFile);
              OutputStream out = new FileOutputStream(destFile)) {
             byte[] buffer = new byte[BUFFER_SIZE];
@@ -179,7 +179,7 @@ public class FileUtil {
         }
     }
 
-    public String getProjectRootPath(Object obj) {
+    public static String getProjectRootPath(Object obj) {
         ApplicationHome applicationHome = new ApplicationHome(obj.getClass());
         return applicationHome.getSource().getParentFile().getParent();
     }
@@ -189,7 +189,7 @@ public class FileUtil {
      * @param fileName 文件名
      * @return 文件扩展名
      */
-    private String getFileExtension(String fileName) {
+    private static String getFileExtension(String fileName) {
         if (fileName == null || fileName.lastIndexOf(".") == -1) {
             return "";
         }
@@ -204,7 +204,7 @@ public class FileUtil {
      * @return 合并后的文件路径
      * @throws IOException
      */
-    public String mergeChunks(String rootPath, String identifier, String fileName, int totalChunks) throws IOException {
+    public static String mergeChunks(String rootPath, String identifier, String fileName, int totalChunks) throws IOException {
         // 创建目标目录
         String targetDirPath = rootPath + File.separator + "file" + File.separator + "temporary";
         Path targetDir = Paths.get(targetDirPath);
@@ -237,7 +237,7 @@ public class FileUtil {
      * @param chunkDirPath 项目根路径
      * @throws IOException
      */
-    public void cleanupUpload(String chunkDirPath) throws IOException {
+    public static void cleanupUpload(String chunkDirPath) throws IOException {
         // 删除分片目录
         Path chunkDir = Paths.get(chunkDirPath);
         if (Files.exists(chunkDir)) {
@@ -259,7 +259,7 @@ public class FileUtil {
      * @param identifier 文件标识符
      * @return 分片存储目录路径
      */
-    public String getChunkDirectoryPath(String rootPath, String identifier) {
+    public static String getChunkDirectoryPath(String rootPath, String identifier) {
         return rootPath + temporaryPath + File.separator + "chunks" + identifier;
     }
 
@@ -268,7 +268,7 @@ public class FileUtil {
      * @param fileName
      * @return
      */
-    public String getFileExtension1(String fileName) {
+    public static String getFileExtension1(String fileName) {
         if (fileName == null || !fileName.contains(".")) {
             return "";
         }
@@ -280,7 +280,7 @@ public class FileUtil {
      * @param fileExtension
      * @return
      */
-    public boolean isAllowedFileExtension(String fileExtension) {
+    public static boolean isAllowedFileExtension(String fileExtension) {
         for (String allowedFileExtension : BusinessConstants.FileUploadConstants.ALLOWED_FILE_EXTENSIONS) {
             if (allowedFileExtension.equals(fileExtension)) {
                 return true;
