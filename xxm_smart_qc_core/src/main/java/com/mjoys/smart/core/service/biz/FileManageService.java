@@ -7,6 +7,7 @@ import com.mjoys.smart.core.dto.request.UploadInfo;
 import com.mjoys.smart.utils.FileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,7 +26,8 @@ public class FileManageService {
     FileUtil fileUtil;
 
     private static final java.util.concurrent.ConcurrentHashMap<String, UploadInfo> UPLOAD_INFO_MAP = new java.util.concurrent.ConcurrentHashMap<>();
-
+    @Value("${record.file.temporaryPath}")
+    private int temporaryPath;
     /**
      * 处理小文件直接上传（后端校验文件大小）
      * @param file 文件
@@ -44,7 +46,7 @@ public class FileManageService {
         try {
             // 获取项目根路径并拼接上传目录
             String rootPath = fileUtil.getProjectRootPath(this);
-            String uploadDirPath = rootPath + File.separator + "file" + File.separator + "temporary";
+            String uploadDirPath = rootPath + temporaryPath;
             Path uploadDir = Paths.get(uploadDirPath);
             if (!Files.exists(uploadDir)) {
                 Files.createDirectories(uploadDir);

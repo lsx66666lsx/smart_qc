@@ -71,6 +71,10 @@ asr:
 assess_control:
   token_enabled: false
 
+record:
+  file:
+    temporaryPath: /file/temporary
+    uploadPath: /file/upload
 
 jasypt:
   encryptor:

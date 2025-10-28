@@ -25,6 +25,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
@@ -61,6 +62,9 @@ public class TaskDetailManageController {
     @Autowired
     private FileUtil fileUtil;
 
+    @Value("${record.file.uploadPath}")
+    private String uploadPath;
+
     /**
      * 分页查询任务详情列表
      * @param taskDetailDTO
@@ -93,7 +97,10 @@ public class TaskDetailManageController {
      */
     @GetMapping("/getRecordFilePath")
     public MessageBeanT getRecordFilePath(@RequestParam("id") Long id) {
-        String target = "/xxm-smart-qc/file/upload";
+        //清除的字段目录
+        String target = "/xxm-smart-qc"+uploadPath;
+        //获取手动上传录音文件的接口路径
+        String interfacePath = "/xxm_smart_qc/taskDetailManage/getRecordFileByUpload";
         try {
             if (id == null) {
                 log.error("任务详情id不能为空");
@@ -121,7 +128,7 @@ public class TaskDetailManageController {
                 return MessageBeanT.success(recordFilePath);
             } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
                 String result = taskDetailManageService.extractAfterTarget(recordFilePath, target);
-                result="/xxm_smart_qc/taskDetailManage/getRecordFileByUpload"+"?"+"filepath"+"="+result;
+                result=interfacePath+"?"+"filepath"+"="+result;
                 return MessageBeanT.success(result);
             } else {
                 log.error("不支持的质检对象类型");
@@ -143,7 +150,7 @@ public class TaskDetailManageController {
             log.error("文件路径为空");
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(MessageBeanT.fail("文件路径为空"));
         }
-        filepath=fileUtil.getProjectRootPath(this)+"/file/upload"+filepath;
+        filepath=fileUtil.getProjectRootPath(this)+uploadPath+filepath;
         // 手动上传：使用现有逻辑返回本地文件
         Path path = Paths.get(filepath);
         Resource resource = new UrlResource(path.toUri());

@@ -2,6 +2,7 @@ package com.mjoys.smart.utils;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.system.ApplicationHome;
 import org.springframework.stereotype.Component;
 
@@ -20,6 +21,9 @@ public class FileUtil {
     private static final int BUFFER_SIZE = 4096;
 
     private static final List<String> allowedExtensions = Arrays.asList("mp3", "wav");
+
+    @Value("${record.file.temporaryPath}")
+    private int temporaryPath;
 
     //将临时文件存放到目标目录中，对zip文件进行解压
     public List<String> temporaryFile(List<String> filePathList, String sourceFilePath){
@@ -256,7 +260,7 @@ public class FileUtil {
      * @return 分片存储目录路径
      */
     public String getChunkDirectoryPath(String rootPath, String identifier) {
-        return rootPath + File.separator + "file" + File.separator + "temporary" + File.separator + "chunks" + identifier;
+        return rootPath + temporaryPath + File.separator + "chunks" + identifier;
     }
 
     /**
