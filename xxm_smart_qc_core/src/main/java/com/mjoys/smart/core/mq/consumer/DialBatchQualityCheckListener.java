@@ -9,14 +9,13 @@ import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.entity.QualityCheckResponse;
 import com.mjoys.smart.core.service.biz.AsyncDifyBatchService;
-import com.mjoys.smart.utils.StringCompressUtils;
+import com.mjoys.smart.utils.StringUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
 import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.springframework.stereotype.Component;
 
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -42,7 +41,7 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
     private TaskManageService taskManageService;
     @Override
     public void onMessage(String message) {
-        String unCompress = StringCompressUtils.uncompress(message);
+        String unCompress = StringUtils.uncompress(message);
         //质检任务中的所有任务详情
         log.info("DialBatchQualityCheckListener接收到质检数据 ");
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = JSON.parseArray(unCompress, DialBatchQualityCheckRequest.class);

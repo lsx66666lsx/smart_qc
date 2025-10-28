@@ -13,7 +13,7 @@ import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.entity.AsrRecordAnalyResponse;
 import com.mjoys.smart.entity.DialContentVo;
-import com.mjoys.smart.utils.StringCompressUtils;
+import com.mjoys.smart.utils.StringUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
@@ -93,7 +93,7 @@ public class RecordBatchAnalyListener implements RocketMQListener<String> {
                     try {
                         rocketMQTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
                                 MessageBuilder
-                                        .withPayload(StringCompressUtils.compress(JSON.toJSONString(checkRequests)))
+                                        .withPayload(StringUtils.compress(JSON.toJSONString(checkRequests)))
                                         .build()
                         );
                     } catch (Exception e) {

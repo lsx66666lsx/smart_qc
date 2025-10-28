@@ -9,7 +9,7 @@ import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.*;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
-import com.mjoys.smart.utils.StringCompressUtils;
+import com.mjoys.smart.utils.StringUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
@@ -66,7 +66,7 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
         try {
             rocketMQTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
                     MessageBuilder
-                            .withPayload(StringCompressUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests)))
+                            .withPayload(StringUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests)))
                             .build()
             );
         } catch (Exception e) {

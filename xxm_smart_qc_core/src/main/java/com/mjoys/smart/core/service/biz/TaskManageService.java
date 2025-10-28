@@ -25,10 +25,9 @@ import com.mjoys.smart.entity.DialResultVo;
 import com.mjoys.smart.entity.UacUserSmartVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.utils.FileUtil;
-import com.mjoys.smart.utils.StringCompressUtils;
+import com.mjoys.smart.utils.StringUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.rocketmq.client.producer.SendCallback;
 import org.apache.rocketmq.client.producer.SendResult;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
@@ -185,8 +184,8 @@ public class TaskManageService {
         //根据DTO中的非空字段动态构造查询条件
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
                 .like(taskDTO.getId() != null, TaskEntity::getId, taskDTO.getId())
-                .like(StringUtils.isNotBlank(taskDTO.getTaskDes()), TaskEntity::getTaskDes, taskDTO.getTaskDes())
-                .like(StringUtils.isNotBlank(taskDTO.getTaskName()),TaskEntity::getTaskName, taskDTO.getTaskName())
+                .like(org.apache.commons.lang3.StringUtils.isNotBlank(taskDTO.getTaskDes()), TaskEntity::getTaskDes, taskDTO.getTaskDes())
+                .like(org.apache.commons.lang3.StringUtils.isNotBlank(taskDTO.getTaskName()),TaskEntity::getTaskName, taskDTO.getTaskName())
                 .eq(taskDTO.getAiQcStatus() != null, TaskEntity::getAiQcStatus, taskDTO.getAiQcStatus())
                 .eq(taskDTO.getCrmQcStatus() != null, TaskEntity::getCrmQcStatus, taskDTO.getCrmQcStatus())
                 .eq(taskDTO.getUserId() != null, TaskEntity::getUserId, taskDTO.getUserId())
@@ -522,7 +521,7 @@ public class TaskManageService {
 
     private void dialBatchQualityAsyncSend(TaskEntity task, List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests) {
 //        System.out.println(dialBatchQualityCheckRequests.toString().getBytes(StandardCharsets.UTF_8).length);
-        String compress = StringCompressUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests));
+        String compress = StringUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests));
 //        System.out.println(compress.getBytes(StandardCharsets.UTF_8).length);
 
         rocketMQTemplate.asyncSend(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, compress, new SendCallback() {

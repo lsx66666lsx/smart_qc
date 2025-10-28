@@ -21,9 +21,8 @@ import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.utils.FileUtil;
-import jakarta.servlet.http.HttpServletRequest;
+import com.mjoys.smart.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -114,7 +113,7 @@ public class TaskDetailManageController {
             }
 
             String recordFilePath = taskDetailManageService.getRecordFile(taskDetail);
-            if (StringUtils.isBlank(recordFilePath)) {
+            if (org.apache.commons.lang3.StringUtils.isBlank(recordFilePath)) {
                 return MessageBeanT.noData();
             }
             // 根据质检对象类型处理文件路径
@@ -127,7 +126,7 @@ public class TaskDetailManageController {
                 recordFilePath = File.separator + recordFilePath;
                 return MessageBeanT.success(recordFilePath);
             } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
-                String result = taskDetailManageService.extractAfterTarget(recordFilePath, target);
+                String result = StringUtils.extractAfterTarget(recordFilePath, target);
                 result=interfacePath+"?"+"filepath"+"="+result;
                 return MessageBeanT.success(result);
             } else {
@@ -231,7 +230,7 @@ public class TaskDetailManageController {
             log.error("质检对象不支持");
             return MessageBeanT.fail("质检对象不支持");
         }
-        if(StringUtils.isBlank(recordAnalyContent)){
+        if(org.apache.commons.lang3.StringUtils.isBlank(recordAnalyContent)){
             log.error("录音对话分析内容为空");
             return MessageBeanT.noData();
         }

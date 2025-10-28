@@ -23,7 +23,7 @@ public class FileUtil {
     private static final List<String> allowedExtensions = Arrays.asList("mp3", "wav");
 
     @Value("${record.file.temporaryPath}")
-    private int temporaryPath;
+    private String temporaryPath;
 
     //将临时文件存放到目标目录中，对zip文件进行解压
     public List<String> temporaryFile(List<String> filePathList, String sourceFilePath){
