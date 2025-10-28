@@ -93,7 +93,7 @@ public class TaskDetailManageController {
      */
     @GetMapping("/getRecordFilePath")
     public MessageBeanT getRecordFilePath(@RequestParam("id") Long id) {
-        String target = "/xxm-smart-qc";
+        String target = "/xxm-smart-qc/file/upload";
         try {
             if (id == null) {
                 log.error("任务详情id不能为空");
@@ -120,8 +120,8 @@ public class TaskDetailManageController {
                 recordFilePath = File.separator + recordFilePath;
                 return MessageBeanT.success(recordFilePath);
             } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
-
                 String result = taskDetailManageService.extractAfterTarget(recordFilePath, target);
+                result="/xxm_smart_qc/taskDetailManage/getRecordFileByUpload"+"/xxm-smart-qc/file/upload"+"?"+"filepath"+"="+result;
                 return MessageBeanT.success(result);
             } else {
                 log.error("不支持的质检对象类型");
@@ -140,10 +140,10 @@ public class TaskDetailManageController {
     public ResponseEntity<?> getRecordFileByUpload(@RequestParam("filepath") String filepath) throws MalformedURLException, UnsupportedEncodingException {
 
         if (filepath == null) {
-            log.error("文件路径格式错误");
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(MessageBeanT.fail("文件路径格式错误"));
+            log.error("文件路径为空");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(MessageBeanT.fail("文件路径为空"));
         }
-        filepath=fileUtil.getProjectRootPath(this)+filepath;
+        filepath=fileUtil.getProjectRootPath(this)+"/file/upload"+filepath;
         // 手动上传：使用现有逻辑返回本地文件
         Path path = Paths.get(filepath);
         Resource resource = new UrlResource(path.toUri());
