@@ -89,10 +89,10 @@ public class TaskDetailManageController {
 
 
     /**
-     * 查询某任务详情的录音文件
+     * 查询某任务详情的录音文件路径地址
      */
-    @GetMapping("/getRecordFile")
-    public MessageBeanT getRecordFile(@RequestParam("id") Long id) {
+    @GetMapping("/getRecordFilePath")
+    public MessageBeanT getRecordFilePath(@RequestParam("id") Long id) {
         String target = "/xxm-smart-qc";
         try {
             if (id == null) {
