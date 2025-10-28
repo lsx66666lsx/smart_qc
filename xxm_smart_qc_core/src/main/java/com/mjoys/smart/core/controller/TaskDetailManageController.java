@@ -121,7 +121,7 @@ public class TaskDetailManageController {
                 return MessageBeanT.success(recordFilePath);
             } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
                 String result = taskDetailManageService.extractAfterTarget(recordFilePath, target);
-                result="/xxm_smart_qc/taskDetailManage/getRecordFileByUpload"+"/xxm-smart-qc/file/upload"+"?"+"filepath"+"="+result;
+                result="/xxm_smart_qc/taskDetailManage/getRecordFileByUpload"+"?"+"filepath"+"="+"/xxm-smart-qc/file/upload"+result;
                 return MessageBeanT.success(result);
             } else {
                 log.error("不支持的质检对象类型");
