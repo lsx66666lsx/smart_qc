@@ -337,9 +337,19 @@ public class TaskDetailManageService {
         if(content1.equals(content2) || content1.contains(content2)){
             return true;
         }
-        //如果有箭头，截取箭头后的内容
-        if(content2.contains("→")){
-            content2 = content2.split("→")[1];
+        // 处理箭头情况
+        if (content2.contains("→")) {
+            String[] parts = content2.split("→");
+            if (parts.length >= 2) {
+                content2 = parts[1];
+            }
+        }
+        // 处理破折号情况
+        if (content2.contains("——")) {
+            String[] parts = content2.split("——");
+            if (parts.length >= 2) {
+                content2 = parts[1]; // 取破折号后的部分
+            }
         }
         // 预处理：只保留中文、英文和数字
         String clean1 = content1.replaceAll("[^\\u4e00-\\u9fa5a-zA-Z0-9]", "").trim();
