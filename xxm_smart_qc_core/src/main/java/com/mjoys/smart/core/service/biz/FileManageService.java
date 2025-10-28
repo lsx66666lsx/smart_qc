@@ -27,7 +27,7 @@ public class FileManageService {
 
     private static final java.util.concurrent.ConcurrentHashMap<String, UploadInfo> UPLOAD_INFO_MAP = new java.util.concurrent.ConcurrentHashMap<>();
     @Value("${record.file.temporaryPath}")
-    private int temporaryPath;
+    private String temporaryPath;
     /**
      * 处理小文件直接上传（后端校验文件大小）
      * @param file 文件
