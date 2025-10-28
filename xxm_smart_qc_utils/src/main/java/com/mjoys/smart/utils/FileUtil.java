@@ -10,10 +10,7 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Enumeration;
-import java.util.List;
+import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -36,15 +33,20 @@ public class FileUtil {
 
         for (String filePath : filePathList) {
             File sourceFile = new File(filePath);
+            //获取原始文件名称
             String originalFileName = getOriginalFileName(sourceFile.getName());
-
+            //文件扩展名
+            String fileType = getFileExtension(originalFileName);
+            UUID uuid = UUID.randomUUID();
+            String _uuid = uuid.toString();
+            String targetFileName = _uuid + "." + fileType;
             if (filePath.endsWith(".zip")) {
                 // 解压zip文件
                 List<String> unzippedFiles = unzipFile(filePath, sourceFilePath);
                 resultFilePaths.addAll(unzippedFiles);
-            } else if (allowedExtensions.contains(getFileExtension(originalFileName))){
+            } else if (allowedExtensions.contains(fileType)){
                 // 直接复制非zip文件，使用原始文件名
-                File targetFile = new File(sourceFilePath, originalFileName);
+                File targetFile = new File(sourceFilePath, targetFileName);
                 try {
                     copyFile(sourceFile, targetFile);
                     resultFilePaths.add(targetFile.getAbsolutePath());
