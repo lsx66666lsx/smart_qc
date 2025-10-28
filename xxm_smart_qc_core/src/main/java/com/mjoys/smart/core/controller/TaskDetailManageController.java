@@ -269,8 +269,8 @@ public class TaskDetailManageController {
         }
         List<TaskDetailResultVO> taskDetailResultVOList = taskDetailResultManageService.getTaskDetailResult(taskDetailDTO);
         //获取录音对话分析内容，并映射为实体类集合（人工对话）
-        String recordAnalyContent=null;
         if (taskDetailDTO.getQcType()==BusinessConstants.TaskDetailConstants.AI_QC_TYPE){
+            String recordAnalyContent=null;
             if(taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)){
                 recordAnalyContent = taskDetailManageService.getRecordAnalyByCallId(taskDetail.getResId());
             } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)){
@@ -282,10 +282,10 @@ public class TaskDetailManageController {
                 log.error("质检对象不支持");
                 return MessageBeanT.fail("质检对象不支持");
             }
+            //过滤获取机器人部分的质检结果
+            List<CallRecordVO> callRecords = JSON.parseObject(recordAnalyContent, new TypeReference<List<CallRecordVO>>() {});
+            taskDetailResultVOList=taskDetailResultManageService.getRobotResult(callRecords,taskDetailResultVOList);
         }
-        //过滤获取机器人部分的质检结果
-        List<CallRecordVO> callRecords = JSON.parseObject(recordAnalyContent, new TypeReference<List<CallRecordVO>>() {});
-        List<TaskDetailResultVO> robotResultList=taskDetailResultManageService.getRobotResult(callRecords,taskDetailResultVOList);
         //查询质检总结
         String summary = "";
         if(taskDetailDTO.getQcType().equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE)){
@@ -296,7 +296,7 @@ public class TaskDetailManageController {
             log.error("质检类型不支持");
             return MessageBeanT.fail("质检类型不支持");
         }
-        return MessageBeanT.success(new TaskDetailResultResponse().setTaskDetailResultVOList(robotResultList).setSummary(summary));
+        return MessageBeanT.success(new TaskDetailResultResponse().setTaskDetailResultVOList(taskDetailResultVOList).setSummary(summary));
     }
 
     /**
