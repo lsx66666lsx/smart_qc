@@ -268,6 +268,9 @@ public class TaskDetailManageController {
             return MessageBeanT.fail("任务详情不存在");
         }
         List<TaskDetailResultVO> taskDetailResultVOList = taskDetailResultManageService.getTaskDetailResult(taskDetailDTO);
+        if(taskDetailResultVOList==null||taskDetailResultVOList.size()==0){
+            return MessageBeanT.noData();
+        }
         //获取录音对话分析内容，并映射为实体类集合（人工对话）
         if (taskDetailDTO.getQcType()==BusinessConstants.TaskDetailConstants.AI_QC_TYPE){
             String recordAnalyContent=null;
