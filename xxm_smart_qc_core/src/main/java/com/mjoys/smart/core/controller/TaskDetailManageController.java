@@ -285,6 +285,9 @@ public class TaskDetailManageController {
                 log.error("质检对象不支持");
                 return MessageBeanT.fail("质检对象不支持");
             }
+            if(recordAnalyContent== null){
+                return MessageBeanT.noData();
+            }
             //过滤获取机器人部分的质检结果
             List<CallRecordVO> callRecords = JSON.parseObject(recordAnalyContent, new TypeReference<List<CallRecordVO>>() {});
             taskDetailResultVOList=taskDetailResultManageService.getRobotResult(callRecords,taskDetailResultVOList);
