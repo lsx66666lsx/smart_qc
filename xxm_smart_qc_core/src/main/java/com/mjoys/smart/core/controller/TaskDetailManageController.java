@@ -285,6 +285,7 @@ public class TaskDetailManageController {
                 log.error("质检对象不支持");
                 return MessageBeanT.fail("质检对象不支持");
             }
+            //因为话单的录音文本查询是重复的，所以可能获取为null，待manage和上最新的版本后，这里可以删除
             if(recordAnalyContent== null){
                 return MessageBeanT.noData();
             }
