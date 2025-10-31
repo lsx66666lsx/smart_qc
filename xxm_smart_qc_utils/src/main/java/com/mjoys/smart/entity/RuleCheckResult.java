@@ -17,12 +17,15 @@ public class RuleCheckResult {
     @JsonProperty("规则编号")
     private String ruleId;
 
-    @JSONField(name = "风险级别")
-    @JsonProperty("风险级别")
-    private String riskLevel;
+    /**
+     * 0-机器人、1-客户
+     */
+    @JSONField(name = "说话方")
+    @JsonProperty("说话方")
+    private String Speaker;
 
-    @JSONField(name = "异常对话")
-    @JsonProperty("异常对话")
+    @JSONField(name = "对话内容")
+    @JsonProperty("对话内容")
     private String abnormalDialog;
 
     @JSONField(name = "原因")
