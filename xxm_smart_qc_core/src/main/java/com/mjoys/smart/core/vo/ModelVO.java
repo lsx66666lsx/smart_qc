@@ -24,4 +24,9 @@ public class ModelVO {
      *  模型API密钥
      */
     private String apiKey;
+
+    /**
+     * 该模型中是否有质检规则(0:无，1:有)
+     */
+    private Integer hasRule;
 }

@@ -268,12 +268,13 @@ public class TaskManageService {
         return taskService.page(page, queryWrapper);
     }
 
-    public Page<TaskEntity> getTasksByNameAndUserId(WorkbenchQueryDTO workbenchQueryDTO, Integer userId) {
+    public Page<TaskEntity> getTasksByQuery(WorkbenchQueryDTO workbenchQueryDTO, Integer userId) {
         Page<TaskEntity> page = new Page<>(workbenchQueryDTO.getPage(), workbenchQueryDTO.getPageSize());
 
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
                 .eq(TaskEntity::getUserId, userId)
-                .like(workbenchQueryDTO.getTaskName() != null,TaskEntity::getTaskName, workbenchQueryDTO.getTaskName())
+                .eq(workbenchQueryDTO.getTaskId() != null,TaskEntity::getId, workbenchQueryDTO.getTaskId())
+                .like(org.apache.commons.lang3.StringUtils.isNotBlank(workbenchQueryDTO.getTaskName()),TaskEntity::getTaskName, workbenchQueryDTO.getTaskName())
                 .in(TaskEntity::getCrmQcStatus, workbenchQueryDTO.getTaskType() == 0 ? Arrays.asList(0,1) : Arrays.asList(0,1,2,3));
 
         return taskService.page(page, queryWrapper);

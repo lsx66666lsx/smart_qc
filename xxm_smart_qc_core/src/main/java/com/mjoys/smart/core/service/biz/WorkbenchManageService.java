@@ -24,7 +24,7 @@ public class WorkbenchManageService {
     @Autowired
     private TaskDetailManageService taskDetailManageService;
     public Page<WorkbenchVO> queryWorkbench(WorkbenchQueryDTO workbenchQueryDTO, Integer userId) {
-        Page<TaskEntity> page = taskManageService.getTasksByNameAndUserId(workbenchQueryDTO, userId);
+        Page<TaskEntity> page = taskManageService.getTasksByQuery(workbenchQueryDTO, userId);
 
         List<TaskEntity> tasks = Optional.ofNullable(page.getRecords()).orElse(Collections.emptyList());
         if(!tasks.isEmpty()){

@@ -9,6 +9,7 @@ import com.mjoys.smart.core.entity.ModelEntity;
 import com.mjoys.smart.core.service.db.ModelService;
 import com.mjoys.smart.core.vo.ModelIdAndNameVO;
 import com.mjoys.smart.core.vo.ModelVO;
+import com.mjoys.smart.core.vo.RuleVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
@@ -18,6 +19,8 @@ import java.util.List;
 public class ModelManageService {
     @Autowired
     private ModelService modelService;
+    @Autowired
+    private RuleManageService ruleManageService;
     /**
      * 根据模型名称判断模型是否存在
      * @param modelDTO
@@ -118,6 +121,8 @@ public class ModelManageService {
         List<ModelVO> modelVOList = modelEntities.stream().map(modelEntity -> {
             ModelVO modelVO = new ModelVO();
             BeanUtil.copyProperties(modelEntity, modelVO);
+            List<RuleVO> rulesByModelId = ruleManageService.getRulesByModelId(modelEntity.getId());
+            modelVO.setHasRule(rulesByModelId.isEmpty() ? 0 : 1);
             return modelVO;
         }).toList();
         return modelVOList;

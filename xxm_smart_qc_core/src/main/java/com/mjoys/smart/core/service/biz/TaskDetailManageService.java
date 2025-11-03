@@ -355,7 +355,6 @@ public class TaskDetailManageService {
         String clean1 = content1.replaceAll("[^\\u4e00-\\u9fa5a-zA-Z0-9]", "").trim();
         String clean2 = content2.replaceAll("[^\\u4e00-\\u9fa5a-zA-Z0-9]", "").trim();
 
-
         if(clean1.equals(clean2) || clean1.contains(clean2)){
             return true;
         }
