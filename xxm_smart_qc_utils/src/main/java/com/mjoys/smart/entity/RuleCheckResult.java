@@ -22,7 +22,7 @@ public class RuleCheckResult {
      */
     @JSONField(name = "说话方")
     @JsonProperty("说话方")
-    private Integer Speaker;
+    private Integer speaker;
 
     @JSONField(name = "对话内容")
     @JsonProperty("对话内容")
