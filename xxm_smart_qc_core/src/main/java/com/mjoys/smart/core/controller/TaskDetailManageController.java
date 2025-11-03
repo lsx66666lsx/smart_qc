@@ -271,28 +271,6 @@ public class TaskDetailManageController {
         if(taskDetailResultVOList==null||taskDetailResultVOList.size()==0){
             return MessageBeanT.noData();
         }
-        //获取录音对话分析内容，并映射为实体类集合（人工对话）
-        if (taskDetailDTO.getQcType()==BusinessConstants.TaskDetailConstants.AI_QC_TYPE){
-            String recordAnalyContent=null;
-            if(taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)){
-                recordAnalyContent = taskDetailManageService.getRecordAnalyByCallId(taskDetail.getResId());
-            } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)){
-                // TODO 获取人工外呼录音分析内容
-
-            } else if(taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)){
-                recordAnalyContent = recordAnalyManageService.getRecordAnaly(taskDetail.getId(),taskDetail.getTaskId());
-            }else {
-                log.error("质检对象不支持");
-                return MessageBeanT.fail("质检对象不支持");
-            }
-            //因为话单的录音文本查询是重复的，所以可能获取为null，待manage和上最新的版本后，这里可以删除
-            if(recordAnalyContent== null){
-                return MessageBeanT.noData();
-            }
-            //过滤获取机器人部分的质检结果
-            List<CallRecordVO> callRecords = JSON.parseObject(recordAnalyContent, new TypeReference<List<CallRecordVO>>() {});
-            taskDetailResultVOList=taskDetailResultManageService.getRobotResult(callRecords,taskDetailResultVOList);
-        }
         //查询质检总结
         String summary = "";
         if(taskDetailDTO.getQcType().equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE)){
