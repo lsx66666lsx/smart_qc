@@ -312,9 +312,11 @@ public class TaskDetailManageService {
     }
 
     public List<CallRecordVO> generateCallRecords(List<CallRecordVO> callRecords, List<TaskDetailResultVO> taskDetailResult) {
+        //客户结果集
+
         for(TaskDetailResultVO result : taskDetailResult){
             callRecords.stream()
-                    .filter(callRecord -> callRecord.getCallContent() != null && result.getExcRecord() != null &&
+                    .filter(callRecord -> callRecord.getCallContent() != null && result.getExcRecord() != null && ( (result.getSpeaker() == 0 && callRecord.getRobot()) || (result.getSpeaker() == 1 && !callRecord.getRobot())) &&
                             isSimilarContent(callRecord.getCallContent(), result.getExcRecord(), 0.9))
                     .forEach(callRecord -> {
                         callRecord.setRuleCode(callRecord.getRuleCode() != null ?
