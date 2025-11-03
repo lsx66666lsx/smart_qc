@@ -21,3 +21,7 @@ DROP COLUMN `qc_comment`;
 ALTER TABLE `xxm_smart_qc.t_qc_task_detail`
     ADD COLUMN `ai_qc_comment` text COMMENT 'AI质检总结' AFTER `qc_object`,
     ADD COLUMN `crm_qc_comment` text COMMENT '人工质检总结' AFTER `ai_qc_comment`;
+
+-- 将创建人改为说话方
+ALTER TABLE `t_qc_task_detail_result`
+    CHANGE COLUMN `created_by` `speaker` varchar(64) NOT NULL COMMENT '说话方';

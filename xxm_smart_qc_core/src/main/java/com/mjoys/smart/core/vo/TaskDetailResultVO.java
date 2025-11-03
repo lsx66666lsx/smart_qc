@@ -60,9 +60,9 @@ public class TaskDetailResultVO {
     private String comment;
 
     /**
-     * 创建人
+     * 说话方
      */
-    private String createdBy;
+    private String speaker;
 
     /**
      * 创建时间

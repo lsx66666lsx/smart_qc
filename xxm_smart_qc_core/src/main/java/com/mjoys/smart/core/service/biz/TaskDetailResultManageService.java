@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.enums.CodeEnum;
+import com.mjoys.smart.common.enums.SpeakerEnum;
 import com.mjoys.smart.common.exception.BusinessException;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
@@ -98,8 +99,7 @@ public class TaskDetailResultManageService {
                             .setRuleCode(ruleCheckResult.getRuleId())
                             .setRuleDesc(ruleCheckResult.getReason())
                             .setExcRecord(ruleCheckResult.getAbnormalDialog())
-                            //TODO改为用户名
-                            .setCreatedBy("AI");
+                            .setSpeaker(SpeakerEnum.getEnumByKey(ruleCheckResult.getSpeaker()).getLabel());
                     triggerQualityRule=triggerQualityRule+ruleCheckResult.getRuleId();
                     taskDetailResultEntities.add(taskDetailResultEntity);
                 }
@@ -160,7 +160,7 @@ public class TaskDetailResultManageService {
                         .setRuleCode(ruleCheckResult.getRuleId())
                         .setRuleDesc(ruleCheckResult.getReason())
                         .setExcRecord(ruleCheckResult.getAbnormalDialog())
-                        .setCreatedBy("AI");
+                        .setSpeaker(SpeakerEnum.getEnumByKey(ruleCheckResult.getSpeaker()).getLabel());
                 triggerQualityRule=triggerQualityRule+ruleCheckResult.getRuleId();
                 resultList.add(taskDetailResultEntity);
             }
@@ -281,8 +281,7 @@ public class TaskDetailResultManageService {
                     .setQcResultType(BusinessConstants.TaskDetailResultConstants.MANUAL_QC_RESULT_TYPE)
                     .setExcRecord(taskDetailResultDTO.getExcRecord())
                     .setComment(taskDetailResultDTO.getComment())
-                    //TODO 获取当前用户信息
-                    .setCreatedBy("AI");
+                    .setSpeaker(taskDetailResultDTO.getSpeaker());
             return taskDetailResultEntity;
         }).toList();
     }

@@ -76,10 +76,10 @@ public class TaskDetailResultEntity {
     private String comment;
 
     /**
-     * 创建人
+     * 说话方
      */
-    @TableField(value = "created_by")
-    private String createdBy;
+    @TableField(value = "speaker")
+    private String speaker;
 
     /**
      * 创建时间
