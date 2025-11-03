@@ -1,25 +1,24 @@
 package com.mjoys.smart.common.enums;
 
 import lombok.Getter;
-
-import java.util.Objects;
+import org.apache.commons.lang3.StringUtils;
 
 @Getter
 public enum SpeakerEnum {
-    SPEAKER_ROLE_ROBOT(0, "机器人"),
-    SPEAKER_ROLE_CUSTOMER(1, "客户");
-    private final Integer code;
+    SPEAKER_ROLE_ROBOT("0", "机器人"),
+    SPEAKER_ROLE_CUSTOMER("1", "客户");
+    private final String code;
     private final String label;
-    SpeakerEnum(Integer code, String label) {
+    SpeakerEnum(String code, String label) {
         this.code = code;
         this.label = label;
     }
-    public static SpeakerEnum getEnumByKey(Integer key) {
-        if (Objects.isNull(key)) {
+    public static SpeakerEnum getEnumByKey(String key) {
+        if (StringUtils.isBlank( key)) {
             return null;
         }
         for (SpeakerEnum speaker : SpeakerEnum.values()) {
-            if (speaker.getCode()== key) {
+            if (StringUtils.equals( key, speaker.getCode())) {
                 return speaker;
             }
         }

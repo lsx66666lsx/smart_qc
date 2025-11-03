@@ -3,15 +3,12 @@ package com.mjoys.smart.entity;
 import com.alibaba.fastjson.annotation.JSONField;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
+
 
 /**
  * AI质检结果的映射
  */
 @Data
-@Getter
-@Setter
 public class RuleCheckResult {
     @JSONField(name = "规则编号")
     @JsonProperty("规则编号")
@@ -22,7 +19,7 @@ public class RuleCheckResult {
      */
     @JSONField(name = "说话方")
     @JsonProperty("说话方")
-    private Integer speaker;
+    private String speaker;
 
     @JSONField(name = "对话内容")
     @JsonProperty("对话内容")
