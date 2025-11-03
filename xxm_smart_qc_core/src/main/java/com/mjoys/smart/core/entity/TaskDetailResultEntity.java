@@ -79,7 +79,7 @@ public class TaskDetailResultEntity {
      * 说话方
      */
     @TableField(value = "speaker")
-    private String speaker;
+    private Integer speaker;
 
     /**
      * 创建时间

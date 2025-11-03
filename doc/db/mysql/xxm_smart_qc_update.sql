@@ -24,4 +24,4 @@ ALTER TABLE `xxm_smart_qc.t_qc_task_detail`
 
 -- 将创建人改为说话方
 ALTER TABLE `t_qc_task_detail_result`
-    CHANGE COLUMN `created_by` `speaker` varchar(64) NOT NULL COMMENT '说话方';
+    CHANGE COLUMN `created_by` `speaker` tinyint NOT NULL COMMENT '说话方0-机器人 1-客户';

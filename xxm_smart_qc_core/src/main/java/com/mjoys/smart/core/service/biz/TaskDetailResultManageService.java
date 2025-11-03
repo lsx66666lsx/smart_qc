@@ -99,7 +99,7 @@ public class TaskDetailResultManageService {
                             .setRuleCode(ruleCheckResult.getRuleId())
                             .setRuleDesc(ruleCheckResult.getReason())
                             .setExcRecord(ruleCheckResult.getAbnormalDialog())
-                            .setSpeaker(SpeakerEnum.getEnumByKey(ruleCheckResult.getSpeaker()).getLabel());
+                            .setSpeaker(Integer.valueOf(ruleCheckResult.getSpeaker()));
                     triggerQualityRule=triggerQualityRule+ruleCheckResult.getRuleId();
                     taskDetailResultEntities.add(taskDetailResultEntity);
                 }
@@ -160,7 +160,7 @@ public class TaskDetailResultManageService {
                         .setRuleCode(ruleCheckResult.getRuleId())
                         .setRuleDesc(ruleCheckResult.getReason())
                         .setExcRecord(ruleCheckResult.getAbnormalDialog())
-                        .setSpeaker(SpeakerEnum.getEnumByKey(ruleCheckResult.getSpeaker()).getLabel());
+                        .setSpeaker(Integer.valueOf(ruleCheckResult.getSpeaker()));
                 triggerQualityRule=triggerQualityRule+ruleCheckResult.getRuleId();
                 resultList.add(taskDetailResultEntity);
             }

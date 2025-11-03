@@ -62,7 +62,7 @@ public class TaskDetailResultDTO {
     /**
      * 说话方
      */
-    private String speaker;
+    private Integer speaker;
 
     /**
      * 创建时间
