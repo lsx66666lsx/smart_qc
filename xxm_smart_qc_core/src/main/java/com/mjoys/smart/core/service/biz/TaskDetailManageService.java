@@ -312,7 +312,6 @@ public class TaskDetailManageService {
     }
 
     public List<CallRecordVO> generateCallRecords(List<CallRecordVO> callRecords, List<TaskDetailResultVO> taskDetailResult) {
-        //客户结果集
 
         for(TaskDetailResultVO result : taskDetailResult){
             callRecords.stream()
