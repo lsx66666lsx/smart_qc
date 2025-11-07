@@ -23,5 +23,10 @@ ALTER TABLE `xxm_smart_qc.t_qc_task_detail`
     ADD COLUMN `crm_qc_comment` text COMMENT '人工质检总结' AFTER `ai_qc_comment`;
 
 -- 将创建人改为说话方
-ALTER TABLE `t_qc_task_detail_result`
+ALTER TABLE `xxm_smart_qc.t_qc_task_detail_result`
     CHANGE COLUMN `created_by` `speaker` tinyint NOT NULL COMMENT '说话方0-机器人 1-客户';
+
+-- 添加任务编号字段
+ALTER TABLE `xxm_smart_qc.t_qc_task`
+    ADD COLUMN `task_number` VARCHAR(50) NOT NULL COMMENT '任务编号'
+AFTER `id`;

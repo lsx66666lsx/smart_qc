@@ -28,6 +28,11 @@ public class TaskEntity {
     private Integer id;
 
     /**
+     * 质检任务编号
+     */
+    @TableField(value = "task_number")
+    private String taskNumber;
+    /**
      * 质检任务名称
      */
     @TableField(value = "task_name")

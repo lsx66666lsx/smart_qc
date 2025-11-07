@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.vo;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -18,6 +19,11 @@ public class TaskVO {
      * 主键ID
      */
     private Integer id;
+
+    /**
+     * 质检任务编号
+     */
+    private String taskNumber;
 
     /**
      * 质检任务名称

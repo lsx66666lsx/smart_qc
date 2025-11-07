@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.dto;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.mjoys.smart.common.constants.PageInfo;
 import com.mjoys.smart.core.entity.TaskEntity;
@@ -20,6 +21,11 @@ public class TaskDTO extends PageInfo {
      * 主键ID
      */
     private Integer id;
+
+    /**
+     * 质检任务编号
+     */
+    private String taskNumber;
 
     /**
      * 质检任务名称
@@ -106,6 +112,7 @@ public class TaskDTO extends PageInfo {
 
     public TaskEntity toEntity(){
         TaskEntity taskEntity = new TaskEntity()
+                .setTaskNumber(this.taskNumber)
                 .setTaskName(this.taskName)
                 .setModelId(this.modelId)
                 .setTaskDes(this.taskDes)
