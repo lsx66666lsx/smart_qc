@@ -17,11 +17,6 @@ public class BusinessConstants {
         public static final Integer RULE_ENABLE_STATUS = 0;
     }
 
-    /**
-     * 模型redis缓存key
-     */
-    public static final String MODEL_CACHE_KEY = "model";
-
     public final class SecurityConstants {
         public static final String FROM = "from";
         public static final String FROM_IN = "in";
@@ -47,6 +42,9 @@ public class BusinessConstants {
         public static final Integer MANUAL_TASK_STATUS_RUNNING = 1;
         public static final Integer MANUAL_TASK_STATUS_STOP = 2;
         public static final Integer MANUAL_TASK_STATUS_FINISH = 3;
+
+        public static final String TASK_NUMBER_PRE="QT";
+        public static final String TASK_COUNT_PRE="task:redis:";
 
         //质检任务暂停的开始停止标识
         public static final String TASK_START_STOP = "qc:task:start:stop:";
@@ -98,5 +96,12 @@ public class BusinessConstants {
     }
     public final class ThreadPoolConstants {
         public static final int BATCH_SIZE = 16;
+    }
+    public final class RedisConstants{
+        /**
+         * 模型redis缓存key
+         */
+        public static final String TASK_KEY = "task";
+        public static final String TASK_DETAIL_KEY = "taskDetail";
     }
 }

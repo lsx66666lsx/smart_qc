@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.common.exception.BusinessException;
+import com.mjoys.smart.core.config.NumberGeneratorUtil;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.TodayQueryDTO;
 import com.mjoys.smart.core.dto.WorkbenchQueryDTO;
@@ -92,6 +93,9 @@ public class TaskManageService {
 
     @Resource
     private RecordAnalyService recordAnalyService;
+    @Resource
+    private NumberGeneratorUtil numberGeneratorUtil;
+
 
 
     public List<TaskEntity> getTaskInfo(TaskDTO taskDTO) {
@@ -288,6 +292,7 @@ public class TaskManageService {
 //        System.out.println("添加质检任务的开始时间" + LocalDateTime.now());
         //TODO 待通用底座实现，添加用户信息
         TaskEntity taskEntity = taskDTO.toEntity()
+                .setTaskNumber(numberGeneratorUtil.generateSingle(BusinessConstants.TaskConstants.TASK_NUMBER_PRE,BusinessConstants.TaskConstants.TASK_COUNT_PRE))
                 .setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_WAIT)
                 .setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_WAIT)
                 .setUserId(taskDTO.getUserId())
@@ -353,6 +358,7 @@ public class TaskManageService {
     public Boolean addUploadTask(TaskDTO taskDTO, List<String> filePathList) {
         //手动上传录音不支持追加数据
         TaskEntity taskEntity = taskDTO.toEntity()
+                .setTaskNumber(numberGeneratorUtil.generateSingle(BusinessConstants.TaskConstants.TASK_NUMBER_PRE,BusinessConstants.TaskConstants.TASK_COUNT_PRE))
                 .setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_WAIT)
                 .setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_WAIT)
                 .setUserId(taskDTO.getUserId())
