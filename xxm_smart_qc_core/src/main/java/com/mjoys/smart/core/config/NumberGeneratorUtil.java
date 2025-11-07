@@ -56,10 +56,9 @@ public class NumberGeneratorUtil {
         if (atomicLong.get()==0){
             //从数据库获取当前创建任务的数量，并存储到redis中，设置过期时间（0点-当前时间）
             QueryWrapper<TaskEntity> queryWrapper = new QueryWrapper<>();
-            queryWrapper.select("count(*)");
             queryWrapper.le("create_time", LocalDate.now().plusDays(1).atStartOfDay());
             queryWrapper.gt("create_time", LocalDate.now().atStartOfDay());
-            long count = taskService.count(queryWrapper);
+            long count =taskService.count(queryWrapper);
             //获取距0点的时间差
             long between = ChronoUnit.SECONDS.between(LocalDateTime.now(), LocalDate.now().plusDays(1).atStartOfDay());
             atomicLong.set(count);
