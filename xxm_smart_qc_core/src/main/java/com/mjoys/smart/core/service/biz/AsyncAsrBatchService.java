@@ -255,33 +255,4 @@ public class AsyncAsrBatchService {
         return CompletableFuture.runAsync(contextRunnable, executor2)
                 .thenApply(v -> resultRef.get());
     }
-
-    /**
-     * 关闭线程池
-     */
-    @PreDestroy
-    public void shutdown() {
-        executor1.shutdown();
-        executor2.shutdown();
-        scheduler.shutdown();
-
-        try {
-            if (!executor1.awaitTermination(60, TimeUnit.SECONDS)) {
-                executor1.shutdownNow();
-            }
-            if (!executor2.awaitTermination(60, TimeUnit.SECONDS)) {
-                executor2.shutdownNow();
-            }
-            if (!scheduler.awaitTermination(60, TimeUnit.SECONDS)) {
-                scheduler.shutdownNow();
-            }
-        } catch (InterruptedException e) {
-            executor1.shutdownNow();
-            executor2.shutdownNow();
-            scheduler.shutdownNow();
-            Thread.currentThread().interrupt();
-        }
-    }
-
-
 }
