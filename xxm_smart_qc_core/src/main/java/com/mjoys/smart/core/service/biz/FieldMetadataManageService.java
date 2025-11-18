@@ -11,6 +11,7 @@ import com.mjoys.smart.core.vo.FieldMetadataVO;
 import com.mjoys.smart.core.vo.OperatorsResponse;
 import com.mjoys.smart.entity.Condition;
 import com.mjoys.smart.entity.ConditionGroup;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -95,16 +96,22 @@ public class FieldMetadataManageService {
         if (condition == null || condition.getFieldCode() == null || condition.getOperator() == null) {
             return null;
         }
+        String fieldCode = condition.getFieldCode();
         String field="";
+
+        //前段需要改字段信息
+        if (StringUtils.equals(fieldCode,"data_source_batch")){
+            fieldCode="show_name";
+        }
         if (qcObject.equals(BusinessConstants.TaskConstants.AI_QC_Object)){
-            ConditionEnum.AiQCObject enumByKey = ConditionEnum.AiQCObject.getEnumByKey(condition.getFieldCode());
+            ConditionEnum.AiQCObject enumByKey = ConditionEnum.AiQCObject.getEnumByKey(fieldCode);
             if (enumByKey != null){
                 field = enumByKey.getDesc() + "." + condition.getFieldCode();
             }else {
                 field = "t1." + condition.getFieldCode();
             }
         }else if (qcObject.equals(BusinessConstants.TaskConstants.MANUAL_QC_Object)){
-            ConditionEnum.CrmQCObject enumByKey = ConditionEnum.CrmQCObject.getEnumByKey(condition.getFieldCode());
+            ConditionEnum.CrmQCObject enumByKey = ConditionEnum.CrmQCObject.getEnumByKey(fieldCode);
             if (enumByKey != null){
                 field = enumByKey.getDesc() + "." + condition.getFieldCode();
             }else {
