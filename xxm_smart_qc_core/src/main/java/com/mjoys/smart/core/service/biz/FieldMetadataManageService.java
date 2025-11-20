@@ -11,6 +11,8 @@ import com.mjoys.smart.core.vo.FieldMetadataVO;
 import com.mjoys.smart.core.vo.OperatorsResponse;
 import com.mjoys.smart.entity.Condition;
 import com.mjoys.smart.entity.ConditionGroup;
+import com.mjoys.smart.feign.FieldMetadataFeignClient;
+import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,8 @@ public class FieldMetadataManageService {
     @Autowired
     private FieldMetadataService fieldMetadataService;
 
+    @Resource
+    private FieldMetadataFeignClient fieldMetadataFeignClient;
     /**
      * 查询所有条件字段信息
      * @return
@@ -103,6 +107,11 @@ public class FieldMetadataManageService {
         if (StringUtils.equals(fieldCode,"data_source_batch")){
             fieldCode="show_name";
         }
+        //获取用户信息(因传过来的是坐席id，但是数据库存的是坐席名称)
+//        if (StringUtils.equals(fieldCode,"cust_receiver")){
+//            UacUserSmartVo uacUserSmartVo = fieldMetadataFeignClient.querySeatById(Integer.parseInt(condition.getValue()), BusinessConstants.SecurityConstants.FROM_IN);
+//            condition.setValue(uacUserSmartVo.getUsername());
+//        }
         if (qcObject.equals(BusinessConstants.TaskConstants.AI_QC_Object)){
             ConditionEnum.AiQCObject enumByKey = ConditionEnum.AiQCObject.getEnumByKey(fieldCode);
             if (enumByKey != null){
