@@ -12,8 +12,8 @@ import com.mjoys.smart.core.service.biz.AsyncDifyBatchService;
 import com.mjoys.smart.utils.StringUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
-import org.apache.rocketmq.spring.core.RocketMQListener;
+import org.apache.pulsar.common.schema.SchemaType;
+import org.springframework.pulsar.annotation.PulsarListener;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -24,13 +24,7 @@ import java.util.concurrent.CompletableFuture;
  */
 @Slf4j
 @Component
-@RocketMQMessageListener(
-        topic = RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
-        consumerGroup = "dial-batch-quality-check-consumer-group",
-        consumeThreadMax = 1,
-        consumeThreadNumber = 1
-)
-public class DialBatchQualityCheckListener implements RocketMQListener<String> {
+public class DialBatchQualityCheckListener{
     @Resource
     private AsyncDifyBatchService asyncDifyBatchService;
 
@@ -39,7 +33,13 @@ public class DialBatchQualityCheckListener implements RocketMQListener<String> {
 
     @Resource
     private TaskManageService taskManageService;
-    @Override
+    @PulsarListener(
+            topics = RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
+            subscriptionName = "dial-batch-quality-subscription",
+            subscriptionType = org.apache.pulsar.client.api.SubscriptionType.Shared,
+            concurrency = "1",
+            schemaType = SchemaType.STRING
+    )
     public void onMessage(String message) {
         String unCompress = StringUtils.uncompress(message);
         //质检任务中的所有任务详情

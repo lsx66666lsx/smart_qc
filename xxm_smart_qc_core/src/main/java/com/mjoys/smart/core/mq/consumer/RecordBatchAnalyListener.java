@@ -16,11 +16,10 @@ import com.mjoys.smart.entity.DialContentVo;
 import com.mjoys.smart.utils.StringUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
-import org.apache.rocketmq.spring.core.RocketMQListener;
-import org.apache.rocketmq.spring.core.RocketMQTemplate;
+import org.apache.pulsar.common.schema.SchemaType;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.messaging.support.MessageBuilder;
+import org.springframework.pulsar.annotation.PulsarListener;
+import org.springframework.pulsar.core.PulsarTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -29,25 +28,26 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @Component
-@RocketMQMessageListener(
-        topic = RocketmqConstant.RECORD_BATCH_ANALY_TOPIC,
-        consumerGroup = "record-batch-analy-consumer-group",
-        consumeThreadMax = 1,
-        consumeThreadNumber = 1
-)
-public class RecordBatchAnalyListener implements RocketMQListener<String> {
+
+public class RecordBatchAnalyListener{
     @Resource
     private AsyncAsrBatchService asyncAsrBatchService;
 
     @Resource
-    private RocketMQTemplate rocketMQTemplate;
+    private PulsarTemplate<String> pulsarTemplate;
 
     @Resource
     private TaskManageService taskManageService;
     @Autowired
     private ModelManageService modelManageService;
 
-    @Override
+    @PulsarListener(
+            topics = RocketmqConstant.RECORD_BATCH_ANALY_TOPIC,
+            subscriptionName = "record-batch-analy-subscription",
+            subscriptionType = org.apache.pulsar.client.api.SubscriptionType.Shared,
+            concurrency = "1",
+            schemaType = SchemaType.STRING
+    )
     public void onMessage(String message) {
         log.info("RecordBatchAnalyListener收到ASR的数据信息msg:{}", message);
         List<RecordAnalyEntity> recordAnalyEntities = JSON.parseArray(message, RecordAnalyEntity.class);
@@ -91,10 +91,8 @@ public class RecordBatchAnalyListener implements RocketMQListener<String> {
                     }
                     //将ASR录音分析成功的数据发送进行AI质检
                     try {
-                        rocketMQTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
-                                MessageBuilder
-                                        .withPayload(StringUtils.compress(JSON.toJSONString(checkRequests)))
-                                        .build()
+                        pulsarTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
+                                StringUtils.compress(JSON.toJSONString(checkRequests))
                         );
                     } catch (Exception e) {
                         log.error("发送任务{}手动上传数据录音文本到MQ失败，任务id: {}, 错误: {}", recordAnalyEntities.get(0).getTaskId(), e.getMessage(), e);

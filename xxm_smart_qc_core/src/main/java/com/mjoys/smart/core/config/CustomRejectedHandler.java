@@ -7,7 +7,6 @@ import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.entity.AnnouncementSubmit;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
-import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 
 import java.lang.reflect.Field;
@@ -59,20 +58,20 @@ public class CustomRejectedHandler implements RejectedExecutionHandler {
                 List<TaskEntity> taskByTaskIdList = taskManageService.getTaskByTaskIdList(taskIds);
                 taskByTaskIdList.stream().forEach(task ->{
                     taskManageService.stopTask(task.getId(), task.getQcType());
-                    AnnouncementSubmit announcementSubmit = getAnnouncementSubmit();
-                    announcementSubmit.setContent("因资源不足导致质检任务"+task.getTaskName()+"被迫暂停,待资源充足可点击开启按钮继续执行");
-                    fieldMetadataFeignClient.submitAnnouncement(announcementSubmit, BusinessConstants.SecurityConstants.FROM_IN);
+//                    AnnouncementSubmit announcementSubmit = getAnnouncementSubmit();
+//                    announcementSubmit.setContent("因资源不足导致质检任务"+task.getTaskName()+"被迫暂停,待资源充足可点击开启按钮继续执行");
+//                    fieldMetadataFeignClient.submitAnnouncement(announcementSubmit, BusinessConstants.SecurityConstants.FROM_IN);
                 });
 
             } else if (contextRunnable.getTaskDetail() != null) {
                 // 修改任务详情
                 Long taskDetails = contextRunnable.getTaskDetail();
-                TaskDetailEntity taskDetailEntity = taskDetailService.getById(taskDetails);
-                TaskEntity task = taskManageService.getTaskById(taskDetailEntity.getTaskId());
+//                TaskDetailEntity taskDetailEntity = taskDetailService.getById(taskDetails);
+//                TaskEntity task = taskManageService.getTaskById(taskDetailEntity.getTaskId());
                 taskDetailService.updateById(new TaskDetailEntity().setId(taskDetails).setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL));
-                AnnouncementSubmit announcementSubmit = getAnnouncementSubmit();
-                announcementSubmit.setContent("因资源不足导致质检任务"+task.getTaskName()+"中的任务详情"+taskDetailEntity.getId()+"执行失败,待资源充足可点击重试按钮");
-                fieldMetadataFeignClient.submitAnnouncement(announcementSubmit, BusinessConstants.SecurityConstants.FROM_IN);
+//                AnnouncementSubmit announcementSubmit = getAnnouncementSubmit();
+//                announcementSubmit.setContent("因资源不足导致质检任务" + task.getTaskName() + "中的任务详情" + taskDetailEntity.getId() + "执行失败,待资源充足可点击重试按钮");
+//                fieldMetadataFeignClient.submitAnnouncement(announcementSubmit, BusinessConstants.SecurityConstants.FROM_IN);
             }
         } catch (Exception e) {
             // 反射失败（如JDK版本差异导致字段名变化），记录日志不中断流程
