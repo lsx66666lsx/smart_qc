@@ -2,9 +2,6 @@ package com.mjoys.smart.entity;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
-
-import java.time.LocalDateTime;
-
 /**
  * 通话记录实体类（录音分析结果拼接对应的实体类）
  */
@@ -80,4 +77,8 @@ public class CallRecord {
      * 语音耗时（毫秒）
      */
     private Integer voiceCostTime;
+
+    private Integer start;
+
+    private Integer end;
 }

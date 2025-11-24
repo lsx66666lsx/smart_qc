@@ -20,6 +20,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 @Slf4j
@@ -58,14 +59,32 @@ public class AsrUtil {
         );
 
         JsonNode responseJson = objectMapper.readTree(response.getBody());
+        //获取用户和机器人的对话结果
         JsonNode stampSents = responseJson.get("stamp_sents");
         List<AsrAnalyResult> stampSentsResults = JSON.parseArray(stampSents.toString(), AsrAnalyResult.class);
         JsonNode stampSentsChannelTwo = responseJson.get("stamp_sents_channel_two");
         List<AsrAnalyResult> stampSentsChannelTwoResults = JSON.parseArray(stampSentsChannelTwo.toString(), AsrAnalyResult.class);
 
-        List<AsrAnalyResult> userAnalyResults = spliceStampTexts(stampSentsResults);
-        List<AsrAnalyResult> robotAnalyResults = spliceStampTexts(stampSentsChannelTwoResults);
-        String result = unionAnalyResult(userAnalyResults, robotAnalyResults);
+        //将列表进行合并后排序
+        List<CallRecord> list = new ArrayList<>();
+        List<CallRecord> stampSentsResultsList = new ArrayList<>();
+        List<CallRecord> stampSentsChannelTwoResultsList = new ArrayList<>();
+        stampSentsResults.stream().forEach(asrAnalyResult -> {
+            stampSentsResultsList.add(new CallRecord().setCallContent(asrAnalyResult.getText_seg()).setRobot(false).setStart(asrAnalyResult.getStart()).setEnd(asrAnalyResult.getEnd()));
+        });
+        stampSentsChannelTwoResults.stream().forEach(asrAnalyResult -> {
+            stampSentsChannelTwoResultsList.add(new CallRecord().setCallContent(asrAnalyResult.getText_seg()).setRobot(true).setStart(asrAnalyResult.getStart()).setEnd(asrAnalyResult.getEnd()));
+        });
+        list.addAll(stampSentsResultsList);
+        list.addAll(stampSentsChannelTwoResultsList);
+        List<CallRecord> collect = list.stream().sorted((o1, o2) -> o1.getStart().compareTo(o2.getStart())).collect(Collectors.toList());
+
+
+        String result = JSON.toJSONString(collect);
+        //先分别组装在进行合并的逻辑
+//        List<AsrAnalyResult> userAnalyResults = spliceStampTexts(stampSentsResults);
+//        List<AsrAnalyResult> robotAnalyResults = spliceStampTexts(stampSentsChannelTwoResults);
+//        String result = unionAnalyResult(userAnalyResults, robotAnalyResults);
         // 检查响应状态
         if (!StringUtils.isBlank(result)) {
             return result;
