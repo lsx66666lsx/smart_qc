@@ -1,4 +1,4 @@
-package com.mjoys.smart.entity;
+package com.mjoys.smart.entity.asr;
 
 import lombok.Data;
 import lombok.experimental.Accessors;

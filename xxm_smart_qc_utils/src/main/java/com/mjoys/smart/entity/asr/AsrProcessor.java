@@ -1,10 +1,7 @@
-package com.mjoys.smart.entity;
+package com.mjoys.smart.entity.asr;
 
 import com.alibaba.fastjson.JSON;
-import com.mjoys.smart.entity.asr.AsrResult;
-import com.mjoys.smart.entity.asr.ConversationSegment;
-import com.mjoys.smart.entity.asr.MergedSegment;
-import com.mjoys.smart.entity.asr.Sentence;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
