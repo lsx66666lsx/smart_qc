@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class AsrProcessor {
     // ======================= 分段逻辑 =======================
@@ -94,10 +95,13 @@ public class AsrProcessor {
         if (sentences == null || sentences.isEmpty()) {
             return Collections.emptyList();
         }
-
+        List<String> list= new ArrayList<>();
+        list.add("呃");
+        list.add("啊");
+        List<Sentence> collect = sentences.stream().filter(s -> list.contains(s.text_seg)).collect(Collectors.toList());
         // 1. 先对每个句子进行字间隔分段
         List<Sentence> allSegments = new ArrayList<>();
-        for (Sentence s : sentences) {
+        for (Sentence s : collect) {
             allSegments.addAll(splitSentenceByWordGaps(s, wordGapThreshold));
         }
 
