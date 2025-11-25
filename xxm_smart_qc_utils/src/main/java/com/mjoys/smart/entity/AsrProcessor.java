@@ -189,7 +189,7 @@ public class AsrProcessor {
         // 通道2：客服
         for (MergedSegment seg : channel2Segments) {
             CallRecord record = new CallRecord();
-            record.setRobot( false);
+            record.setRobot( true);
             record.setStart(seg.getStart());
             record.setEnd(seg.getEnd());
 
