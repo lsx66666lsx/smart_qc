@@ -4,7 +4,9 @@ import com.alibaba.fastjson2.JSON;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mjoys.smart.entity.AsrAnalyResult;
+import com.mjoys.smart.entity.AsrProcessor;
 import com.mjoys.smart.entity.CallRecord;
+import com.mjoys.smart.entity.asr.AsrResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -13,14 +15,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Component
 @Slf4j
@@ -58,34 +58,35 @@ public class AsrUtil {
                 String.class
         );
 
-        JsonNode responseJson = objectMapper.readTree(response.getBody());
+        AsrResult asrResult = objectMapper.readValue(response.getBody(), AsrResult.class);
+        String result = AsrProcessor.processAudioFile(asrResult);
+
+        //将列表进行合并后排序的逻辑（1）
         //获取用户和机器人的对话结果
-        JsonNode stampSents = responseJson.get("stamp_sents");
-        List<AsrAnalyResult> stampSentsResults = JSON.parseArray(stampSents.toString(), AsrAnalyResult.class);
-        JsonNode stampSentsChannelTwo = responseJson.get("stamp_sents_channel_two");
-        List<AsrAnalyResult> stampSentsChannelTwoResults = JSON.parseArray(stampSentsChannelTwo.toString(), AsrAnalyResult.class);
-
-        //将列表进行合并后排序
-        List<CallRecord> list = new ArrayList<>();
-        List<CallRecord> stampSentsResultsList = new ArrayList<>();
-        List<CallRecord> stampSentsChannelTwoResultsList = new ArrayList<>();
-        stampSentsResults.stream().forEach(asrAnalyResult -> {
-            stampSentsResultsList.add(new CallRecord().setCallContent(asrAnalyResult.getText_seg()).setRobot(false).setStart(asrAnalyResult.getStart()).setEnd(asrAnalyResult.getEnd()));
-        });
-        stampSentsChannelTwoResults.stream().forEach(asrAnalyResult -> {
-            stampSentsChannelTwoResultsList.add(new CallRecord().setCallContent(asrAnalyResult.getText_seg()).setRobot(true).setStart(asrAnalyResult.getStart()).setEnd(asrAnalyResult.getEnd()));
-        });
-        list.addAll(stampSentsResultsList);
-        list.addAll(stampSentsChannelTwoResultsList);
-        List<CallRecord> collect = list.stream().sorted((o1, o2) -> o1.getStart().compareTo(o2.getStart())).collect(Collectors.toList());
-
-
-        String result = JSON.toJSONString(collect);
-        //先分别组装在进行合并的逻辑
+//        JsonNode stampSents = responseJson.get("stamp_sents");
+//        List<AsrAnalyResult> stampSentsResults = JSON.parseArray(stampSents.toString(), AsrAnalyResult.class);
+//        JsonNode stampSentsChannelTwo = responseJson.get("stamp_sents_channel_two");
+//        List<AsrAnalyResult> stampSentsChannelTwoResults = JSON.parseArray(stampSentsChannelTwo.toString(), AsrAnalyResult.class);
+//        List<CallRecord> list = new ArrayList<>();
+//        List<CallRecord> stampSentsResultsList = new ArrayList<>();
+//        List<CallRecord> stampSentsChannelTwoResultsList = new ArrayList<>();
+//        stampSentsResults.stream().forEach(asrAnalyResult -> {
+//            stampSentsResultsList.add(new CallRecord().setCallContent(asrAnalyResult.getText_seg()).setRobot(false).setStart(asrAnalyResult.getStart()).setEnd(asrAnalyResult.getEnd()));
+//        });
+//        stampSentsChannelTwoResults.stream().forEach(asrAnalyResult -> {
+//            stampSentsChannelTwoResultsList.add(new CallRecord().setCallContent(asrAnalyResult.getText_seg()).setRobot(true).setStart(asrAnalyResult.getStart()).setEnd(asrAnalyResult.getEnd()));
+//        });
+//        list.addAll(stampSentsResultsList);
+//        list.addAll(stampSentsChannelTwoResultsList);
+//        List<CallRecord> collect = list.stream().sorted((o1, o2) -> o1.getStart().compareTo(o2.getStart())).collect(Collectors.toList());
+//        String result = JSON.toJSONString(collect);
+        //先分别组装在进行合并的逻辑（2）
 //        List<AsrAnalyResult> userAnalyResults = spliceStampTexts(stampSentsResults);
 //        List<AsrAnalyResult> robotAnalyResults = spliceStampTexts(stampSentsChannelTwoResults);
 //        String result = unionAnalyResult(userAnalyResults, robotAnalyResults);
-        // 检查响应状态
+
+        //第三种处理逻辑
+
         if (!StringUtils.isBlank(result)) {
             return result;
         } else {
