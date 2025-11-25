@@ -98,7 +98,7 @@ public class AsrProcessor {
         List<String> list= new ArrayList<>();
         list.add("呃");
         list.add("啊");
-        List<Sentence> collect = sentences.stream().filter(s -> list.contains(s.text_seg)).collect(Collectors.toList());
+        List<Sentence> collect = sentences.stream().filter(s -> !list.contains(s.text_seg)).collect(Collectors.toList());
         // 1. 先对每个句子进行字间隔分段
         List<Sentence> allSegments = new ArrayList<>();
         for (Sentence s : collect) {
