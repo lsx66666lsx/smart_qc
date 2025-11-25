@@ -78,7 +78,7 @@ public class CallRecord {
      */
     private Integer voiceCostTime;
 
-    private Integer start;
+    private Long start;
 
-    private Integer end;
+    private Long end;
 }
