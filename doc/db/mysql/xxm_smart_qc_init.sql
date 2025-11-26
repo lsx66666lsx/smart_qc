@@ -142,7 +142,7 @@ INSERT INTO `t_qc_field_metadata` (`qc_object`, `field_code`, `field_label_cn`, 
 VALUES
 -- AI转人工(qc_object=0)相关的字段
 (0, 'business_id', '场景id', 2, 1, 'not_contains,contains', '场景'),
-(0, 'data_source_batch', 'AI外呼批次名称', 1, 1, 'equals', 'AI外呼批次'),
+(0, 'show_name', 'AI外呼批次名称', 1, 1, 'equals', 'AI外呼批次'),
 (0, 'bank_org', '机构编号', 2, 1, 'not_contains,contains', '机构编号'),
 (0, 'cust_receiver', '坐席名称', 1, 1, 'not_contains,contains', 'AI转人工的坐席名称'),
 (0, 'call_type', '通话类型', 2, 1, 'not_contains,contains', '通话类型2-AI转人工,3人工外呼'),
