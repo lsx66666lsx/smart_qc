@@ -84,16 +84,16 @@ public interface FieldMetadataFeignClient {
                                               @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 
     //根据机构编号查询机构信息
-    @GetMapping("/queryBankOrgByCode")
+    @GetMapping("/v1/sys_notify/queryBankOrgByCode")
     BankOrgVo queryBankOrgByCode(@RequestParam("code") String code,
                                  @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 
     //查询所有的场景信息
-    @GetMapping("/queryAllBusiness")
+    @GetMapping("/v1/sys_notify/queryAllBusiness")
     List<BusinessVo> queryAllBusiness(@RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 
     //根据场景id查询场景名称
-    @GetMapping("/queryBusinessById")
+    @GetMapping("/v1/sys_notify/queryBusinessById")
     BusinessVo queryBusinessById(@RequestParam("id") Integer id,
                                  @RequestHeader(BusinessConstants.SecurityConstants.FROM) String form);
 }
