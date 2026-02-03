@@ -60,7 +60,7 @@ public class CustomRejectedHandler implements RejectedExecutionHandler {
                     taskManageService.stopTask(task.getId(), task.getQcType());
 //                    AnnouncementSubmit announcementSubmit = getAnnouncementSubmit();
 //                    announcementSubmit.setContent("因资源不足导致质检任务"+task.getTaskName()+"被迫暂停,待资源充足可点击开启按钮继续执行");
-//                    fieldMetadataFeignClient.submitAnnouncement(announcementSubmit, BusinessConstants.SecurityConstants.FROM_IN);
+//                    fieldMetadataFeignClient.submitAnnouncement(announcementSubmit, );
                 });
 
             } else if (contextRunnable.getTaskDetail() != null) {
@@ -71,7 +71,7 @@ public class CustomRejectedHandler implements RejectedExecutionHandler {
                 taskDetailService.updateById(new TaskDetailEntity().setId(taskDetails).setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FAIL));
 //                AnnouncementSubmit announcementSubmit = getAnnouncementSubmit();
 //                announcementSubmit.setContent("因资源不足导致质检任务" + task.getTaskName() + "中的任务详情" + taskDetailEntity.getId() + "执行失败,待资源充足可点击重试按钮");
-//                fieldMetadataFeignClient.submitAnnouncement(announcementSubmit, BusinessConstants.SecurityConstants.FROM_IN);
+//                fieldMetadataFeignClient.submitAnnouncement(announcementSubmit, );
             }
         } catch (Exception e) {
             // 反射失败（如JDK版本差异导致字段名变化），记录日志不中断流程

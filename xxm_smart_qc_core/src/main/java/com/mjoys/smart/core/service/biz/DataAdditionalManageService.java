@@ -63,7 +63,7 @@ public class DataAdditionalManageService {
             String result = fieldMetadataManageService.generateWhereSql(conditionGroupByTaskId, BusinessConstants.TaskConstants.AI_QC_Object);
             String whereSql = result+"and t1.id="+dialId;
             //增加话单
-            DialResultVo dialResultVo = fieldMetadataFeignClient.queryNewAiDialResult(whereSql, BusinessConstants.SecurityConstants.FROM_IN);
+            DialResultVo dialResultVo = fieldMetadataFeignClient.queryNewAiDialResult(whereSql );
 
             if (dialResultVo== null|| dialResultVo.getCustReceiver()== null){
                 log.info("该话单{}不符合质检任务{}的条件要求",dialId,task.getTaskName());
@@ -104,10 +104,10 @@ public class DataAdditionalManageService {
         DialContentVo dialContentVo;
         if (qcObject==BusinessConstants.TaskConstants.AI_QC_Object){
             //获取AI外呼内容
-            dialContentVo=fieldMetadataFeignClient.queryAiDialContent(dialId, BusinessConstants.SecurityConstants.FROM_IN);
+            dialContentVo=fieldMetadataFeignClient.queryAiDialContent(dialId);
         }else{
             //TODO获取人工外呼内容
-            dialContentVo=fieldMetadataFeignClient.queryAiDialContent(dialId, BusinessConstants.SecurityConstants.FROM_IN);
+            dialContentVo=fieldMetadataFeignClient.queryAiDialContent(dialId);
         }
 
         //获取需要AI质检的任务id
@@ -120,7 +120,6 @@ public class DataAdditionalManageService {
                 DialBatchQualityCheckRequest request = new DialBatchQualityCheckRequest()
                         .setTaskId(taskDetailEntity.getTaskId())
                         .setTaskDetailId(taskDetailEntity.getId())
-                        .setApiKey(BusinessConstants.SecurityConstants.FROM_IN)
                         .setDialContentVo(new DialContentVo().setDialId(dialId).setContent(dialContentVo.getContent()))
                         .setAiQcTaskIdAndQCStatus(aiQcTaskIdAndQCStatus);
                 //获取该AI质检任务使用的模型的apiKey

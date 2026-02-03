@@ -216,9 +216,9 @@ public class TaskManageController {
         String whereSql = fieldMetadataManageService.generateWhereSql(conditionGroups, qcObject);
         Integer count=0;
         if (qcObject.equals(BusinessConstants.TaskConstants.AI_QC_Object)){
-            count=fieldMetadataFeignClient.queryAiDialCount(whereSql, BusinessConstants.SecurityConstants.FROM_IN).getCount();
+            count=fieldMetadataFeignClient.queryAiDialCount(whereSql).getCount();
         }else if (qcObject.equals(BusinessConstants.TaskConstants.MANUAL_QC_Object)){
-            count=fieldMetadataFeignClient.queryCrmDialCount(whereSql,BusinessConstants.SecurityConstants.FROM_IN).getCount();
+            count=fieldMetadataFeignClient.queryCrmDialCount(whereSql).getCount();
         }
         if (count==null||count>BusinessConstants.TaskDetailConstants.TASK_DETAIL_Max_DATA_COUNT||count==0){
             return MessageBeanT.fail("数据量超出最大值或没有符合条件的数据");

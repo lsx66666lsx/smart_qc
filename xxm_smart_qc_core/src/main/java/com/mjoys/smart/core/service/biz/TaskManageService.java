@@ -198,7 +198,7 @@ public class TaskManageService {
         if (records.isEmpty()) {
             return new Page<>();
         }
-        List<UacUserSmartVo> uacUserSmartVos = fieldMetadataFeignClient.queryAllUsers(BusinessConstants.SecurityConstants.FROM_IN);
+        List<UacUserSmartVo> uacUserSmartVos = fieldMetadataFeignClient.queryAllUsers();
         //将任务实体转换为VO对象，并补充模型名称和质检统计信息
         List<TaskQueryVO> taskQueryVOList =  records.stream().map(taskEntity -> {
             TaskQueryVO taskQueryVO = new TaskQueryVO();
@@ -311,11 +311,11 @@ public class TaskManageService {
         if (taskEntity.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object)){
 //            System.out.println("批量获取AI外呼数据的开始时间" + LocalDateTime.now());
             //分批获取外呼录音信息
-            dialResultVos = fieldMetadataFeignClient.queryAiDialResult(whereSql, BusinessConstants.SecurityConstants.FROM_IN);
+            dialResultVos = fieldMetadataFeignClient.queryAiDialResult(whereSql);
             taskDetailList = generateDialTaskDetailList(dialResultVos, taskEntity);
 //            System.out.println("批量获取AI外呼数据的结束时间" + LocalDateTime.now());
         }else if (taskEntity.getQcObject().equals(BusinessConstants.TaskConstants.MANUAL_QC_Object)){
-            dialResultVos = fieldMetadataFeignClient.queryCrmDialResult(whereSql, BusinessConstants.SecurityConstants.FROM_IN);
+            dialResultVos = fieldMetadataFeignClient.queryCrmDialResult(whereSql);
             taskDetailList = generateDialTaskDetailList(dialResultVos, taskEntity);
         }
 
@@ -391,8 +391,7 @@ public class TaskManageService {
             int toIndex = Math.min(fromIndex + BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT, dialIdList.size());
             List<Integer> integers = dialIdList.subList(fromIndex, toIndex);
             List<DialContentVo> dialContentVos = fieldMetadataFeignClient.queryBatchAiDialContent(integers, 0,
-                    BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT,
-                    BusinessConstants.SecurityConstants.FROM_IN);
+                    BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT);
 //            System.out.println("处理第"+i+"批次的开始时间" + LocalDateTime.now());
             //根据话单id找到对应的任务详情id
             dialContentVos.stream().forEach(dialContentVo -> {
@@ -586,7 +585,7 @@ public class TaskManageService {
         taskStatisticVO.setModelName(modelService.getById(task.getModelId()).getModelName());
 
         //将UserId转换为用户名
-        List<UacUserSmartVo> uacUserSmartVos = fieldMetadataFeignClient.queryAllUsers(BusinessConstants.SecurityConstants.FROM_IN);
+        List<UacUserSmartVo> uacUserSmartVos = fieldMetadataFeignClient.queryAllUsers();
         taskStatisticVO.setUserName(uacUserSmartVos.stream().filter(uacUserSmartVo -> uacUserSmartVo.getUserId().equals(task.getUserId())).findFirst().map(UacUserSmartVo::getUsername).orElse(""));
 
         if(total > 0){

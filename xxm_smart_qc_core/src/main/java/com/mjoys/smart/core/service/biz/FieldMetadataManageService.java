@@ -109,7 +109,7 @@ public class FieldMetadataManageService {
         }
         //获取用户信息(因传过来的是坐席id，但是数据库存的是坐席名称)
 //        if (StringUtils.equals(fieldCode,"cust_receiver")){
-//            UacUserSmartVo uacUserSmartVo = fieldMetadataFeignClient.querySeatById(Integer.parseInt(condition.getValue()), BusinessConstants.SecurityConstants.FROM_IN);
+//            UacUserSmartVo uacUserSmartVo = fieldMetadataFeignClient.querySeatById(Integer.parseInt(condition.getValue()), );
 //            condition.setValue(uacUserSmartVo.getUsername());
 //        }
         if (qcObject.equals(BusinessConstants.TaskConstants.AI_QC_Object)){

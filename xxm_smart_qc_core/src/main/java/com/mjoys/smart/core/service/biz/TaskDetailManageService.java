@@ -69,11 +69,11 @@ public class TaskDetailManageService {
     public String getRecordFile(TaskDetailEntity taskDetail) {
         if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)) {
             //根据任务详情中通话记录id去t_dial_result表中查询录音文件存储位置
-            DialFilePathVo dialFilePathVo = fieldMetadataFeignClient.queryAiDialRecordFilePath(taskDetail.getResId(), BusinessConstants.SecurityConstants.FROM_IN);
+            DialFilePathVo dialFilePathVo = fieldMetadataFeignClient.queryAiDialRecordFilePath(taskDetail.getResId());
             return dialFilePathVo.getFilePath();
         } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)) {
             //根据任务详情中通话记录id去t_crm_call_log表中查询录音文件存储位置
-            DialFilePathVo dialFilePathVo = fieldMetadataFeignClient.queryCrmDialRecordFilePath(taskDetail.getResId(), BusinessConstants.SecurityConstants.FROM_IN);
+            DialFilePathVo dialFilePathVo = fieldMetadataFeignClient.queryCrmDialRecordFilePath(taskDetail.getResId());
             return dialFilePathVo.getFilePath();
         } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
             String recordFilePath = recordAnalyService.getRecordFile(taskDetail.getId());
@@ -202,7 +202,7 @@ public class TaskDetailManageService {
     }
 
     public String getRecordAnalyByCallId(Integer resId) {
-        DialContentVo dialContentVo = fieldMetadataFeignClient.queryAiDialContent(resId, BusinessConstants.SecurityConstants.FROM_IN);
+        DialContentVo dialContentVo = fieldMetadataFeignClient.queryAiDialContent(resId);
         if(dialContentVo==null){
             return "";
         }

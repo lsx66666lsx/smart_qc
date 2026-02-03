@@ -171,7 +171,7 @@ public class TaskConditionGroupManageService {
         //获取坐席名称
         if ("cust_receiver".equals(metadata.getFieldCode())) {
             value = Arrays.stream(value.split(","))
-                    .map(str->fieldMetadataFeignClient.querySeatById(Integer.parseInt(str), BusinessConstants.SecurityConstants.FROM_IN).getUsername())
+                    .map(str->fieldMetadataFeignClient.querySeatById(Integer.parseInt(str)).getUsername())
                     .filter(Objects::nonNull)
                     .collect(Collectors.joining(","));
         }
@@ -185,12 +185,12 @@ public class TaskConditionGroupManageService {
         //反显场景和机构
 //        if ("business_id".equals(metadata.getFieldCode())||"biz_id".equals(metadata.getFieldCode())){
 //            value = Arrays.stream(value.split(","))
-//                    .map(str->fieldMetadataFeignClient.queryBusinessById(Integer.parseInt(str), BusinessConstants.SecurityConstants.FROM_IN).getBusinessName())
+//                    .map(str->fieldMetadataFeignClient.queryBusinessById(Integer.parseInt(str), ).getBusinessName())
 //                    .collect(Collectors.joining(","));
 //        }
 //        if ("bank_org".equals(metadata.getFieldCode())||"org_code".equals(metadata.getFieldCode())){
 //            value = Arrays.stream(value.split(","))
-//                    .map(str->fieldMetadataFeignClient.queryBankOrgByCode(str, BusinessConstants.SecurityConstants.FROM_IN).getCode())
+//                    .map(str->fieldMetadataFeignClient.queryBankOrgByCode(str, ).getCode())
 //                    .collect(Collectors.joining(","));
 //        }
         return value;
