@@ -4,7 +4,7 @@
     <parent>
         <groupId>com.mjoys</groupId>
         <artifactId>xxm_smart_qc</artifactId>
-        <version>1.0.0</version>
+        <version>1.0.80</version>
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
