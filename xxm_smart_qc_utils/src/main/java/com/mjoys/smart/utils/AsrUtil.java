@@ -25,15 +25,12 @@ public class AsrUtil {
     @Value("${asr.addr}")
     private String addr;
 
-    @Resource
-    private RestTemplate restTemplate;
-
     @Autowired
     private ObjectMapper objectMapper;
     /**
      * 调用分析服务的核心方法
      */
-    public String callAnalysisService(String filePath) throws Exception {
+    public String callAnalysisService(String filePath){
 
 //        // 设置请求头
 //        HttpHeaders headers = new HttpHeaders();
