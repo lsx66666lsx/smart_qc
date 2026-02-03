@@ -29,12 +29,10 @@ import com.mjoys.smart.utils.FileUtil;
 import com.mjoys.smart.utils.StringUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.client.producer.SendCallback;
-import org.apache.rocketmq.client.producer.SendResult;
-import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.pulsar.core.PulsarTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -86,7 +84,7 @@ public class TaskManageService {
     private TaskConditionService taskConditionService;
 
     @Resource
-    private RocketMQTemplate rocketMQTemplate;
+    private PulsarTemplate<String> pulsarTemplate;
 
     @Resource
     private RedissonClient redissonClient;
@@ -539,43 +537,37 @@ public class TaskManageService {
         String compress = StringUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests));
 //        System.out.println(compress.getBytes(StandardCharsets.UTF_8).length);
 
-        rocketMQTemplate.asyncSend(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, compress, new SendCallback() {
-            @Override
-            public void onSuccess(SendResult sendResult) {
-                task.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
-                task.setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING);
-                taskService.saveOrUpdate(task);
-                redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + task.getId()).
-                        set(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING,
-                                BusinessConstants.TaskConstants.TASK_START_STOP_HOUR_TIME,
-                                TimeUnit.HOURS);
-                log.info("发送质检任务{}消息成功", task.getTaskName());
-            }
-
-            @Override
-            public void onException(Throwable throwable) {
-                log.error("发送质检任务{}消息失败",task.getTaskName());
-            }
-        });
+        pulsarTemplate.sendAsync(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, compress)
+                .thenAccept(messageId -> {
+                    task.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
+                    task.setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING);
+                    taskService.saveOrUpdate(task);
+                    redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + task.getId()).
+                            set(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING,
+                                    BusinessConstants.TaskConstants.TASK_START_STOP_HOUR_TIME,
+                                    TimeUnit.HOURS);
+                    log.info("发送质检任务{}消息成功", task.getTaskName());
+                })
+                .exceptionally(throwable -> {
+                    log.error("发送质检任务{}消息失败", task.getTaskName());
+                    return null;
+                });
     }
 
     private void recordBatchAnalyAsyncSend(TaskEntity task, List<RecordAnalyEntity> recordAnalyEntities) {
-        rocketMQTemplate.asyncSend(RocketmqConstant.RECORD_BATCH_ANALY_TOPIC,recordAnalyEntities,new SendCallback() {
-            @Override
-            public void onSuccess(SendResult sendResult) {
-                if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
-                    task.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
-                }
-                task.setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING);
-                taskService.saveOrUpdate(task);
-                log.info("任务{}向{}发送消息成功",task.getId(),RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
-            }
-
-            @Override
-            public void onException(Throwable throwable) {
-                log.info("任务{}向{}发送消息失败",task.getId(),RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
-            }
-        });
+        pulsarTemplate.sendAsync(RocketmqConstant.RECORD_BATCH_ANALY_TOPIC, JSON.toJSONString(recordAnalyEntities))
+                .thenAccept(messageId -> {
+                    if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
+                        task.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
+                    }
+                    task.setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING);
+                    taskService.saveOrUpdate(task);
+                    log.info("任务{}向{}发送消息成功", task.getId(), RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
+                })
+                .exceptionally(throwable -> {
+                    log.info("任务{}向{}发送消息失败", task.getId(), RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
+                    return null;
+                });
     }
 
     public TaskStatisticVO getStatistic(TaskEntity task) {

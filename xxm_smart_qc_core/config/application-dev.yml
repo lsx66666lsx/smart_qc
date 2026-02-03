@@ -13,13 +13,6 @@ feign:
       default:  # 全局配置
         connect-timeout: 5000  # 连接超时时间，单位毫秒
         read-timeout: 10000
-rocketmq:
-  name-server: 192.168.191.63:9876
-  producer:
-    group: xxm_smart_qc
-  # 异步发送失败重试次数
-  retry-times-when-send-async-failed: 6
-  retry-times-when-send-failed: 6
 #MYSQL url
 spring:
   datasource:
@@ -58,6 +51,14 @@ spring:
           max-wait: -1
           max-idle: 5
           min-idle: 1
+  pulsar:
+    client:
+      service-url: pulsar://192.168.191.63:6650   # Pulsar服务地址
+    producer:
+      topic-name: xxm_smart_qc                    # 默认生产主题
+    consumer:
+      subscription-name: my-subscription          # 默认订阅名
+      subscription-type: Shared
 
 mybatis-plus:
   mapper-locations: classpath*:mapper/*Mapper.xml
@@ -88,3 +89,4 @@ sm4:
     mode: CBC        # 加密模式：CBC模式提供更高安全性
     fallback:
       enabled: true  # 启用降级处理，支持ECB模式解密旧数据
+                 # 共享订阅（支持多消费者）

@@ -1,10 +1,10 @@
 package com.mjoys.smart.core.service.biz;
 
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
@@ -20,28 +20,13 @@ import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.entity.DialContentVo;
 import com.mjoys.smart.entity.DialFilePathVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
-import com.mjoys.smart.utils.FileUtil;
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
-import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.InputStreamResource;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.messaging.support.MessageBuilder;
+import org.springframework.pulsar.core.PulsarTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
-
-import java.net.HttpURLConnection;
-import java.net.InetAddress;
-import java.net.URL;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -58,7 +43,7 @@ public class TaskDetailManageService {
     private RecordAnalyService recordAnalyService;
 
     @Resource
-    private RocketMQTemplate rocketMQTemplate;
+    private PulsarTemplate<String> pulsarTemplate;
 
     @Autowired
     private TaskDetailResultService taskDetailResultService;
@@ -230,10 +215,8 @@ public class TaskDetailManageService {
                     .setTaskId(taskDetail.getTaskId())
                     .setTaskDetailId(taskDetail.getId()));
 
-            rocketMQTemplate.send(RocketmqConstant.RECORD_ANALY_TOPIC,
-                    MessageBuilder
-                            .withPayload(recordAnaly)
-                            .build());
+            pulsarTemplate.send(RocketmqConstant.RECORD_ANALY_TOPIC,
+                    JSON.toJSONString(recordAnaly));
             return;
         }
         HashMap<Integer, Long> map = new HashMap<>();
@@ -247,10 +230,8 @@ public class TaskDetailManageService {
         aiSmartQcMsg.setContent(getRecordAnalyByCallId(taskDetail.getResId()));
         aiSmartQcMsg.setMap(map);
         aiSmartQcMsg.setApiKey(apiKey);
-        rocketMQTemplate.send(RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
-                MessageBuilder
-                        .withPayload(aiSmartQcMsg)
-                        .build());
+        pulsarTemplate.send(RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
+                JSON.toJSONString(aiSmartQcMsg));
     }
 
     public void updateTaskDetailByResult(Long taskDetailId, List<TaskDetailResultDTO> taskDetailResultDTOList, String qcComment, String triggerQcRules) {

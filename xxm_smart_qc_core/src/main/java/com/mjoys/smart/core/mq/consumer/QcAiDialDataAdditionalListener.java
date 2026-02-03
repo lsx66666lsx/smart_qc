@@ -1,7 +1,7 @@
 
 package com.mjoys.smart.core.mq.consumer;
 
-import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson2.JSON;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.core.dto.Msg.DialResultMsg;
@@ -12,10 +12,9 @@ import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.utils.StringUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
-import org.apache.rocketmq.spring.core.RocketMQListener;
-import org.apache.rocketmq.spring.core.RocketMQTemplate;
-import org.springframework.messaging.support.MessageBuilder;
+import org.apache.pulsar.common.schema.SchemaType;
+import org.springframework.pulsar.annotation.PulsarListener;
+import org.springframework.pulsar.core.PulsarTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -26,13 +25,7 @@ import java.util.List;
  */
 @Slf4j
 @Component
-@RocketMQMessageListener(
-        topic = RocketmqConstant.AI_DIAL_DATA_ADDITIONAL_TOPIC,
-        consumerGroup = "ai-dial-result-data-additional-consumer-group",
-        consumeThreadMax = 1,
-        consumeThreadNumber = 1
-)
-public class QcAiDialDataAdditionalListener implements RocketMQListener<String> {
+public class QcAiDialDataAdditionalListener{
 
     @Resource
     private TaskManageService taskManageService;
@@ -41,11 +34,17 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
     private FieldMetadataFeignClient fieldMetadataFeignClient;
 
     @Resource
-    private RocketMQTemplate rocketMQTemplate;
+    private PulsarTemplate<String> pulsarTemplate;
 
     @Resource
     private DataAdditionalManageService dataAdditionalManageService;
-    @Override
+    @PulsarListener(
+            topics = RocketmqConstant.AI_DIAL_DATA_ADDITIONAL_TOPIC,
+            subscriptionName = "ai-dial-result-data-additional-subscription",
+            subscriptionType = org.apache.pulsar.client.api.SubscriptionType.Shared,
+            concurrency = "1",
+            schemaType = SchemaType.STRING
+    )
     public void onMessage(String message) {
         //人工外呼数据追加实现后，和这边整合，封装一个方法进行AI外呼和人工外呼一样的逻辑执行
         log.info("QcAiDialDataAdditionalListener收到ai相关外呼msg:{}", message);
@@ -64,10 +63,8 @@ public class QcAiDialDataAdditionalListener implements RocketMQListener<String> 
         }
         log.info("AI外呼话单{}数据追加完成",dialId);
         try {
-            rocketMQTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
-                    MessageBuilder
-                            .withPayload(StringUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests)))
-                            .build()
+            pulsarTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
+                    StringUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests))
             );
         } catch (Exception e) {
             log.error("发送AI外呼话单数据录音文本到MQ失败，话单id: {}, 错误: {}", dialId, e.getMessage(), e);

@@ -1,6 +1,6 @@
 package com.mjoys.smart.core.mq.consumer;
 
-import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson2.JSON;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.RocketmqConstant;
 import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
@@ -15,8 +15,8 @@ import com.mjoys.smart.entity.RuleCheckResultVo;
 import com.mjoys.smart.utils.DifyUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
-import org.apache.rocketmq.spring.core.RocketMQListener;
+import org.apache.pulsar.common.schema.SchemaType;
+import org.springframework.pulsar.annotation.PulsarListener;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -28,13 +28,7 @@ import java.util.Map;
  */
 @Slf4j
 @Component
-@RocketMQMessageListener(
-        topic = RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
-        consumerGroup = "dial-quality-check-consumer-group",
-        consumeThreadMax = 1,
-        consumeThreadNumber = 1
-)
-public class DialQualityCheckListener implements RocketMQListener<String> {
+public class DialQualityCheckListener{
 
     @Resource
     private DifyUtil difyUtil;
@@ -49,7 +43,14 @@ public class DialQualityCheckListener implements RocketMQListener<String> {
 
     @Resource
     private TaskManageService taskManageService;
-    @Override
+
+    @PulsarListener(
+            topics = RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
+            subscriptionName = "dialquality-subscription",
+            subscriptionType = org.apache.pulsar.client.api.SubscriptionType.Shared,
+            concurrency = "1",
+            schemaType = SchemaType.STRING
+    )
     public void onMessage(String message) {
         log.info("DialQualityCheckListener收到AI质检的数据信息msg:{}", message);
         log.info("DialQualityCheckListener开始处理接受到的AI质检数据:{}", System.currentTimeMillis());
