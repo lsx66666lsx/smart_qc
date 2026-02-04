@@ -15,72 +15,72 @@ public interface FieldMetadataFeignClient {
      * 查询所有用户
      * @return
      */
-    @GetMapping("/v1/qcSmart/queryAllUsers")
+    @GetMapping("/manage/v1/qcSmart/queryAllUsers")
     List<UacUserSmartVo> queryAllUsers();
 
     /**
      * 查询所有的坐席
      * @return
      */
-    @GetMapping("/v1/qcSmart/queryAllSeat")
+    @GetMapping("/manage/v1/qcSmart/queryAllSeat")
     List<UacUserSmartVo> queryAllSeat() ;
 
     //查询某任务筛选的AI转人工数据量
-    @PostMapping("/v1/qcSmart/queryAiDialCount")
+    @PostMapping("/manage/v1/qcSmart/queryAiDialCount")
     DialCountVo queryAiDialCount(@RequestBody String result);
 
     //查询某任务筛选的人工外呼数据量
-    @PostMapping("/v1/qcSmart/queryCrmDialCount")
+    @PostMapping("/manage/v1/qcSmart/queryCrmDialCount")
     DialCountVo queryCrmDialCount(@RequestBody String result);
 
     //查询某任务筛选的AI转人工数据
-    @PostMapping("/v1/qcSmart/queryAiDialResult")
+    @PostMapping("/manage/v1/qcSmart/queryAiDialResult")
     List<DialResultVo> queryAiDialResult(@RequestBody String result);
 
     //查询某任务筛选的人工外呼数据
-    @PostMapping("/v1/qcSmart/queryCrmDialResult")
+    @PostMapping("/manage/v1/qcSmart/queryCrmDialResult")
     List<DialResultVo> queryCrmDialResult(@RequestBody String result);
 
 
     //获取某任务筛选的AI转人工数据内容
-    @GetMapping("/v1/qcSmart/queryAiDialContent")
+    @GetMapping("/manage/v1/qcSmart/queryAiDialContent")
     DialContentVo queryAiDialContent(@RequestParam("dialId") Integer dialId);
 
     //批量获取某任务筛选的AI转人工数据内容
-    @GetMapping("/v1/qcSmart/queryBatchAiDialContent")
+    @GetMapping("/manage/v1/qcSmart/queryBatchAiDialContent")
     List<DialContentVo> queryBatchAiDialContent(@RequestParam("dialIdList") List<Integer> dialIdList,
                                           @RequestParam("page") Integer page,
                                           @RequestParam("pageSize") Integer pageSize);
 
-    @GetMapping("/v1/qcSmart/queryAiDialRecordFilePath")
+    @GetMapping("/manage/v1/qcSmart/queryAiDialRecordFilePath")
     DialFilePathVo queryAiDialRecordFilePath(@RequestParam("dialId") Integer dialId);
 
 
     //查询新数据的坐席信息（来源：数据追加）未在mange主分支实现
-    @PostMapping("/v1/qcSmart/queryNewAiDialResult")
+    @PostMapping("/manage/v1/qcSmart/queryNewAiDialResult")
     DialResultVo queryNewAiDialResult(@RequestBody String result);
 
     //查询人工外呼录音文件的地址-未在mange主分支实现
-    @GetMapping("/v1/qcSmart/queryCrmDialRecordFilePath")
+    @GetMapping("/manage/v1/qcSmart/queryCrmDialRecordFilePath")
     DialFilePathVo queryCrmDialRecordFilePath(@RequestParam("crmDialId") Integer crmDialId);
 
     //查询某个坐席，未在mange主分支实现
-    @GetMapping("/v1/qcSmart/querySeatById")
+    @GetMapping("/manage/v1/qcSmart/querySeatById")
     UacUserSmartVo querySeatById(@RequestParam("id") Integer id);
 
     //向消息中心发送消息
-    @PostMapping("/v1/sys_notify/save")
+    @PostMapping("/manage/v1/sys_notify/save")
     ManageResponseVO<Void> submitAnnouncement(@RequestBody AnnouncementSubmit announcementSubmit);
 
     //根据机构编号查询机构信息
-    @GetMapping("/v1/sys_notify/queryBankOrgByCode")
+    @GetMapping("/manage/v1/sys_notify/queryBankOrgByCode")
     BankOrgVo queryBankOrgByCode(@RequestParam("code") String code);
 
     //查询所有的场景信息
-    @GetMapping("/v1/sys_notify/queryAllBusiness")
+    @GetMapping("/manage/v1/sys_notify/queryAllBusiness")
     List<BusinessVo> queryAllBusiness();
 
     //根据场景id查询场景名称
-    @GetMapping("/v1/sys_notify/queryBusinessById")
+    @GetMapping("/manage/v1/sys_notify/queryBusinessById")
     BusinessVo queryBusinessById(@RequestParam("id") Integer id);
 }
