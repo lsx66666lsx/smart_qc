@@ -47,10 +47,9 @@ public class RuleManageController {
             log.error("模型不存在");
             return MessageBeanT.fail("模型不存在");
         }
-        // TODO 获取当前登录用户
-        log.info("用户：{}添加质检规则:{}", "admin", ruleDTO.getRuleName());
+        log.info("用户：{}添加质检规则:{}", user.getUser(), ruleDTO.getRuleName());
         boolean result = ruleManageService.addRule(ruleDTO);
-        log.info("用户：{}添加质检规则{}", "admin", result?"成功":"失败");
+        log.info("用户：{}添加质检规则{}", user.getUser(), result?"成功":"失败");
         return  result? MessageBeanT.success() : MessageBeanT.fail("添加规则失败");
     }
     /**
@@ -69,10 +68,9 @@ public class RuleManageController {
             log.error("规则不存在");
             return MessageBeanT.fail("规则不存在");
         }
-        // TODO 获取当前登录用户
-        log.info("用户：{}删除id为{}的质检规则", "admin", id);
+        log.info("用户：{}删除id为{}的质检规则", user.getUser(), id);
         boolean result = ruleManageService.deleteRuleById(id);
-        log.info("用户：{}删除id为{}的质检规则{}", "admin", id,result?"成功":"失败");
+        log.info("用户：{}删除id为{}的质检规则{}", user.getUser(), id,result?"成功":"失败");
         return result? MessageBeanT.success() : MessageBeanT.fail("删除规则失败");
     }
     /**
@@ -106,10 +104,9 @@ public class RuleManageController {
             log.error("规则编号已存在");
             return MessageBeanT.fail("规则编号已存在");
         }
-        // TODO 获取当前登录用户
-        log.info("用户：{}编辑id为{}的质检规则", "admin", ruleDTO.getId());
+        log.info("用户：{}编辑id为{}的质检规则", user.getUser(), ruleDTO.getId());
         boolean result = ruleManageService.updateRule(ruleDTO);
-        log.info("用户：{}编辑id为{}的质检规则{}", "admin", ruleDTO.getId(), result?"成功":"失败");
+        log.info("用户：{}编辑id为{}的质检规则{}", user.getUser(), ruleDTO.getId(), result?"成功":"失败");
         return result ? MessageBeanT.success() : MessageBeanT.fail("更新质检规则失败");
     }
     /**

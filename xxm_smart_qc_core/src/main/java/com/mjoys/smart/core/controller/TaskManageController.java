@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.generator.IFill;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
+import com.mjoys.smart.core.config.auth.CurrentUser;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.dto.request.SmartQCTaskRequest;
 import com.mjoys.smart.core.entity.TaskEntity;
@@ -16,6 +17,7 @@ import com.mjoys.smart.core.vo.TaskQueryVO;
 import com.mjoys.smart.core.vo.TaskStatisticVO;
 import com.mjoys.smart.entity.ConditionGroup;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
+import com.mjoys.uac.common.pojo.PreUacUser;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,7 +45,8 @@ public class TaskManageController {
      * 编辑质检任务
      */
     @PostMapping("/updateTask")
-    public MessageBeanT updateTask(@RequestBody TaskDTO taskDTO){
+    public MessageBeanT updateTask(@RequestBody TaskDTO taskDTO,
+                                   @CurrentUser PreUacUser user){
         if(taskDTO.getId() == null){
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
@@ -64,17 +67,17 @@ public class TaskManageController {
             log.error("任务名称已存在");
             return MessageBeanT.fail("任务名称已存在");
         }
-        //TODO 获取当前登录用户
         log.info("开始编辑质检任务{}",taskDTO.getId());
         boolean result = taskManageService.updateTaskById(taskDTO);
-        log.info("用户：{} 对id为{}的任务编辑{}", "admin", taskDTO.getId(), result?"成功":"失败");
+        log.info("用户：{} 对id为{}的任务编辑{}", user.getUser(), taskDTO.getId(), result?"成功":"失败");
         return result? MessageBeanT.success() : MessageBeanT.fail("更新任务失败");
     }
     /**
      * 删除质检任务
      */
     @GetMapping("/delTask")
-    public MessageBeanT delTask(@RequestParam("id") Integer id) throws IOException {
+    public MessageBeanT delTask(@RequestParam("id") Integer id,
+                                @CurrentUser PreUacUser user) throws IOException {
         if(id == null){
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
@@ -92,17 +95,17 @@ public class TaskManageController {
             log.error("任务正在人工质检中,请先将任务暂停");
             return MessageBeanT.fail("任务正在人工质检中，请先将任务暂停");
         }
-        // TODO 获取当前登录用户
         log.info("开始删除id为{}的任务", id);
         boolean result = taskManageService.delTask(id);
-        log.info("用户：{} 对id为{}的任务", "admin", id);
+        log.info("用户：{} 对id为{}的任务", user.getUser(), id);
         return  result? MessageBeanT.success() : MessageBeanT.fail("删除任务失败");
     }
     /**
      * 暂停质检任务
      */
     @GetMapping("/stopTask")
-    public MessageBeanT stopTask(@RequestParam("id") Integer id){
+    public MessageBeanT stopTask(@RequestParam("id") Integer id,
+                                 @CurrentUser PreUacUser user){
         if(id == null){
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
@@ -130,14 +133,14 @@ public class TaskManageController {
                 return MessageBeanT.fail("该质检对象的人工质检任务不允许暂停");
             }
         }
-        //TODO 获取当前登录用户
         log.info("开始暂停id为{}的任务", id);
         boolean result = taskManageService.stopTask(id, qcType);
-        log.info("用户：{} 对id为{}的任务暂停{}", "admin", id, result?"成功":"失败");
+        log.info("用户：{} 对id为{}的任务暂停{}", user.getUser(), id, result?"成功":"失败");
         return  result? MessageBeanT.success("暂停任务成功") : MessageBeanT.fail("暂停任务失败");
     }
     @GetMapping("/startTask")
-    public MessageBeanT startTask(@RequestParam("id") Integer taskId){
+    public MessageBeanT startTask(@RequestParam("id") Integer taskId,
+                                  @CurrentUser PreUacUser user){
         if (taskId == null){
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
@@ -161,10 +164,9 @@ public class TaskManageController {
                 return MessageBeanT.fail("任务未暂停");
             }
         }
-        //TODO 获取当前登录用户
         log.info("开始启动id为{}的任务", taskId);
         Boolean result =taskManageService.startTask(taskId);
-        log.info("用户：{} 对id为{}的任务启动{}", "admin", taskId, result?"成功":"失败");
+        log.info("用户：{} 对id为{}的任务启动{}",user.getUser(), taskId, result?"成功":"失败");
         return result ? MessageBeanT.success() : MessageBeanT.fail("启动任务失败");
     }
     /**

@@ -54,8 +54,7 @@ public class ModelManageController {
         }
         log.info("开始添加模型 名称：{}", modelDTO.getModelName());
         boolean result = modelManageService.addModel(modelDTO);
-        //TODO 获取当前登录用户
-        log.info("用户：{} 添加模型：{}{}", "admin", modelDTO.getModelName(),result?"成功":"失败");
+        log.info("用户：{} 添加模型：{}{}", user.getUser(), modelDTO.getModelName(),result?"成功":"失败");
         return result? MessageBeanT.success() :MessageBeanT.fail("添加模型失败");
     }
     /**
@@ -89,8 +88,7 @@ public class ModelManageController {
         }
         log.info("开始删除id为{}的模型", id);
         boolean result = modelManageService.deleteModelById(id);
-        //TODO 获取当前登录用户
-        log.info("用户：{} 删除id为{}的模型", "admin", id);
+        log.info("用户：{} 删除id为{}的模型", user.getUser(), id);
         return result? MessageBeanT.success() :MessageBeanT.fail("删除模型失败");
     }
     /**
@@ -126,9 +124,9 @@ public class ModelManageController {
             return MessageBeanT.fail("模型类型为人工质检模型时，apiKey不能填写");
         }
         //TODO 获取当前登录用户
-        log.info("开始更新模型：{}", "admin", modelDTO.getModelName());
+        log.info("开始更新模型：{}",  modelDTO.getModelName());
         boolean result = modelManageService.updateModel(modelDTO);
-        log.info("用户：{} 更新模型：{}{}", "admin", modelDTO.getModelName(),result?"成功":"失败");
+        log.info("用户：{} 更新模型：{}{}", user.getUser(), modelDTO.getModelName(),result?"成功":"失败");
         return result ? MessageBeanT.success() : MessageBeanT.fail("更新模型失败");
     }
     /**
