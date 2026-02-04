@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @Component
-@FeignClient(name = "XXM-MANAGE")
+@FeignClient(value = "XXM-MANAGE")
 public interface FieldMetadataFeignClient {
     /**
      * 查询所有用户
