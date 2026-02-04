@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
+import com.mjoys.smart.core.config.auth.CurrentUser;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.dto.request.TaskDetailResultRequest;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
@@ -22,6 +23,7 @@ import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.utils.FileUtil;
 import com.mjoys.smart.utils.StringUtils;
+import com.mjoys.uac.common.pojo.PreUacUser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -68,7 +70,8 @@ public class TaskDetailManageController {
      * @return
      */
     @PostMapping("/getTaskDetailList")
-    public MessageBeanT getTaskDetailList(@RequestBody TaskDetailDTO taskDetailDTO){
+    public MessageBeanT getTaskDetailList(@RequestBody TaskDetailDTO taskDetailDTO,
+                                          @CurrentUser PreUacUser user){
         if(taskDetailDTO.getTaskId() == null){
             log.error("任务id不能为空");
             return MessageBeanT.fail("任务id不能为空");
@@ -93,7 +96,8 @@ public class TaskDetailManageController {
      * 查询某任务详情的录音文件路径地址
      */
     @GetMapping("/getRecordFilePath")
-    public MessageBeanT getRecordFilePath(@RequestParam("id") Long id) {
+    public MessageBeanT getRecordFilePath(@RequestParam("id") Long id,
+                                          @CurrentUser PreUacUser user) {
         //清除的字段目录
         String target = "/xxm-smart-qc"+uploadPath;
         //获取手动上传录音文件的接口路径
@@ -141,7 +145,8 @@ public class TaskDetailManageController {
      * 获取手动上传录音的录音文件
      */
     @GetMapping("/getRecordFileByUpload")
-    public ResponseEntity<?> getRecordFileByUpload(@RequestParam("filepath") String filepath) throws MalformedURLException, UnsupportedEncodingException {
+    public ResponseEntity<?> getRecordFileByUpload(@RequestParam("filepath") String filepath,
+                                                   @CurrentUser PreUacUser user) throws MalformedURLException, UnsupportedEncodingException {
 
         if (filepath == null) {
             log.error("文件路径为空");
@@ -171,7 +176,8 @@ public class TaskDetailManageController {
      * 任务详情的重试按钮
      */
     @GetMapping("/retry")
-    public MessageBeanT retry(@RequestParam("id") Long id){
+    public MessageBeanT retry(@RequestParam("id") Long id,
+                              @CurrentUser PreUacUser user){
         if (id == null){
             log.error("任务详情id不能为空");
             return MessageBeanT.fail("任务详情id不能为空");
@@ -197,7 +203,8 @@ public class TaskDetailManageController {
      * 任务详情的批量重试按钮
      */
     @PostMapping("/retryBatch")
-    public MessageBeanT retryBatch(@RequestBody TaskDetailDTO taskDetailDTO){
+    public MessageBeanT retryBatch(@RequestBody TaskDetailDTO taskDetailDTO,
+                                   @CurrentUser PreUacUser user){
         return MessageBeanT.success();
     }
 
@@ -205,7 +212,8 @@ public class TaskDetailManageController {
      * 查询某任务详情的录音对话分析
      */
     @GetMapping("/getRecordAnaly")
-    public MessageBeanT getRecordAnaly(@RequestParam("id") Integer id){
+    public MessageBeanT getRecordAnaly(@RequestParam("id") Integer id,
+                                       @CurrentUser PreUacUser user){
         if(id == null){
             log.error("任务详情id不能为空");
             return MessageBeanT.fail("任务详情id不能为空");
@@ -253,7 +261,8 @@ public class TaskDetailManageController {
      * 查询某任务详情的质检结果
      */
     @PostMapping("/getTaskDetailResult")
-    public MessageBeanT getTaskDetailResult(@RequestBody TaskDetailDTO taskDetailDTO){
+    public MessageBeanT getTaskDetailResult(@RequestBody TaskDetailDTO taskDetailDTO,
+                                            @CurrentUser PreUacUser user){
         if(taskDetailDTO.getId() == null){
             log.error("任务详情id不能为空");
             return MessageBeanT.fail("任务详情id不能为空");
@@ -288,7 +297,8 @@ public class TaskDetailManageController {
      * 保存某任务详情的人工审核结果
      */
     @PostMapping("/saveResult")
-    public MessageBeanT saveResult(@RequestBody TaskDetailResultRequest taskDetailResultRequest){
+    public MessageBeanT saveResult(@RequestBody TaskDetailResultRequest taskDetailResultRequest,
+                                   @CurrentUser PreUacUser user){
         Long taskDetailId = taskDetailResultRequest.getTaskDetailId();
         if( taskDetailId== null){
             log.error("任务详情id不能为空");
@@ -316,7 +326,8 @@ public class TaskDetailManageController {
      * 更新某任务详情的人工审核结果
      */
     @PostMapping("/updateResult")
-    public MessageBeanT updateResult(@RequestBody TaskDetailResultRequest taskDetailResultRequest){
+    public MessageBeanT updateResult(@RequestBody TaskDetailResultRequest taskDetailResultRequest,
+                                     @CurrentUser PreUacUser user){
         Long taskDetailId = taskDetailResultRequest.getTaskDetailId();
         if( taskDetailId== null){
             log.error("任务详情id不能为空");
@@ -341,7 +352,8 @@ public class TaskDetailManageController {
      * 根据某个id查询详情数据
      */
     @GetMapping("/getTaskDetailById")
-    public MessageBeanT getTaskDetailById(@RequestParam("id") Long id){
+    public MessageBeanT getTaskDetailById(@RequestParam("id") Long id,
+                                          @CurrentUser PreUacUser user){
         TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(id);
         if(taskDetail == null){
             log.error("任务详情不存在");

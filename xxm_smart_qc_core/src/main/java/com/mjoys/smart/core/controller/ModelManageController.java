@@ -3,6 +3,7 @@ package com.mjoys.smart.core.controller;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
+import com.mjoys.smart.core.config.auth.CurrentUser;
 import com.mjoys.smart.core.dto.ModelDTO;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.entity.TaskEntity;
@@ -10,6 +11,7 @@ import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.core.vo.ModelIdAndNameVO;
 import com.mjoys.smart.core.vo.ModelVO;
+import com.mjoys.uac.common.pojo.PreUacUser;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +36,8 @@ public class ModelManageController {
      * @return
      */
     @PostMapping("/addModel")
-    public MessageBeanT addModel(@Validated @RequestBody ModelDTO modelDTO){
+    public MessageBeanT addModel(@Validated @RequestBody ModelDTO modelDTO,
+                                 @CurrentUser PreUacUser user){
         if(modelDTO.getModelType().equals(BusinessConstants.ModelConstants.MODEL_TYPE_AI) && StringUtils.isBlank(modelDTO.getApiKey())){
             log.error("模型类型为AI质检模型时，apiKey不能为空");
             return MessageBeanT.fail("请填写apiKey");
@@ -61,7 +64,8 @@ public class ModelManageController {
      * @return
      */
     @GetMapping("/deleteModel")
-    public MessageBeanT deleteModel(@RequestParam("id") Integer id){
+    public MessageBeanT deleteModel(@RequestParam("id") Integer id,
+                                    @CurrentUser PreUacUser user){
         if(id == null){
             log.error("模型id不能为空");
             return MessageBeanT.fail("模型id不能为空");
@@ -95,7 +99,8 @@ public class ModelManageController {
      * @return
      */
     @PostMapping("/updateModel")
-    public MessageBeanT updateModel(@Validated @RequestBody ModelDTO modelDTO){
+    public MessageBeanT updateModel(@Validated @RequestBody ModelDTO modelDTO,
+                                    @CurrentUser PreUacUser user){
         log.info("开始更新id为{}的模型", modelDTO.getId());
         if(modelDTO.getId() == null){
             log.error("模型id不能为空");

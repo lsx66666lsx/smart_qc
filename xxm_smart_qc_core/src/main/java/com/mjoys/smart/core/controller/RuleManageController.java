@@ -3,10 +3,12 @@ package com.mjoys.smart.core.controller;
 
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
+import com.mjoys.smart.core.config.auth.CurrentUser;
 import com.mjoys.smart.core.dto.RuleDTO;
 import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.RuleManageService;
 import com.mjoys.smart.core.vo.RuleVO;
+import com.mjoys.uac.common.pojo.PreUacUser;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +29,8 @@ public class RuleManageController {
      * @param ruleDTO
      */
     @PostMapping("/addRule")
-    public MessageBeanT addRule(@Valid @RequestBody RuleDTO ruleDTO){
+    public MessageBeanT addRule(@Valid @RequestBody RuleDTO ruleDTO,
+                                @CurrentUser PreUacUser user){
         //校验规则编号是否唯一
         boolean isCodeExist = ruleManageService.isRuleCodeExist(ruleDTO);
         if(isCodeExist){
@@ -55,7 +58,8 @@ public class RuleManageController {
      * @param id
      */
     @GetMapping("/deleteRule")
-    public MessageBeanT deleteRule(@RequestParam("id") Integer id){
+    public MessageBeanT deleteRule(@RequestParam("id") Integer id,
+                                   @CurrentUser PreUacUser user){
         if(id == null){
             log.error("规则id不能为空");
             return MessageBeanT.fail("规则id不能为空");
@@ -76,7 +80,8 @@ public class RuleManageController {
      * @param ruleDTO
      */
     @PostMapping("/updateRule")
-    public MessageBeanT updateRule(@Valid @RequestBody RuleDTO ruleDTO){
+    public MessageBeanT updateRule(@Valid @RequestBody RuleDTO ruleDTO,
+                                   @CurrentUser PreUacUser user){
         if(ruleDTO.getId() == null){
             log.error("规则id不能为空");
             return MessageBeanT.fail("规则id不能为空");
