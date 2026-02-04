@@ -1,6 +1,5 @@
 package com.mjoys.smart.feign;
 
-import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.entity.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;

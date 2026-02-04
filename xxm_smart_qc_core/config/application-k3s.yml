@@ -53,12 +53,7 @@ spring:
           min-idle: 1
   pulsar:
     client:
-      service-url: pulsar://pulsar.mjoys:6650     # Pulsar服务地址
-    producer:
-      topic-name: xxm_smart_qc                    # 默认生产主题
-    consumer:
-      subscription-name: my-subscription          # 默认订阅名
-      subscription-type: Shared
+      service-url: pulsar://pulsar.mjoys:6650
 
 mybatis-plus:
   mapper-locations: classpath*:mapper/*Mapper.xml
