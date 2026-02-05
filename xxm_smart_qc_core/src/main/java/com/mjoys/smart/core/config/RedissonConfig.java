@@ -1,5 +1,9 @@
 package com.mjoys.smart.core.config;
 
+import cn.hutool.crypto.SmUtil;
+import cn.hutool.crypto.symmetric.SM4;
+import com.mjoys.smart.common.constants.SystemConstant;
+import org.apache.commons.codec.binary.Hex;
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
 import org.redisson.client.codec.StringCodec;
@@ -22,21 +26,21 @@ public class RedissonConfig {
     private String password;
 
 
-
     @Bean
-    @ConditionalOnProperty(value = "spring.redis.redisson.mode", havingValue = "standalone")
+    @ConditionalOnProperty(value = "spring.data.redis.mode", havingValue = "standalone")
     public RedissonClient standaloneRedissonClient() throws Exception {
+        SM4 sm4 = SmUtil.sm4(Hex.decodeHex(SystemConstant.DEC_KEY));
+        String redisPassword = sm4.decryptStr(password, StandardCharsets.UTF_8);
+
         Config config = new Config();
 
-        config.setCodec(new StringCodec())
+        config.setCodec(new StringCodec(StandardCharsets.UTF_8))
                 .useSingleServer()
                 .setPingConnectionInterval(1000)
                 .setTimeout(5000)
-                .setPassword(password)
+                .setUsername("default")
+                .setPassword(redisPassword)
                 .setAddress("redis://" + host + ":" + port);
-        //指定序列化方式防止升级导致日期格式不匹配的错误
-        // 使用StringCodec作为默认编解码器，避免使用Kryo5Codec时出现未注册类的问题
-        config.setCodec(new StringCodec(StandardCharsets.UTF_8));
         return (Redisson) Redisson.create(config);
     }
 }

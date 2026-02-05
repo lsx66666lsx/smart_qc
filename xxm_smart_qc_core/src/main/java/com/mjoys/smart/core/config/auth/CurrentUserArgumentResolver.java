@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
+import org.redisson.client.codec.StringCodec;
 import org.springframework.core.MethodParameter;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.support.WebDataBinderFactory;
@@ -30,7 +31,7 @@ public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolve
             return null;
         }
         String redisKey = CacheKeyConstants.AUTH_TOKEN_KEY + token;
-        RBucket<String> bucket = redissonClient.getBucket(redisKey);
+        RBucket<String> bucket = redissonClient.getBucket(redisKey, StringCodec.INSTANCE);
         String value = bucket.get();
         if (StringUtils.isBlank(value)) {
             return null;

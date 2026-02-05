@@ -7,9 +7,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
 
-/**
- * @author wuyr
- */
+
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
