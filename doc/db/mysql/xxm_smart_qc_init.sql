@@ -21,6 +21,14 @@ CREATE TABLE t_qc_model
     UNIQUE KEY idx_model_name_status (model_name,is_deleted)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='质检模型表';
 
+INSERT INTO t_qc_model
+(id, model_name, model_desc, model_type, api_key, is_deleted, created_by, create_time, update_by, update_time)
+VALUES
+    (1, '合规质检', '对坐席的合规性、服务质量、产品介绍等方面对客服的综合服务的合规性检测', 0, 'app-Czjt0cWZyZiScBpxpscN54PI', 0, 'admin', NOW(), 'admin', NOW()),
+    (2, '营销意向', '对客户的沟通对话，判断客户是否有购买的意向，标记客户营销意向', 0, 'app-SdXPeAefxj7Leu0QFI04H4uJ', 0, 'admin', NOW(), 'admin', NOW()),
+    (3, '投诉倾向', '对客户的沟通对话，判断客户是否有投诉骂人倾向', 0, 'app-ilLCWvgEhSQL63Ty1cI5WM6J', 0, 'admin', NOW(), 'admin', NOW()),
+    (4, '合规质检（人工）', '人工质检', 1, NULL, 0, 'admin', NOW(), 'admin', NOW());
+
 -- 质检规则表
 DROP TABLE IF EXISTS t_qc_rule;
 CREATE TABLE t_qc_rule
@@ -39,6 +47,28 @@ CREATE TABLE t_qc_rule
     UNIQUE KEY idx_model_rule_code (model_id, rule_code, is_deleted),
     UNIQUE KEY idx_model_rule_name (model_id, rule_name, is_deleted)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='质检规则表';
+
+INSERT INTO t_qc_rule
+(id, model_id, rule_code, rule_name, rule_desc, rule_tags, is_deleted, created_by, create_time, update_by, update_time)
+VALUES
+    (1, 1, 'B1', '合规性质检', '触发条件：出现银保监规定的消保禁用词（如"必须"、"绝对保证"、"最终解释权"等)', 'test2', 1, 'admin', NOW(), 'admin', NOW()),
+    (2, 2, 'H1', '有意向', '客户明确表示有意向；示例：客户表达“我愿意办”“有兴趣”“可以办理”等；', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (3, 1, 'A1', '产品介绍错误', '产品利率、产品收益、产品有效期等相关信息讲解错误。', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (4, 1, 'A4', '骂人', '客服存在骂人行为', 'XXXX,XXX', 14, 'admin', NOW(), 'admin', NOW()),
+    (5, 2, 'H2', '愿意加企微', '客户是否表示愿意添加企业微信', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (6, 3, 'D1', '辱骂', '与客户发生正面冲突，出现辱骂、争吵、骚扰、摔电话等态度恶劣行为;', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (7, 1, 'A2', '提醒不全', '相关提醒不完整，遗漏、错误；', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (8, 1, 'A3', '未正面回答', '客户咨询产品利率、收益、有效期等问题时未正面回答客户相关问题；', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (9, 1, 'B1', '未确认客户身份', '未确认客户身份直接进行业务营销（客户表示为非本人，坐席仍进行营销）', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (10, 1, 'B2', '全部信息透露给客户', '念出客户的全部身份证号码、电话号码、或资产情况等', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (11, 3, 'D2', '胁迫', '使用胁迫、欺骗、误导等非正常手段促成业务办理；', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (12, 3, 'D3', '不耐烦', '与客户沟通时出现不耐烦语气、讽刺用语；', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (13, 3, 'D4', '情绪化', '客户拒绝时，语调升高，语速加快、未有结束语先于客户挂机；', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (14, 3, 'D5', '抱怨', '同事未按静音键，录音中出现抱怨语句；录音中出现与营销无关言语如：聊天、唱歌、打呵欠等；', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (15, 2, 'H3', '主动办理', '客户主动提出到网点或线下办理业务', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (16, 2, 'H4', '后续联系', '客户表示以后可联系、预约具体时间', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (17, 4, 'A1', '产品介绍错误', '产品利率、产品收益、产品有效期等相关信息讲解错误。', NULL, 0, 'admin', NOW(), 'admin', NOW()),
+    (18, 4, 'A2', '提醒不完整', '相关提醒不完整，遗漏、错误；', NULL, 0, 'admin', NOW(), 'admin', NOW());
 
 -- 质检任务表
 DROP TABLE IF EXISTS t_qc_task;
