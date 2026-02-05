@@ -2,12 +2,15 @@ package com.mjoys.smart.core.controller;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
+import com.mjoys.smart.core.config.auth.CurrentUser;
 import com.mjoys.smart.core.dto.request.SmartQCTaskRequest;
 import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
+import com.mjoys.smart.core.service.biz.UserInfoService;
 import com.mjoys.smart.entity.ConditionGroup;
 import com.mjoys.smart.entity.DialCountVo;
 import com.mjoys.smart.entity.UacUserSmartVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
+import com.mjoys.uac.common.pojo.PreUacUser;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -24,13 +27,19 @@ public class FeignController {
     @Resource
     private FieldMetadataManageService fieldMetadataManageService;
 
+    @Resource
+    private UserInfoService userInfoService;
     /**
      * 获取所有用户
      * @return
      */
     @GetMapping("/getUserList")
-    public MessageBeanT getUserList() {
+    public MessageBeanT getUserList(@CurrentUser PreUacUser user) {
         List<UacUserSmartVo> uacUserVos = fieldMetadataFeignClient.queryAllUsers();
+        Integer userPermission = userInfoService.getUserPermission(user);
+        if (userPermission != null) {
+            uacUserVos.removeIf(uacUser -> !uacUser.getUserId().equals(userPermission));
+        }
         return MessageBeanT.success(uacUserVos);
     }
 

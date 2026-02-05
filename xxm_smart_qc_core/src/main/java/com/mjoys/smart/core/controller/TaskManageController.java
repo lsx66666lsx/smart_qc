@@ -13,6 +13,7 @@ import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.FieldMetadataManageService;
 import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
+import com.mjoys.smart.core.service.biz.UserInfoService;
 import com.mjoys.smart.core.vo.TaskQueryVO;
 import com.mjoys.smart.core.vo.TaskStatisticVO;
 import com.mjoys.smart.entity.ConditionGroup;
@@ -41,6 +42,9 @@ public class TaskManageController {
 
     @Resource
     private FieldMetadataFeignClient fieldMetadataFeignClient;
+
+    @Resource
+    private UserInfoService  userInfoService;
     /**
      * 编辑质检任务
      */
@@ -266,12 +270,14 @@ public class TaskManageController {
      *分页查询质检任务
      */
     @PostMapping("/getTasks")
-    public MessageBeanT getTasks(@RequestBody TaskDTO taskDTO){
+    public MessageBeanT getTasks(@RequestBody TaskDTO taskDTO,
+                                 @CurrentUser PreUacUser user){
         if(taskDTO.getQcType() == null){
             log.error("质检类型不能为空");
             return MessageBeanT.fail("质检类型不能为空");
         }
-        Page<TaskQueryVO> pageVO = taskManageService.getTasks(taskDTO);
+        Integer userPermission = userInfoService.getUserPermission(user);
+        Page<TaskQueryVO> pageVO = taskManageService.getTasks(taskDTO,userPermission);
         return new MessageBeanT(CodeEnum.SUCCESS.code,"查询成功",  pageVO.getRecords(), pageVO.getTotal());
     }
 }

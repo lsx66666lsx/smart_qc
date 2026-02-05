@@ -6,6 +6,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class ConditionEnum {
@@ -166,6 +167,52 @@ public class ConditionEnum {
                 }
             }
             return null;
+        }
+    }
+    @Getter
+    public enum UserRoleEnum {
+
+        SUPER_ADMIN(1, "超级管理员"),
+        PLATFORM_ADMIN(2, "平台管理员"),
+        AI_OPTIMIZER(4, "AI优化师"),
+
+        OPERATIONS_MANAGER(8, "运营经理"),
+        DIRECT_SEAT(9, "直营坐席"),
+        PLATFORM_OPS_MANAGER(25, "大区经理"),;
+
+        private final int id;
+        private final String name;
+
+        UserRoleEnum(int id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        public int getId() {
+            return id;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        /**
+         * 根据ID获取枚举
+         */
+        public static Optional<UserRoleEnum> fromId(int id) {
+            return Arrays.stream(values())
+                    .filter(r -> r.id == id)
+                    .findFirst();
+        }
+
+        /**
+         * 根据名称获取枚举（完全匹配）
+         */
+        public static Optional<UserRoleEnum> fromName(String name) {
+            if (name == null) return Optional.empty();
+            return Arrays.stream(values())
+                    .filter(r -> r.name.equals(name))
+                    .findFirst();
         }
     }
 }

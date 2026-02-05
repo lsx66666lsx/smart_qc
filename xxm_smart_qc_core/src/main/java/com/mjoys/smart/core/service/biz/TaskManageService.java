@@ -178,10 +178,13 @@ public class TaskManageService {
      * @param taskDTO
      * @return 符合条件的taskQueryVO集合
      */
-    public Page<TaskQueryVO> getTasks(TaskDTO taskDTO) {
+    public Page<TaskQueryVO> getTasks(TaskDTO taskDTO,Integer userPermission) {
         //构造分页对象并设置按更新时间倒序排序
         Page<TaskEntity> page = new Page<>(taskDTO.getPage(), taskDTO.getPageSize());
         page.addOrder(new OrderItem().setColumn("update_time").setAsc(false));
+        if (userPermission!=null){
+            taskDTO.setUserId(userPermission);
+        }
         //根据DTO中的非空字段动态构造查询条件
         LambdaQueryWrapper<TaskEntity> queryWrapper = new LambdaQueryWrapper<TaskEntity>()
                 .like(taskDTO.getId() != null, TaskEntity::getId, taskDTO.getId())
