@@ -1,13 +1,7 @@
 package com.mjoys.smart.core.dto;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.esotericsoftware.kryo.serializers.FieldSerializer;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.*;
 import lombok.Data;
-import lombok.NonNull;
-import org.springframework.format.annotation.DateTimeFormat;
-
 import java.time.LocalDateTime;
 
 @Data
