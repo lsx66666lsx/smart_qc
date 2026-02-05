@@ -192,9 +192,11 @@ public class TaskManageController {
      * 新建质检任务
      */
     @PostMapping("/addDialTask")
-    public MessageBeanT addDialTask(@RequestBody SmartQCTaskRequest smartQCTaskRequest){
+    public MessageBeanT addDialTask(@RequestBody SmartQCTaskRequest smartQCTaskRequest,
+                                    @CurrentUser PreUacUser user){
         //获取需要的数据
         TaskDTO taskDTO = smartQCTaskRequest.getTaskDTO();
+        taskDTO.setCreatedBy(user.getUser());
         List<ConditionGroup> conditionGroups = smartQCTaskRequest.getConditionGroups();
         Integer qcObject = taskDTO.getQcObject();
 
@@ -237,7 +239,8 @@ public class TaskManageController {
      * 新建质检任务（手动上传录音）
      */
     @PostMapping("/addUploadTask")
-    public MessageBeanT addUploadTask(@RequestBody SmartQCTaskRequest smartQCTaskRequest){
+    public MessageBeanT addUploadTask(@RequestBody SmartQCTaskRequest smartQCTaskRequest,
+                                      @CurrentUser PreUacUser user){
         TaskDTO taskDTO = smartQCTaskRequest.getTaskDTO();
         List<String> filePathList = smartQCTaskRequest.getFilePathList();
         if (smartQCTaskRequest== null|| smartQCTaskRequest.getTaskDTO() == null|| filePathList == null||filePathList.size()==0){
@@ -253,9 +256,10 @@ public class TaskManageController {
             log.error("模型不存在");
             return MessageBeanT.fail("模型不存在");
         }
+        taskDTO.setCreatedBy(user.getUser());
         log.info("开始新建质检任务(手动上传录音){}" , taskDTO.getTaskName());
         Boolean result=taskManageService.addUploadTask(taskDTO,filePathList);
-        log.info("用户：{} 新建质检任务{} {}", "admin", taskDTO.getTaskName(), result?"成功":"失败");
+        log.info("用户：{} 新建质检任务{} {}", user.getUser(), taskDTO.getTaskName(), result?"成功":"失败");
         return result? MessageBeanT.success() : MessageBeanT.fail("新建质检任务失败(手动上传录音)");
     }
     /**

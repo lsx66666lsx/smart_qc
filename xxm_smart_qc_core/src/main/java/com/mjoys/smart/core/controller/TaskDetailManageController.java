@@ -192,10 +192,9 @@ public class TaskDetailManageController {
             log.error("暂停的质检任务不支持进行重试操作");
             return MessageBeanT.fail("暂停的质检任务不支持进行重试操作");
         }
-        //TODO 等通用底座完成，修改用户信息
-        log.info("{}对任务{}中的任务详情{}进行重试操作","admin",taskDetail.getTaskId(),taskDetail.getId());
+        log.info("{}对任务{}中的任务详情{}进行重试操作",user.getUser(),taskDetail.getTaskId(),taskDetail.getId());
         taskDetailManageService.retry(taskDetail);
-        log.info("{}对任务{}中的任务详情{}进行重试操作完成","admin",taskDetail.getTaskId(),taskDetail.getId());
+        log.info("{}对任务{}中的任务详情{}进行重试操作完成",user.getUser(),taskDetail.getTaskId(),taskDetail.getId());
         return MessageBeanT.success();
     }
 
@@ -314,12 +313,12 @@ public class TaskDetailManageController {
             return MessageBeanT.fail("任务详情AI质检未完成，请在完成AI质检后重试");
         }
 
-        log.info("{}保存任务详情{}的人工审核结果","admin", taskDetailId);
+        log.info("{}保存任务详情{}的人工审核结果",user.getUser(), taskDetailId);
         if(!taskDetailResultManageService.saveBatchTaskDetailManualResult(taskDetailResultRequest)){
              log.error("保存任务详情人工审核结果失败");
             return MessageBeanT.fail("保存任务详情人工审核结果失败");
         }
-        log.info("{}保存任务详情{}的人工审核结果完成","admin", taskDetailId);
+        log.info("{}保存任务详情{}的人工审核结果完成",user.getUser(), taskDetailId);
         return MessageBeanT.success();
     }
     /**
@@ -340,12 +339,12 @@ public class TaskDetailManageController {
             return MessageBeanT.fail("任务详情不存在");
         }
 
-        log.info("{}更新任务详情{}的人工审核结果","admin", taskDetailId);
+        log.info("{}更新任务详情{}的人工审核结果",user.getUser(), taskDetailId);
         if(!taskDetailResultManageService.updateBatchTaskDetailManualResult(taskDetailResultRequest)){
             log.error("更新任务详情人工审核结果失败");
             return MessageBeanT.fail("更新任务详情人工审核结果失败");
         }
-        log.info("{}更新任务详情{}的人工审核结果完成","admin", taskDetailId);
+        log.info("{}更新任务详情{}的人工审核结果完成",user.getUser(), taskDetailId);
         return MessageBeanT.success();
     }
     /**

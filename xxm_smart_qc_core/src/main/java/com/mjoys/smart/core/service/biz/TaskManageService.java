@@ -288,13 +288,12 @@ public class TaskManageService {
     @Transactional(rollbackFor = Exception.class)
     public Boolean addDialTask(TaskDTO taskDTO, List<ConditionGroup> conditionGroups , String whereSql,Integer count) {
 //        System.out.println("添加质检任务的开始时间" + LocalDateTime.now());
-        //TODO 待通用底座实现，添加用户信息
         TaskEntity taskEntity = taskDTO.toEntity()
                 .setTaskNumber(numberGeneratorUtil.generateSingle(BusinessConstants.TaskConstants.TASK_NUMBER_PRE,BusinessConstants.TaskConstants.TASK_COUNT_PRE))
                 .setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_WAIT)
                 .setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_WAIT)
                 .setUserId(taskDTO.getUserId())
-                .setCreatedBy("admin");
+                .setCreatedBy(taskDTO.getCreatedBy());
         taskService.save(taskEntity);
 //        System.out.println("添加质检任务的结束时间" + LocalDateTime.now());
 //        System.out.println("保存表达式的开始时间" + LocalDateTime.now());
@@ -361,7 +360,7 @@ public class TaskManageService {
                 .setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_WAIT)
                 .setUserId(taskDTO.getUserId())
                 .setIsAdditional(BusinessConstants.TaskConstants.isNotAdditional)
-                .setCreatedBy("admin");
+                .setCreatedBy(taskDTO.getCreatedBy());
         taskService.save(taskEntity);
         //拼接目标目录，并进行存储，存储完成后删除临时目录对应的文件
         String rootPath = FileUtil.getProjectRootPath(this);
@@ -410,11 +409,10 @@ public class TaskManageService {
     public List<TaskDetailEntity> generateDialTaskDetailList(List<DialResultVo> dialResultVos, TaskEntity taskEntity) {
         List<TaskDetailEntity> taskDetailList = new ArrayList<>();
         dialResultVos.stream().forEach(dialResultVo -> {
-            //TODO 待通用底座实现，添加用户信息
             TaskDetailEntity taskDetailEntity = new TaskDetailEntity().setTaskId(taskEntity.getId())
                     .setResId(dialResultVo.getId())
                     .setCustReceiver(dialResultVo.getCustReceiver()==null?"":dialResultVo.getCustReceiver())
-                    .setCreatedBy("admin")
+                    .setCreatedBy(taskEntity.getCreatedBy())
                     .setQcCrmStatus(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING)
                     .setQcType(taskEntity.getQcType())
                     .setQcObject(taskEntity.getQcObject());
@@ -432,7 +430,7 @@ public class TaskManageService {
             TaskDetailEntity taskDetailEntity = new TaskDetailEntity()
                     .setTaskId(taskEntity.getId())
                     .setQcCrmStatus(BusinessConstants.TaskDetailConstants.MANUAL_QC_STATUS_RUNNING)
-                    .setCreatedBy("admin")
+                    .setCreatedBy(taskEntity.getCreatedBy())
                     .setQcType(taskEntity.getQcType())
                     .setQcObject(taskEntity.getQcObject());
             if (taskEntity.getQcType().equals(BusinessConstants.TaskDetailConstants.AI_QC_TYPE)){

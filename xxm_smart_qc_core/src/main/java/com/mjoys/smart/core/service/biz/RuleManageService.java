@@ -8,6 +8,7 @@ import com.mjoys.smart.core.dto.RuleDTO;
 import com.mjoys.smart.core.entity.RuleEntity;
 import com.mjoys.smart.core.service.db.RuleService;
 import com.mjoys.smart.core.vo.RuleVO;
+import com.mjoys.uac.common.pojo.PreUacUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -53,14 +54,13 @@ public class RuleManageService{
      * @param ruleDTO
      * @return
      */
-    public boolean addRule(RuleDTO ruleDTO) {
+    public boolean addRule(RuleDTO ruleDTO, PreUacUser user) {
         RuleEntity ruleEntity = new RuleEntity();
         BeanUtil.copyProperties(ruleDTO, ruleEntity);
         ruleEntity.setIsDeleted(BusinessConstants.RuleConstants.RULE_ENABLE_STATUS);
-        //TODO ：获取当前用户信息
-        ruleEntity.setCreatedBy("admin");
+        ruleEntity.setCreatedBy(user.getUser());
         ruleEntity.setCreateTime(LocalDateTime.now());
-        ruleEntity.setUpdateBy("admin");
+        ruleEntity.setUpdateBy(user.getUser());
         ruleEntity.setUpdateTime(LocalDateTime.now());
         return ruleService.save(ruleEntity);
     }
@@ -70,12 +70,11 @@ public class RuleManageService{
      * @param id
      * @return
      */
-    public boolean deleteRuleById(Integer id) {
+    public boolean deleteRuleById(Integer id,PreUacUser user) {
         LambdaUpdateWrapper<RuleEntity> updateWrapper = new LambdaUpdateWrapper<RuleEntity>()
                 .eq(RuleEntity::getId, id)
                 .set(RuleEntity::getIsDeleted, id)
-                //TODO ：获取当前用户信息
-                .set(RuleEntity::getUpdateBy, "admin")
+                .set(RuleEntity::getUpdateBy, user.getUser())
                 .set(RuleEntity::getUpdateTime, LocalDateTime.now());
 
         return ruleService.update(updateWrapper);
@@ -98,7 +97,7 @@ public class RuleManageService{
      * @param ruleDTO
      * @return
      */
-    public boolean updateRule(RuleDTO ruleDTO) {
+    public boolean updateRule(RuleDTO ruleDTO, PreUacUser user) {
         LambdaUpdateWrapper<RuleEntity> updateWrapper = new LambdaUpdateWrapper<RuleEntity>()
                 .eq(RuleEntity::getId, ruleDTO.getId())
                 .eq(RuleEntity::getModelId, ruleDTO.getModelId())
@@ -106,8 +105,7 @@ public class RuleManageService{
                 .set(RuleEntity::getRuleName, ruleDTO.getRuleName())
                 .set(RuleEntity::getRuleDesc, ruleDTO.getRuleDesc())
                 .set(RuleEntity::getRuleTags, ruleDTO.getRuleTags())
-                //TODO ：获取当前用户信息
-                .set(RuleEntity::getUpdateBy, "admin")
+                .set(RuleEntity::getUpdateBy, user.getUser())
                 .set(RuleEntity::getUpdateTime, LocalDateTime.now());
         return ruleService.update(updateWrapper);
     }

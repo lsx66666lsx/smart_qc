@@ -52,6 +52,8 @@ public class ModelManageController {
             log.error("模型名称已存在");
             return MessageBeanT.fail("模型名称已存在");
         }
+        modelDTO.setCreatedBy(user.getUser());
+        modelDTO.setUpdateBy(user.getUser());
         log.info("开始添加模型 名称：{}", modelDTO.getModelName());
         boolean result = modelManageService.addModel(modelDTO);
         log.info("用户：{} 添加模型：{}{}", user.getUser(), modelDTO.getModelName(),result?"成功":"失败");
@@ -87,7 +89,7 @@ public class ModelManageController {
             }
         }
         log.info("开始删除id为{}的模型", id);
-        boolean result = modelManageService.deleteModelById(id);
+        boolean result = modelManageService.deleteModelById(id,user);
         log.info("用户：{} 删除id为{}的模型", user.getUser(), id);
         return result? MessageBeanT.success() :MessageBeanT.fail("删除模型失败");
     }
@@ -125,7 +127,7 @@ public class ModelManageController {
         }
         //TODO 获取当前登录用户
         log.info("开始更新模型：{}",  modelDTO.getModelName());
-        boolean result = modelManageService.updateModel(modelDTO);
+        boolean result = modelManageService.updateModel(modelDTO,user);
         log.info("用户：{} 更新模型：{}{}", user.getUser(), modelDTO.getModelName(),result?"成功":"失败");
         return result ? MessageBeanT.success() : MessageBeanT.fail("更新模型失败");
     }

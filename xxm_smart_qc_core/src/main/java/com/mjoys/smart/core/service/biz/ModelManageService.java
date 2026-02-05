@@ -10,6 +10,7 @@ import com.mjoys.smart.core.service.db.ModelService;
 import com.mjoys.smart.core.vo.ModelIdAndNameVO;
 import com.mjoys.smart.core.vo.ModelVO;
 import com.mjoys.smart.core.vo.RuleVO;
+import com.mjoys.uac.common.pojo.PreUacUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
@@ -46,10 +47,9 @@ public class ModelManageService {
             BeanUtil.copyProperties(modelDTO, modelEntity);
             //填充其它参数
             modelEntity.setIsDeleted(BusinessConstants.ModelConstants.MODEL_ENABLE_STATUS);
-            //TODO：获取当前用户信息
-            modelEntity.setCreatedBy("admin");
+            modelEntity.setCreatedBy(modelDTO.getCreatedBy());
             modelEntity.setCreateTime(LocalDateTime.now());
-            modelEntity.setUpdateBy("admin");
+            modelEntity.setUpdateBy(modelDTO.getUpdateBy());
             modelEntity.setUpdateTime(LocalDateTime.now());
 
             return modelService.save(modelEntity);
@@ -64,13 +64,12 @@ public class ModelManageService {
      * @param id
      * @return
      */
-    public boolean deleteModelById(Integer id) {
+    public boolean deleteModelById(Integer id, PreUacUser  user) {
         try {
             LambdaUpdateWrapper<ModelEntity> updateWrapper = new LambdaUpdateWrapper<ModelEntity>()
                     .eq(ModelEntity::getId, id)
                     .set(ModelEntity::getIsDeleted, id)
-                    //TODO ：获取当前用户信息
-                    .set(ModelEntity::getUpdateBy, "admin")
+                    .set(ModelEntity::getUpdateBy, user.getUser())
                     .set(ModelEntity::getUpdateTime, LocalDateTime.now());
             return modelService.update(updateWrapper);
         } catch (Exception e) {
@@ -91,7 +90,7 @@ public class ModelManageService {
         return modelService.exists(queryWrapper);
     }
 
-    public boolean updateModel(ModelDTO modelDTO) {
+    public boolean updateModel(ModelDTO modelDTO, PreUacUser user) {
         try {
             LambdaUpdateWrapper<ModelEntity> updateWrapper = new LambdaUpdateWrapper<ModelEntity>()
                     .eq(ModelEntity::getId, modelDTO.getId())
@@ -99,8 +98,7 @@ public class ModelManageService {
                     .set(ModelEntity::getModelName, modelDTO.getModelName())
                     .set(ModelEntity::getModelDesc, modelDTO.getModelDesc())
                     .set(ModelEntity::getModelType, modelDTO.getModelType())
-                    //TODO ：获取当前用户信息
-                    .set(ModelEntity::getUpdateBy, "admin")
+                    .set(ModelEntity::getUpdateBy, user)
                     .set(ModelEntity::getUpdateTime, LocalDateTime.now())
                     .set(modelDTO.getApiKey() != null, ModelEntity::getApiKey, modelDTO.getApiKey())
                     .set(modelDTO.getApiKey() == null, ModelEntity::getApiKey, null);

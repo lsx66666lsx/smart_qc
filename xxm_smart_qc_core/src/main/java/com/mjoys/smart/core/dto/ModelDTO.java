@@ -1,9 +1,14 @@
 package com.mjoys.smart.core.dto;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.esotericsoftware.kryo.serializers.FieldSerializer;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import lombok.NonNull;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDateTime;
 
 @Data
 public class ModelDTO {
@@ -35,5 +40,25 @@ public class ModelDTO {
      * 模型API密钥
      */
     private String apiKey;
+
+    /**
+     * 创建人
+     */
+    private String createdBy;
+
+    /**
+     * 创建时间
+     */
+    private LocalDateTime createTime;
+
+    /**
+     * 更新人
+     */
+    private String updateBy;
+
+    /**
+     * 更新时间
+     */
+    private LocalDateTime updateTime;
 
 }

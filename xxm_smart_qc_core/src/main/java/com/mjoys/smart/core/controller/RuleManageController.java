@@ -48,7 +48,7 @@ public class RuleManageController {
             return MessageBeanT.fail("模型不存在");
         }
         log.info("用户：{}添加质检规则:{}", user.getUser(), ruleDTO.getRuleName());
-        boolean result = ruleManageService.addRule(ruleDTO);
+        boolean result = ruleManageService.addRule(ruleDTO, user);
         log.info("用户：{}添加质检规则{}", user.getUser(), result?"成功":"失败");
         return  result? MessageBeanT.success() : MessageBeanT.fail("添加规则失败");
     }
@@ -69,7 +69,7 @@ public class RuleManageController {
             return MessageBeanT.fail("规则不存在");
         }
         log.info("用户：{}删除id为{}的质检规则", user.getUser(), id);
-        boolean result = ruleManageService.deleteRuleById(id);
+        boolean result = ruleManageService.deleteRuleById(id,user);
         log.info("用户：{}删除id为{}的质检规则{}", user.getUser(), id,result?"成功":"失败");
         return result? MessageBeanT.success() : MessageBeanT.fail("删除规则失败");
     }
@@ -105,7 +105,7 @@ public class RuleManageController {
             return MessageBeanT.fail("规则编号已存在");
         }
         log.info("用户：{}编辑id为{}的质检规则", user.getUser(), ruleDTO.getId());
-        boolean result = ruleManageService.updateRule(ruleDTO);
+        boolean result = ruleManageService.updateRule(ruleDTO,user);
         log.info("用户：{}编辑id为{}的质检规则{}", user.getUser(), ruleDTO.getId(), result?"成功":"失败");
         return result ? MessageBeanT.success() : MessageBeanT.fail("更新质检规则失败");
     }
