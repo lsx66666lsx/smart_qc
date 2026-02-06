@@ -106,7 +106,6 @@ public class DataAdditionalManageService {
             //获取AI外呼内容
             dialContentVo=fieldMetadataFeignClient.queryAiDialContent(dialId);
         }else{
-            //TODO获取人工外呼内容
             dialContentVo=fieldMetadataFeignClient.queryCrmDialContent(dialId);
         }
 

@@ -290,7 +290,6 @@ public class TaskManageService {
 
     @Transactional(rollbackFor = Exception.class)
     public Boolean addDialTask(TaskDTO taskDTO, List<ConditionGroup> conditionGroups , String whereSql,Integer count) {
-//        System.out.println("添加质检任务的开始时间" + LocalDateTime.now());
         TaskEntity taskEntity = taskDTO.toEntity()
                 .setTaskNumber(numberGeneratorUtil.generateSingle(BusinessConstants.TaskConstants.TASK_NUMBER_PRE,BusinessConstants.TaskConstants.TASK_COUNT_PRE))
                 .setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_WAIT)
@@ -298,32 +297,25 @@ public class TaskManageService {
                 .setUserId(taskDTO.getUserId())
                 .setCreatedBy(taskDTO.getCreatedBy());
         taskService.save(taskEntity);
-//        System.out.println("添加质检任务的结束时间" + LocalDateTime.now());
-//        System.out.println("保存表达式的开始时间" + LocalDateTime.now());
         //将条件表达式进行保存，并注意进行拼接为字符串
         String callRange=taskConditionGroupManageService.saveConditionGroup(taskEntity,conditionGroups);
         taskEntity.setCallRange(callRange);
         taskService.saveOrUpdate(taskEntity);
-//        System.out.println("保存表达式的结束时间" + LocalDateTime.now());
         //获取该表达式筛选的数据集合
         List<DialResultVo> dialResultVos = new ArrayList<>();
         //存储组装好的任务详情
         List<TaskDetailEntity> taskDetailList = new ArrayList<>();
         //判断质检对象
         if (taskEntity.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object)){
-//            System.out.println("批量获取AI外呼数据的开始时间" + LocalDateTime.now());
             //分批获取外呼录音信息
             dialResultVos = fieldMetadataFeignClient.queryAiDialResult(whereSql);
             taskDetailList = generateDialTaskDetailList(dialResultVos, taskEntity);
-//            System.out.println("批量获取AI外呼数据的结束时间" + LocalDateTime.now());
         }else if (taskEntity.getQcObject().equals(BusinessConstants.TaskConstants.MANUAL_QC_Object)){
             dialResultVos = fieldMetadataFeignClient.queryCrmDialResult(whereSql);
             taskDetailList = generateDialTaskDetailList(dialResultVos, taskEntity);
         }
 
-//        System.out.println("批量保存AI外呼数据的开始时间" + LocalDateTime.now());
         taskDetailService.saveBatch(taskDetailList);
-//        System.out.println("批量保存AI外呼数据的结束时间" + LocalDateTime.now());
         //如果是人工质检，直接返回。
         if (taskEntity.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)){
             taskEntity.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
@@ -331,7 +323,6 @@ public class TaskManageService {
             taskService.saveOrUpdate(taskEntity);
             return true;
         }
-//        System.out.println("批量获取AI外呼录音文本的开始时间" + LocalDateTime.now());
         //获取AI质检模型的APIKEY
         ModelEntity modelInfo = modelService.getModelInfo(new ModelEntity().setId(taskEntity.getModelId()));
         //获取话单id集合（后续用来获取每个话单对应的录音文本）
@@ -340,18 +331,13 @@ public class TaskManageService {
         Map<Integer, Long> taskDetailMap = taskDetailList.stream().collect(Collectors.toMap(TaskDetailEntity::getResId, TaskDetailEntity::getId));
         //rocketmq发送消息的载体
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = new ArrayList<>();
-
+        //获取分页数
         Integer pageCount=getPageCount(count);
-        if (taskEntity.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object)){
-            //根据taskDetailIds分批获取Ai转人工的录音文本
-            dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, dialIdList, taskEntity, taskDetailMap, modelInfo.getApiKey(),dialBatchQualityCheckRequests);
-        }else{
-            //TODO根据taskDetailIds批量获取人工外呼录音文本(人工外呼录音文本)
-        }
-//        System.out.println("批量获取AI外呼录音文本的结束时间" + LocalDateTime.now());
+        //根据taskDetailIds分批获取Ai转人工或者人工外呼的录音文本
+        dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, dialIdList, taskEntity, taskDetailMap, modelInfo.getApiKey(),dialBatchQualityCheckRequests);
+
         //发送MQ消息进行
         dialBatchQualityAsyncSend(taskEntity, dialBatchQualityCheckRequests);
-//        System.out.println("发送MQ消息的结束时间" + LocalDateTime.now());
         return true;
     }
     @Transactional(rollbackFor = Exception.class)
@@ -386,15 +372,25 @@ public class TaskManageService {
         return (int) Math.ceil((double) count / BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT);
     }
 
+    /**
+     * 批量获取AI外呼质检数据
+     */
     public List<DialBatchQualityCheckRequest> getDialBatchQualityCheckRequests(Integer pageCount,List<Integer> dialIdList, TaskEntity taskEntity, Map<Integer, Long> taskDetailMap, String apiKey,List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests) {
         for (int i = 0; i < pageCount; i++){
             //分批获取录音文本
             int fromIndex = i * BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT;
             int toIndex = Math.min(fromIndex + BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT, dialIdList.size());
             List<Integer> integers = dialIdList.subList(fromIndex, toIndex);
-            List<DialContentVo> dialContentVos = fieldMetadataFeignClient.queryBatchAiDialContent(integers, 0,
-                    BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT);
-//            System.out.println("处理第"+i+"批次的开始时间" + LocalDateTime.now());
+            List<DialContentVo> dialContentVos = new ArrayList<>();
+            if (taskEntity.getQcObject().equals(BusinessConstants.TaskConstants.AI_QC_Object)){
+                //根据taskDetailIds分批获取Ai转人工的录音文本
+                dialContentVos = fieldMetadataFeignClient.queryBatchAiDialContent(integers, 0,
+                        BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT);
+            }else{
+                //TODO根据taskDetailIds批量获取人工外呼录音文本(人工外呼录音文本)
+                dialContentVos = fieldMetadataFeignClient.queryBatchManualDialContent(integers, 0,
+                        BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT);
+            }
             //根据话单id找到对应的任务详情id
             dialContentVos.stream().forEach(dialContentVo -> {
                 Long taskDetailId = taskDetailMap.get(dialContentVo.getDialId());
@@ -404,7 +400,6 @@ public class TaskManageService {
                         .setApiKey(apiKey);
                 dialBatchQualityCheckRequests.add(dialBatchQualityCheckRequest);
             });
-//            System.out.println("处理第"+i+"批次的结束时间" + LocalDateTime.now());
         }
         return dialBatchQualityCheckRequests;
     }
@@ -502,19 +497,15 @@ public class TaskManageService {
             redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).setIfExists(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
             //获取该任务使用的模型信息
             ModelEntity modelInfo = modelService.getModelInfo(new ModelEntity().setId(task.getModelId()));
-            if (task.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)){
-                //AI外呼和人工外呼统一处理
-                Integer pageCount = getPageCount(resIdList.size());
-                //获取任务详情res_id、id集合
-                Map<Integer, Long> taskDetailMap = taskDetailByQCStatus.stream().collect(Collectors.toMap(TaskDetailEntity::getResId, TaskDetailEntity::getId));
-                dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, resIdList, task, taskDetailMap,modelInfo.getApiKey(),  dialBatchQualityCheckRequests);
-                //发送MQ消息进行
-                dialBatchQualityAsyncSend(task, dialBatchQualityCheckRequests);
-                return true;
-            }else if (task.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)){
-                //TODO根据taskDetailIds批量获取人工外呼录音文本(人工外呼录音文本)
-            }
 
+            //AI外呼和人工外呼统一处理
+            Integer pageCount = getPageCount(resIdList.size());
+            //获取任务详情res_id、id集合
+            Map<Integer, Long> taskDetailMap = taskDetailByQCStatus.stream().collect(Collectors.toMap(TaskDetailEntity::getResId, TaskDetailEntity::getId));
+            dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, resIdList, task, taskDetailMap,modelInfo.getApiKey(),  dialBatchQualityCheckRequests);
+            //发送MQ消息进行
+            dialBatchQualityAsyncSend(task, dialBatchQualityCheckRequests);
+            return true;
         }else if (task.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)){
             redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).setIfExists(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING);
             //人工质检，对于AI外呼和人工外呼不需要进行操作
@@ -533,9 +524,7 @@ public class TaskManageService {
     }
 
     private void dialBatchQualityAsyncSend(TaskEntity task, List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests) {
-//        System.out.println(dialBatchQualityCheckRequests.toString().getBytes(StandardCharsets.UTF_8).length);
         String compress = StringHandleUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests));
-//        System.out.println(compress.getBytes(StandardCharsets.UTF_8).length);
 
         pulsarTemplate.sendAsync(PulsarTopicConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, compress)
                 .thenAccept(messageId -> {

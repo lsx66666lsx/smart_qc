@@ -54,6 +54,12 @@ public interface FieldMetadataFeignClient {
     List<DialContentVo> queryBatchAiDialContent(@RequestParam("dialIdList") List<Integer> dialIdList,
                                           @RequestParam("page") Integer page,
                                           @RequestParam("pageSize") Integer pageSize);
+    //批量获取某任务筛选的人工外呼数据内容
+    @GetMapping("/manage/v1/qcSmart/queryBatchManualDialContent")
+    List<DialContentVo> queryBatchManualDialContent(@RequestParam("idList") List<Integer> idList,
+                                                    @RequestParam("page") Integer page,
+                                                    @RequestParam("pageSize") Integer pageSize);
+
 
     @GetMapping("/manage/v1/qcSmart/queryAiDialRecordFilePath")
     DialFilePathVo queryAiDialRecordFilePath(@RequestParam("dialId") Integer dialId);
@@ -86,4 +92,6 @@ public interface FieldMetadataFeignClient {
     //根据场景id查询场景名称
     @GetMapping("/manage/v1/sys_notify/queryBusinessById")
     BusinessVo queryBusinessById(@RequestParam("id") Integer id);
+
+
 }
