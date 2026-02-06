@@ -7,8 +7,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class UserInfoService {
     public Integer getUserPermission(PreUacUser user) {
-        if (user.getRoles().size()==1&&user.getRoles().contains(String.valueOf(ConditionEnum.UserRoleEnum.DIRECT_SEAT.getId()))){
-            return user.getId();
+        if (user.getRoles().size()==1){
+            if (user.getRoles().get(0).equals(String.valueOf(ConditionEnum.UserRoleEnum.DIRECT_SEAT.getId()))){
+                return user.getId();
+            }
         }
         return null;
     }
