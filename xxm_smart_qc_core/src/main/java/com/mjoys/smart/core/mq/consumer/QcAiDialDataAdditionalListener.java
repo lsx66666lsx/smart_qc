@@ -9,7 +9,7 @@ import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.*;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
-import com.mjoys.smart.utils.StringUtils;
+import com.mjoys.smart.utils.StringHandleUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pulsar.common.schema.SchemaType;
@@ -64,7 +64,7 @@ public class QcAiDialDataAdditionalListener{
         log.info("AI外呼话单{}数据追加完成",dialId);
         try {
             pulsarTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
-                    StringUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests))
+                    StringHandleUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests))
             );
         } catch (Exception e) {
             log.error("发送AI外呼话单数据录音文本到MQ失败，话单id: {}, 错误: {}", dialId, e.getMessage(), e);

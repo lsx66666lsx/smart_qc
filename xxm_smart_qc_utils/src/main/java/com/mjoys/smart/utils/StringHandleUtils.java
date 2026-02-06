@@ -11,7 +11,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 @Slf4j
-public class StringUtils {
+public class StringHandleUtils {
 
     /**
      * 使用gzip压缩字符串

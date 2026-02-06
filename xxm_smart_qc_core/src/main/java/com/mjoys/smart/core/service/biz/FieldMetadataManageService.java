@@ -108,7 +108,7 @@ public class FieldMetadataManageService {
             fieldCode="show_name";
         }
         //获取用户信息(因传过来的是坐席id，但是数据库存的是坐席名称)
-//        if (StringUtils.equals(fieldCode,"cust_receiver")){
+//        if (StringHandleUtils.equals(fieldCode,"cust_receiver")){
 //            UacUserSmartVo uacUserSmartVo = fieldMetadataFeignClient.querySeatById(Integer.parseInt(condition.getValue()), );
 //            condition.setValue(uacUserSmartVo.getUsername());
 //        }

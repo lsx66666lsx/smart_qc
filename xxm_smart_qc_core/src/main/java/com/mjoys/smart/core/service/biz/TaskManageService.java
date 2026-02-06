@@ -26,7 +26,7 @@ import com.mjoys.smart.entity.DialResultVo;
 import com.mjoys.smart.entity.UacUserSmartVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.utils.FileUtil;
-import com.mjoys.smart.utils.StringUtils;
+import com.mjoys.smart.utils.StringHandleUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RBucket;
@@ -534,7 +534,7 @@ public class TaskManageService {
 
     private void dialBatchQualityAsyncSend(TaskEntity task, List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests) {
 //        System.out.println(dialBatchQualityCheckRequests.toString().getBytes(StandardCharsets.UTF_8).length);
-        String compress = StringUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests));
+        String compress = StringHandleUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests));
 //        System.out.println(compress.getBytes(StandardCharsets.UTF_8).length);
 
         pulsarTemplate.sendAsync(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, compress)

@@ -45,6 +45,10 @@ public interface FieldMetadataFeignClient {
     @GetMapping("/manage/v1/qcSmart/queryAiDialContent")
     DialContentVo queryAiDialContent(@RequestParam("dialId") Integer dialId);
 
+    //获取某任务筛选的人工外呼数据内容
+    @GetMapping("/manage/v1/qcSmart/queryCrmDialContent")
+    DialContentVo queryCrmDialContent(@RequestParam("id") Integer id);
+
     //批量获取某任务筛选的AI转人工数据内容
     @GetMapping("/manage/v1/qcSmart/queryBatchAiDialContent")
     List<DialContentVo> queryBatchAiDialContent(@RequestParam("dialIdList") List<Integer> dialIdList,

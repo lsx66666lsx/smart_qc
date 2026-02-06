@@ -209,6 +209,19 @@ public class TaskDetailManageService {
         return dialContentVo.getContent();
     }
 
+    /**
+     * 获取人工外呼录音分析内容
+     * @param id
+     * @return
+     */
+    public String getRecordAnalyByManual(Integer id) {
+        DialContentVo dialContentVo = fieldMetadataFeignClient.queryCrmDialContent(id);
+        if (dialContentVo == null){
+            return "";
+        }
+        return dialContentVo.getContent();
+    }
+
     public void retry(TaskDetailEntity taskDetail) {
         if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.UPLOAD_QC_Object)) {
             RecordAnalyEntity recordAnaly = recordAnalyService.getRecordAnaly(new RecordAnalyEntity()

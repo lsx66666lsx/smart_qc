@@ -9,7 +9,7 @@ import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.entity.QualityCheckResponse;
 import com.mjoys.smart.core.service.biz.AsyncDifyBatchService;
-import com.mjoys.smart.utils.StringUtils;
+import com.mjoys.smart.utils.StringHandleUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pulsar.common.schema.SchemaType;
@@ -41,7 +41,7 @@ public class DialBatchQualityCheckListener{
             schemaType = SchemaType.STRING
     )
     public void onMessage(String message) {
-        String unCompress = StringUtils.uncompress(message);
+        String unCompress = StringHandleUtils.uncompress(message);
         //质检任务中的所有任务详情
         log.info("DialBatchQualityCheckListener接收到质检数据 ");
         List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = JSON.parseArray(unCompress, DialBatchQualityCheckRequest.class);

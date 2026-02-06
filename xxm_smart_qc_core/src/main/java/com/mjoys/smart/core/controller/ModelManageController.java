@@ -125,7 +125,6 @@ public class ModelManageController {
             log.error("模型类型为人工质检模型时，apiKey不能填写");
             return MessageBeanT.fail("模型类型为人工质检模型时，apiKey不能填写");
         }
-        //TODO 获取当前登录用户
         log.info("开始更新模型：{}",  modelDTO.getModelName());
         boolean result = modelManageService.updateModel(modelDTO,user);
         log.info("用户：{} 更新模型：{}{}", user.getUser(), modelDTO.getModelName(),result?"成功":"失败");

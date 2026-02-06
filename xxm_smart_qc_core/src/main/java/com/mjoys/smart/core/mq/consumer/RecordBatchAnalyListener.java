@@ -13,7 +13,7 @@ import com.mjoys.smart.core.service.biz.ModelManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.entity.AsrRecordAnalyResponse;
 import com.mjoys.smart.entity.DialContentVo;
-import com.mjoys.smart.utils.StringUtils;
+import com.mjoys.smart.utils.StringHandleUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pulsar.common.schema.SchemaType;
@@ -92,7 +92,7 @@ public class RecordBatchAnalyListener{
                     //将ASR录音分析成功的数据发送进行AI质检
                     try {
                         pulsarTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
-                                StringUtils.compress(JSON.toJSONString(checkRequests))
+                                StringHandleUtils.compress(JSON.toJSONString(checkRequests))
                         );
                     } catch (Exception e) {
                         log.error("发送任务{}手动上传数据录音文本到MQ失败，任务id: {}, 错误: {}", recordAnalyEntities.get(0).getTaskId(), e.getMessage(), e);

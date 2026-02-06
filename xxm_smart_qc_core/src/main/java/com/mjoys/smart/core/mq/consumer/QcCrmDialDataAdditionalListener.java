@@ -10,7 +10,7 @@
 //import com.mjoys.smart.core.service.biz.DataAdditionalManageService;
 //import com.mjoys.smart.core.service.biz.TaskManageService;
 //import com.mjoys.smart.feign.FieldMetadataFeignClient;
-//import com.mjoys.smart.utils.StringUtils;
+//import com.mjoys.smart.utils.StringHandleUtils;
 //import jakarta.annotation.Resource;
 //import lombok.extern.slf4j.Slf4j;
 //import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
@@ -61,7 +61,7 @@
 //        try {
 //            rocketMQTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
 //                    MessageBuilder
-//                            .withPayload(StringUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests)))
+//                            .withPayload(StringHandleUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests)))
 //                            .build()
 //            );
 //        } catch (Exception e) {
