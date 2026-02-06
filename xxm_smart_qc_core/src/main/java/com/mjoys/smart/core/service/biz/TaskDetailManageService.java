@@ -14,7 +14,7 @@ import com.mjoys.smart.core.service.db.RecordAnalyService;
 import com.mjoys.smart.core.service.db.TaskDetailResultService;
 import com.mjoys.smart.core.service.db.TaskDetailService;
 import com.mjoys.smart.core.service.db.TaskService;
-import com.mjoys.smart.core.vo.CallRecordVO;
+import com.mjoys.smart.entity.CallRecordVO;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
 import com.mjoys.smart.entity.DialContentVo;
