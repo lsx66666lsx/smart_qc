@@ -3,7 +3,7 @@ package com.mjoys.smart.core.mq.consumer;
 
 import com.alibaba.fastjson2.JSON;
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.common.constants.RocketmqConstant;
+import com.mjoys.smart.common.constants.PulsarTopicConstant;
 import com.mjoys.smart.core.dto.Msg.DialResultMsg;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.core.entity.TaskEntity;
@@ -12,6 +12,7 @@ import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.utils.StringHandleUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.pulsar.client.api.SubscriptionType;
 import org.apache.pulsar.common.schema.SchemaType;
 import org.springframework.pulsar.annotation.PulsarListener;
 import org.springframework.pulsar.core.PulsarTemplate;
@@ -30,8 +31,6 @@ public class QcAiDialDataAdditionalListener{
     @Resource
     private TaskManageService taskManageService;
 
-    @Resource
-    private FieldMetadataFeignClient fieldMetadataFeignClient;
 
     @Resource
     private PulsarTemplate<String> pulsarTemplate;
@@ -39,9 +38,9 @@ public class QcAiDialDataAdditionalListener{
     @Resource
     private DataAdditionalManageService dataAdditionalManageService;
     @PulsarListener(
-            topics = RocketmqConstant.AI_DIAL_DATA_ADDITIONAL_TOPIC,
+            topics = PulsarTopicConstant.AI_DIAL_DATA_ADDITIONAL_TOPIC,
             subscriptionName = "ai-dial-result-data-additional-subscription",
-            subscriptionType = org.apache.pulsar.client.api.SubscriptionType.Shared,
+            subscriptionType = SubscriptionType.Shared,
             concurrency = "1",
             schemaType = SchemaType.STRING
     )
@@ -63,7 +62,7 @@ public class QcAiDialDataAdditionalListener{
         }
         log.info("AI外呼话单{}数据追加完成",dialId);
         try {
-            pulsarTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
+            pulsarTemplate.send(PulsarTopicConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
                     StringHandleUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests))
             );
         } catch (Exception e) {

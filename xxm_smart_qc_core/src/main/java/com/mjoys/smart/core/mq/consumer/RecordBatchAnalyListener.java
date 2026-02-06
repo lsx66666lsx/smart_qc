@@ -2,7 +2,7 @@ package com.mjoys.smart.core.mq.consumer;
 
 import com.alibaba.fastjson2.JSON;
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.common.constants.RocketmqConstant;
+import com.mjoys.smart.common.constants.PulsarTopicConstant;
 
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.core.entity.ModelEntity;
@@ -42,7 +42,7 @@ public class RecordBatchAnalyListener{
     private ModelManageService modelManageService;
 
     @PulsarListener(
-            topics = RocketmqConstant.RECORD_BATCH_ANALY_TOPIC,
+            topics = PulsarTopicConstant.RECORD_BATCH_ANALY_TOPIC,
             subscriptionName = "record-batch-analy-subscription",
             subscriptionType = org.apache.pulsar.client.api.SubscriptionType.Shared,
             concurrency = "1",
@@ -91,7 +91,7 @@ public class RecordBatchAnalyListener{
                     }
                     //将ASR录音分析成功的数据发送进行AI质检
                     try {
-                        pulsarTemplate.send(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
+                        pulsarTemplate.send(PulsarTopicConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
                                 StringHandleUtils.compress(JSON.toJSONString(checkRequests))
                         );
                     } catch (Exception e) {

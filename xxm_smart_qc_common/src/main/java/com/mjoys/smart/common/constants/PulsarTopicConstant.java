@@ -1,6 +1,6 @@
 package com.mjoys.smart.common.constants;
 
-public class RocketmqConstant {
+public class PulsarTopicConstant {
     //AI外呼数据追加
     public static final String AI_DIAL_DATA_ADDITIONAL_TOPIC = "robotDialResultMsgTopic";
     //人工外呼数据追加

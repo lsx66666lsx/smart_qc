@@ -107,7 +107,7 @@ public class DataAdditionalManageService {
             dialContentVo=fieldMetadataFeignClient.queryAiDialContent(dialId);
         }else{
             //TODO获取人工外呼内容
-            dialContentVo=fieldMetadataFeignClient.queryAiDialContent(dialId);
+            dialContentVo=fieldMetadataFeignClient.queryCrmDialContent(dialId);
         }
 
         //获取需要AI质检的任务id

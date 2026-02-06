@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.common.constants.RocketmqConstant;
+import com.mjoys.smart.common.constants.PulsarTopicConstant;
 import com.mjoys.smart.common.exception.BusinessException;
 import com.mjoys.smart.core.config.NumberGeneratorUtil;
 import com.mjoys.smart.core.dto.TaskDTO;
@@ -537,7 +537,7 @@ public class TaskManageService {
         String compress = StringHandleUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests));
 //        System.out.println(compress.getBytes(StandardCharsets.UTF_8).length);
 
-        pulsarTemplate.sendAsync(RocketmqConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, compress)
+        pulsarTemplate.sendAsync(PulsarTopicConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, compress)
                 .thenAccept(messageId -> {
                     task.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
                     task.setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING);
@@ -555,17 +555,17 @@ public class TaskManageService {
     }
 
     private void recordBatchAnalyAsyncSend(TaskEntity task, List<RecordAnalyEntity> recordAnalyEntities) {
-        pulsarTemplate.sendAsync(RocketmqConstant.RECORD_BATCH_ANALY_TOPIC, JSON.toJSONString(recordAnalyEntities))
+        pulsarTemplate.sendAsync(PulsarTopicConstant.RECORD_BATCH_ANALY_TOPIC, JSON.toJSONString(recordAnalyEntities))
                 .thenAccept(messageId -> {
                     if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
                         task.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
                     }
                     task.setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING);
                     taskService.saveOrUpdate(task);
-                    log.info("任务{}向{}发送消息成功", task.getId(), RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
+                    log.info("任务{}向{}发送消息成功", task.getId(), PulsarTopicConstant.RECORD_BATCH_ANALY_TOPIC);
                 })
                 .exceptionally(throwable -> {
-                    log.info("任务{}向{}发送消息失败", task.getId(), RocketmqConstant.RECORD_BATCH_ANALY_TOPIC);
+                    log.info("任务{}向{}发送消息失败", task.getId(), PulsarTopicConstant.RECORD_BATCH_ANALY_TOPIC);
                     return null;
                 });
     }

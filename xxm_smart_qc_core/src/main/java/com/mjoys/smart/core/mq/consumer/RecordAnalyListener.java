@@ -2,7 +2,7 @@ package com.mjoys.smart.core.mq.consumer;
 
 import com.alibaba.fastjson2.JSON;
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.common.constants.RocketmqConstant;
+import com.mjoys.smart.common.constants.PulsarTopicConstant;
 import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
@@ -37,7 +37,7 @@ public class RecordAnalyListener{
     @Resource
     private TaskService taskService;
     @PulsarListener(
-            topics = RocketmqConstant.RECORD_ANALY_TOPIC,
+            topics = PulsarTopicConstant.RECORD_ANALY_TOPIC,
             subscriptionName = "record-analy-subscription",
             subscriptionType = org.apache.pulsar.client.api.SubscriptionType.Shared,
             concurrency = "1",
@@ -89,7 +89,7 @@ public class RecordAnalyListener{
             map.put(recordAnalyEntity.getTaskId(), recordAnalyEntity.getTaskDetailId());
             aiSmartDialQcMsg.setContent( result);
             aiSmartDialQcMsg.setMap(map);
-            pulsarTemplate.sendAsync(RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC, JSON.toJSONString(aiSmartDialQcMsg))
+            pulsarTemplate.sendAsync(PulsarTopicConstant.DIAL_QUALITY_CHECK_TOPIC, JSON.toJSONString(aiSmartDialQcMsg))
                     .thenAccept(messageId -> {
                         // 发送成功后证明该任务进行AI质检
                         task.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);

@@ -2,7 +2,7 @@ package com.mjoys.smart.core.mq.consumer;
 
 import com.alibaba.fastjson2.JSON;
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.common.constants.RocketmqConstant;
+import com.mjoys.smart.common.constants.PulsarTopicConstant;
 import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
 import com.mjoys.smart.core.dto.TaskDTO;
 import com.mjoys.smart.core.entity.ModelEntity;
@@ -45,7 +45,7 @@ public class DialQualityCheckListener{
     private TaskManageService taskManageService;
 
     @PulsarListener(
-            topics = RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
+            topics = PulsarTopicConstant.DIAL_QUALITY_CHECK_TOPIC,
             subscriptionName = "dialquality-subscription",
             subscriptionType = org.apache.pulsar.client.api.SubscriptionType.Shared,
             concurrency = "1",

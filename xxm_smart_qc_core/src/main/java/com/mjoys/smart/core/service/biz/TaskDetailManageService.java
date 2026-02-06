@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.common.constants.RocketmqConstant;
+import com.mjoys.smart.common.constants.PulsarTopicConstant;
 import com.mjoys.smart.core.dto.Msg.AiSmartDialQcMsg;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.dto.TaskDetailResultDTO;
@@ -228,7 +228,7 @@ public class TaskDetailManageService {
                     .setTaskId(taskDetail.getTaskId())
                     .setTaskDetailId(taskDetail.getId()));
 
-            pulsarTemplate.send(RocketmqConstant.RECORD_ANALY_TOPIC,
+            pulsarTemplate.send(PulsarTopicConstant.RECORD_ANALY_TOPIC,
                     JSON.toJSONString(recordAnaly));
             return;
         }
@@ -243,7 +243,7 @@ public class TaskDetailManageService {
         aiSmartQcMsg.setContent(getRecordAnalyByCallId(taskDetail.getResId()));
         aiSmartQcMsg.setMap(map);
         aiSmartQcMsg.setApiKey(apiKey);
-        pulsarTemplate.send(RocketmqConstant.DIAL_QUALITY_CHECK_TOPIC,
+        pulsarTemplate.send(PulsarTopicConstant.DIAL_QUALITY_CHECK_TOPIC,
                 JSON.toJSONString(aiSmartQcMsg));
     }
 
