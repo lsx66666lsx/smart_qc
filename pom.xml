@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.mjoys</groupId>
     <artifactId>xxm_smart_qc</artifactId>
-    <version>1.0.86</version>
+    <version>1.0.87</version>
     <packaging>pom</packaging>
     <name>xxm_smart_qc</name>
     <properties>
