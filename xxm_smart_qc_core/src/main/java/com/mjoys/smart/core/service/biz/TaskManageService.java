@@ -29,6 +29,7 @@ import com.mjoys.smart.utils.FileUtil;
 import com.mjoys.smart.utils.StringHandleUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,10 +42,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -387,7 +385,7 @@ public class TaskManageService {
                 dialContentVos = fieldMetadataFeignClient.queryBatchAiDialContent(integers, 0,
                         BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT);
             }else{
-                //TODO根据taskDetailIds批量获取人工外呼录音文本(人工外呼录音文本)
+                //根据taskDetailIds批量获取人工外呼录音文本(人工外呼录音文本)
                 dialContentVos = fieldMetadataFeignClient.queryBatchManualDialContent(integers, 0,
                         BusinessConstants.TaskDetailConstants.TASK_DETAIL_QUERY_BATCH_COUNT);
             }
@@ -452,8 +450,9 @@ public class TaskManageService {
      * @return
      */
     public Boolean taskStartStop(Integer taskId) {
-        RBucket<Integer> bucket = redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId);
-        Integer taskQCStatus = bucket.get();
+        RBucket<String> bucket = redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId);
+        String object = bucket.get();
+        Integer taskQCStatus = StringUtils.isBlank( object)?null:Integer.valueOf(object);
         TaskEntity task = taskService.getById(taskId);
         if (taskQCStatus == null){
             Integer qcStatus;
@@ -469,11 +468,11 @@ public class TaskManageService {
                     TimeUnit.HOURS);
             taskQCStatus=qcStatus;
         }
-        if (task.getQcType()==BusinessConstants.TaskConstants.AI_QC_TYPE&&taskQCStatus==BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP){
+        if (Objects.equals(task.getQcType(), BusinessConstants.TaskConstants.AI_QC_TYPE)&&Objects.equals(taskQCStatus, BusinessConstants.TaskConstants.AI_TASK_STATUS_STOP)){
             return false;
-        }else if (task.getQcType()==BusinessConstants.TaskConstants.MANUAL_QC_TYPE
-                &&taskQCStatus==BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_STOP
-                &&task.getQcObject()==BusinessConstants.TaskConstants.UPLOAD_QC_Object){
+        }else if (Objects.equals(task.getQcType(), BusinessConstants.TaskConstants.MANUAL_QC_TYPE)
+                && Objects.equals(taskQCStatus, BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_STOP)
+                && Objects.equals(task.getQcObject(), BusinessConstants.TaskConstants.UPLOAD_QC_Object)) {
             return false;
         }
         return true;
