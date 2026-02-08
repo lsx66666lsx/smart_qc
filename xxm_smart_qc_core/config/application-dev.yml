@@ -67,7 +67,7 @@ mybatis-plus:
 dify:
   addr: http://192.168.188.246
 asr:
-  addr: http://192.168.187.72:10095
+  addr: http://192.168.187.73:10095
 
 assess_control:
   token_enabled: false
