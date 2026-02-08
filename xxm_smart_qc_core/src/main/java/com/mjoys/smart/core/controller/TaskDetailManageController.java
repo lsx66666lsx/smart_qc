@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.common.constants.MessageBeanT;
 import com.mjoys.smart.common.enums.CodeEnum;
+import com.mjoys.smart.common.enums.ConditionEnum;
 import com.mjoys.smart.core.config.auth.CurrentUser;
 import com.mjoys.smart.core.dto.TaskDetailDTO;
 import com.mjoys.smart.core.dto.request.TaskDetailResultRequest;
@@ -20,6 +21,7 @@ import com.mjoys.smart.entity.CallRecordVO;
 import com.mjoys.smart.core.vo.TaskDetailResultResponse;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
+import com.mjoys.smart.entity.DialResultVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.utils.FileUtil;
 import com.mjoys.smart.utils.StringHandleUtils;
@@ -226,6 +228,7 @@ public class TaskDetailManageController {
         }
         String recordAnalyContent = null;
         if(taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.AI_QC_Object)){
+            //获取人机协呼中AI外呼的录音文本
             recordAnalyContent = taskDetailManageService.getRecordAnalyByCallId(taskDetail.getResId());
         } else if (taskDetail.getQcObject().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_Object)){
             recordAnalyContent = taskDetailManageService.getRecordAnalyByManual(taskDetail.getResId());

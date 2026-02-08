@@ -1,4 +1,4 @@
-package com.mjoys.smart.core.mq.consumer;
+package com.mjoys.smart.core.pulsar.consumer;
 
 import com.alibaba.fastjson2.JSON;
 import com.mjoys.smart.common.constants.BusinessConstants;

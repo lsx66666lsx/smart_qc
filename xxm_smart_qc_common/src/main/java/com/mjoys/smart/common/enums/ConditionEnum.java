@@ -215,4 +215,14 @@ public class ConditionEnum {
                     .findFirst();
         }
     }
+    public enum CALL_TYPE  {
+        AI_CALL(1,"AI外呼"),AI_TRANS(2,"AI外呼转人工"),TAKE(3,"人工主动介入");
+        private int key;
+        private String desc;
+
+        CALL_TYPE(int key, String desc) {
+            this.key = key;
+            this.desc = desc;
+        }
+    }
 }

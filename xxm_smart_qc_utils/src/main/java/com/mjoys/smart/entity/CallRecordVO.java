@@ -30,4 +30,9 @@ public class CallRecordVO {
      * 质检备注
      */
     private String comment;
+
+    /**
+     * 通话类型 1-AI外呼的录音，2-人工外呼的录音
+     */
+    private Integer callType;
 }
