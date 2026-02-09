@@ -83,7 +83,8 @@ public interface FieldMetadataFeignClient {
 
     //根据机构编号查询机构信息
     @GetMapping("/manage/v1/qcSmart/queryBankOrgByCode")
-    BankOrgVo queryBankOrgByCode(@RequestParam("code") String code);
+    BankOrgVo queryBankOrgByCode(@RequestParam("accountId") Integer accountId,
+                                 @RequestParam("code") String code);
 
     //查询所有的场景信息
     @GetMapping("/manage/v1/qcSmart/queryAllBusiness")

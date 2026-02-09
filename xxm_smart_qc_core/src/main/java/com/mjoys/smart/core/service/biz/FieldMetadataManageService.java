@@ -111,6 +111,9 @@ public class FieldMetadataManageService {
         }
         String fieldCode = condition.getFieldCode();
         String field="";
+        String operator = condition.getOperator();
+        Object value = condition.getValue();
+        String fieldType = condition.getFieldType();
 
         //获取用户信息(因传过来的是坐席id，但是数据库存的是坐席名称)
         //todo 坐席是一个集合，需要改成批量获取
@@ -119,6 +122,40 @@ public class FieldMetadataManageService {
                     .map(str->fieldMetadataFeignClient.querySeatById(Integer.parseInt(str)).getUsername())
                     .filter(Objects::nonNull)
                     .collect(Collectors.joining(",")));
+        }
+        //对于机构条件特殊处理
+        if (StringUtils.equals(fieldCode,"bank_org")){
+            String[] splitBank = value.toString().split(",");
+            for (int i=0;i<splitBank.length;i++){
+                String[] splitAccount = splitBank[i].split("_");
+                Integer accountId=Integer.valueOf(splitAccount[0]);
+                Integer bankOrg=Integer.valueOf(splitAccount[1]);
+                if (field.length()==0){
+                    field=field+"(";
+                }
+                field="(t1.account_id="+accountId+" and t1.bank_org="+bankOrg+")";
+                if (i<splitBank.length-1){
+                    field=field+" or ";
+                }
+                if (i==splitBank.length-1){
+                    field=field+")";
+                }
+            }
+            return field;
+        }else if (StringUtils.equals(fieldCode,"org_code")){
+            String[] splitBank = value.toString().split(",");
+            StringBuilder result = new StringBuilder();
+            field="t1.org_code in (";
+            for (int i = 0; i < splitBank.length; i++) {
+                String[] splitAccount = splitBank[i].split("_");
+                if (splitAccount.length > 1) {
+                    result.append(splitAccount[1]); // 拼接 _ 后面的数
+                    if (i < splitBank.length - 1) {
+                        result.append(","); // 添加逗号分隔符（除了最后一个元素）
+                    }
+                }
+            }
+            field=field+result.toString()+")";
         }
         if (qcObject.equals(BusinessConstants.TaskConstants.AI_QC_Object)){
             ConditionEnum.AiQCObject enumByKey = ConditionEnum.AiQCObject.getEnumByKey(fieldCode);
@@ -135,9 +172,7 @@ public class FieldMetadataManageService {
                 field = "t1." + condition.getFieldCode();
             }
         }
-        String operator = condition.getOperator();
-        Object value = condition.getValue();
-        String fieldType = condition.getFieldType();
+
 
         switch (operator) {
             case "equals":

@@ -21,7 +21,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -189,7 +188,17 @@ public class TaskConditionGroupManageService {
         }
         if ("bank_org".equals(metadata.getFieldCode())||"org_code".equals(metadata.getFieldCode())){
             value = Arrays.stream(value.split(","))
-                    .map(str->fieldMetadataFeignClient.queryBankOrgByCode(str).getCode())
+                    .map((str->{
+                        String[] parts = str.split("_");
+                        if (parts.length == 2) {
+                            // 提取 _ 前后的两个数值
+                            Integer accountId = Integer.parseInt(parts[0]);
+                            String orgCode = parts[1];
+                            // 调用 Feign 客户端方法并拼接结果
+                            return fieldMetadataFeignClient.queryBankOrgByCode(accountId, orgCode).getName();
+                        }
+                        return ""; // 如果格式不符合要求，返回空字符串
+                    }))
                     .collect(Collectors.joining(","));
         }
         return value;
