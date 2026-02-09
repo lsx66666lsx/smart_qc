@@ -133,7 +133,7 @@ public class FieldMetadataManageService {
                 if (field.length()==0){
                     field=field+"(";
                 }
-                field="(t1.account_id="+accountId+" and t1.bank_org="+bankOrg+")";
+                field=field+"(t1.account_id="+accountId+" and t1.bank_org="+bankOrg+")";
                 if (i<splitBank.length-1){
                     field=field+" or ";
                 }
