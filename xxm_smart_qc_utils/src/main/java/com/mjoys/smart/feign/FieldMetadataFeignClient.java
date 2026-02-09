@@ -82,15 +82,15 @@ public interface FieldMetadataFeignClient {
     ManageResponseVO<Void> submitAnnouncement(@RequestBody AnnouncementSubmit announcementSubmit);
 
     //根据机构编号查询机构信息
-    @GetMapping("/manage/v1/sys_notify/queryBankOrgByCode")
+    @GetMapping("/manage/v1/qcSmart/queryBankOrgByCode")
     BankOrgVo queryBankOrgByCode(@RequestParam("code") String code);
 
     //查询所有的场景信息
-    @GetMapping("/manage/v1/sys_notify/queryAllBusiness")
+    @GetMapping("/manage/v1/qcSmart/queryAllBusiness")
     List<BusinessVo> queryAllBusiness();
 
     //根据场景id查询场景名称
-    @GetMapping("/manage/v1/sys_notify/queryBusinessById")
+    @GetMapping("/manage/v1/qcSmart/queryBusinessById")
     BusinessVo queryBusinessById(@RequestParam("id") Integer id);
 
 
