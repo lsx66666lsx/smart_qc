@@ -516,7 +516,7 @@ public class TaskManageService {
         //不管是AI质检还是人工质检，都需要调用
         //使用taskDetailList查询质检任务录音
         List<RecordAnalyEntity> recordAnalyList = recordAnalyManageService.getRecordByDetailId(taskDetailList);
-        //发送MQ消息进行ASR分析和智能质检
+        //发送pulsar消息进行ASR分析和智能质检
         this.recordBatchAnalyAsyncSend(task, recordAnalyList);
         log.info("启动质检任务{}成功", task.getTaskName());
         return true;

@@ -182,17 +182,17 @@ public class TaskConditionGroupManageService {
                     .filter(Objects::nonNull)
                     .collect(Collectors.joining(","));
         }
-        //反显场景和机构
-//        if ("business_id".equals(metadata.getFieldCode())||"biz_id".equals(metadata.getFieldCode())){
-//            value = Arrays.stream(value.split(","))
-//                    .map(str->fieldMetadataFeignClient.queryBusinessById(Integer.parseInt(str), ).getBusinessName())
-//                    .collect(Collectors.joining(","));
-//        }
-//        if ("bank_org".equals(metadata.getFieldCode())||"org_code".equals(metadata.getFieldCode())){
-//            value = Arrays.stream(value.split(","))
-//                    .map(str->fieldMetadataFeignClient.queryBankOrgByCode(str, ).getCode())
-//                    .collect(Collectors.joining(","));
-//        }
+//        反显场景和机构
+        if ("business_id".equals(metadata.getFieldCode())||"biz_id".equals(metadata.getFieldCode())){
+            value = Arrays.stream(value.split(","))
+                    .map(str->fieldMetadataFeignClient.queryBusinessById(Integer.parseInt(str) ).getBusinessName())
+                    .collect(Collectors.joining(","));
+        }
+        if ("bank_org".equals(metadata.getFieldCode())||"org_code".equals(metadata.getFieldCode())){
+            value = Arrays.stream(value.split(","))
+                    .map(str->fieldMetadataFeignClient.queryBankOrgByCode(str).getCode())
+                    .collect(Collectors.joining(","));
+        }
         return value;
     }
     private String processSingleCustSourceType(String sv) {

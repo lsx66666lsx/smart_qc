@@ -11,7 +11,9 @@ import com.mjoys.smart.core.vo.FieldMetadataVO;
 import com.mjoys.smart.core.vo.OperatorsResponse;
 import com.mjoys.smart.entity.Condition;
 import com.mjoys.smart.entity.ConditionGroup;
+import com.mjoys.smart.entity.UacUserSmartVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
+import com.mjoys.smart.utils.StringHandleUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,6 +56,13 @@ public class FieldMetadataManageService {
         }
         return operatorList;
     }
+
+    /**
+     * 拼接SQL语句
+     * @param conditionGroups
+     * @param qcObject
+     * @return
+     */
     public String generateWhereSql(List<ConditionGroup> conditionGroups,Integer qcObject) {
         // 初始条件，确保WHERE子句始终有效
         StringBuilder whereSql = new StringBuilder("WHERE 1 = 1 AND t1.call_status=1");
@@ -103,15 +112,14 @@ public class FieldMetadataManageService {
         String fieldCode = condition.getFieldCode();
         String field="";
 
-        //前段需要改字段信息
-        if (StringUtils.equals(fieldCode,"data_source_batch")){
-            fieldCode="show_name";
-        }
         //获取用户信息(因传过来的是坐席id，但是数据库存的是坐席名称)
-//        if (StringHandleUtils.equals(fieldCode,"cust_receiver")){
-//            UacUserSmartVo uacUserSmartVo = fieldMetadataFeignClient.querySeatById(Integer.parseInt(condition.getValue()), );
-//            condition.setValue(uacUserSmartVo.getUsername());
-//        }
+        //todo 坐席是一个集合，需要改成批量获取
+        if (StringUtils.equals(fieldCode,"cust_receiver")){
+            condition.setValue(Arrays.stream(condition.getValue().split(","))
+                    .map(str->fieldMetadataFeignClient.querySeatById(Integer.parseInt(str)).getUsername())
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.joining(",")));
+        }
         if (qcObject.equals(BusinessConstants.TaskConstants.AI_QC_Object)){
             ConditionEnum.AiQCObject enumByKey = ConditionEnum.AiQCObject.getEnumByKey(fieldCode);
             if (enumByKey != null){
