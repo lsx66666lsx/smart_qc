@@ -161,7 +161,6 @@ public class TaskConditionGroupManageService {
 
     /**
      * 反显字段特殊处理
-     *
      * @param metadata
      * @param value
      * @return
@@ -169,12 +168,12 @@ public class TaskConditionGroupManageService {
     private String valueReverseDisplay(FieldMetadataEntity metadata, String value) {
         if (StringUtils.isEmpty(value)) return "";
         //获取坐席名称
-        if ("cust_receiver".equals(metadata.getFieldCode())) {
-            value = Arrays.stream(value.split(","))
-                    .map(str->fieldMetadataFeignClient.querySeatById(Integer.parseInt(str)).getUsername())
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.joining(","));
-        }
+//        if ("cust_receiver".equals(metadata.getFieldCode())) {
+//            value = Arrays.stream(value.split(","))
+//                    .map(str->fieldMetadataFeignClient.querySeatById(Integer.parseInt(str)).getUsername())
+//                    .filter(Objects::nonNull)
+//                    .collect(Collectors.joining(","));
+//        }
 
         if ("call_type".equals(metadata.getFieldCode())) {
             value = Arrays.stream(value.split(","))
@@ -182,7 +181,7 @@ public class TaskConditionGroupManageService {
                     .filter(Objects::nonNull)
                     .collect(Collectors.joining(","));
         }
-//        反显场景和机构
+        //反显场景和机构
         if ("business_id".equals(metadata.getFieldCode())||"biz_id".equals(metadata.getFieldCode())){
             value = Arrays.stream(value.split(","))
                     .map(str->fieldMetadataFeignClient.queryBusinessById(Integer.parseInt(str) ).getBusinessName())
