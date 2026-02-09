@@ -41,7 +41,7 @@ public interface FieldMetadataFeignClient {
     List<DialResultVo> queryCrmDialResult(@RequestBody String result);
 
 
-    //获取某任务筛选的AI转人工数据内容
+    //获取某任务筛选的AI转人工数据内容（AI外呼、转人工、主动介入）
     @GetMapping("/manage/v1/qcSmart/queryAiDialContent")
     DialContentVo queryAiDialContent(@RequestParam("dialId") Integer dialId);
 
@@ -49,7 +49,7 @@ public interface FieldMetadataFeignClient {
     @GetMapping("/manage/v1/qcSmart/queryCrmDialContent")
     DialContentVo queryCrmDialContent(@RequestParam("id") Integer id);
 
-    //批量获取某任务筛选的AI转人工数据内容
+    //批量获取某任务筛选的AI转人工数据内容（AI外呼、转人工、主动介入）
     @GetMapping("/manage/v1/qcSmart/queryBatchAiDialContent")
     List<DialContentVo> queryBatchAiDialContent(@RequestParam("dialIdList") List<Integer> dialIdList,
                                           @RequestParam("page") Integer page,

@@ -10,6 +10,7 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,19 +57,6 @@ public class ThreadPoolConfig {
         return qcTaskExecutor;
     }
 
-    @Bean
-    public ExecutorService qcTaskThreadPool1() {
-        //对mq消息进行消费使用的线程池（同一时间处理的任务数量）
-        ExecutorService executor1 =new ThreadPoolExecutor(
-                1, // 核心线程数
-                1, // 最大线程数
-                5, TimeUnit.SECONDS, // 空闲线程存活时间
-                new LinkedBlockingQueue<>(1), // 阻塞队列大小
-                new DefaultThreadFactory("qcTask-thread-"),
-                new CustomRejectedHandler(taskManageService, taskDetailService,fieldMetadataFeignClient) // 拒绝策略
-        );
-        return executor1;
-    }
 
     /**
      * dify使用的线程池
@@ -137,6 +125,17 @@ public class ThreadPoolConfig {
         );
         managedScheduledExecutors.add(scheduler);
         return scheduler;
+    }
+    @Bean("qcHandleTaskExecutor")
+    public Executor qcHandleTaskExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(5);
+        executor.setMaxPoolSize(10);
+        executor.setQueueCapacity(200);
+        executor.setThreadNamePrefix("qc-HandleTask-");
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        executor.initialize();
+        return executor;
     }
     /**
      * 关闭线程池
