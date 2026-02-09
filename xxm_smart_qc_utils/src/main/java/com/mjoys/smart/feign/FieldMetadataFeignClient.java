@@ -92,6 +92,4 @@ public interface FieldMetadataFeignClient {
     //根据场景id查询场景名称
     @GetMapping("/manage/v1/qcSmart/queryBusinessById")
     BusinessVo queryBusinessById(@RequestParam("id") Integer id);
-
-
 }
