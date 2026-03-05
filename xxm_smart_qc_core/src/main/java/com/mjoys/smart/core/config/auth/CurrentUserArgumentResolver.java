@@ -17,10 +17,6 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
 
-
-/**
- * @author wuyr
- */
 @Component
 public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolver {
     @Resource
