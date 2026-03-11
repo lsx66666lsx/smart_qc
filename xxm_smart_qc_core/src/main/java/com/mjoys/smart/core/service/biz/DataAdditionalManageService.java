@@ -60,7 +60,7 @@ public class DataAdditionalManageService {
             //获取质检任务条件组
             List<ConditionGroup> conditionGroupByTaskId=ruleConditionGroupManageService.getConditionGroupByTaskId(task.getId());
             //根据任务条件组进行拼接SQL语句
-            String result = fieldMetadataManageService.generateWhereSql(conditionGroupByTaskId, BusinessConstants.TaskConstants.AI_QC_Object);
+            String result = fieldMetadataManageService.generateWhereSql(conditionGroupByTaskId, qcObject);
             String whereSql = result+"and t1.id="+dialId;
             //增加话单
             DialResultVo dialResultVo = fieldMetadataFeignClient.queryNewAiDialResult(whereSql );
