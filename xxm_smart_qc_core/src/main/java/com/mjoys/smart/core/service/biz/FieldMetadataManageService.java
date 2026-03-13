@@ -147,7 +147,7 @@ public class FieldMetadataManageService {
         }else if (StringUtils.equals(fieldCode,"org_code")){
             String[] splitBank = value.toString().split(",");
             StringBuilder result = new StringBuilder();
-            field="t1.org_code in (";
+            field="t2.org_code in (";
             for (int i = 0; i < splitBank.length; i++) {
                 String[] splitAccount = splitBank[i].split("_");
                 if (splitAccount.length > 1) {
