@@ -158,6 +158,7 @@ public class FieldMetadataManageService {
                 }
             }
             field=field+result.toString()+")";
+            return field;
         }
         if (qcObject.equals(BusinessConstants.TaskConstants.AI_QC_Object)){
             ConditionEnum.AiQCObject enumByKey = ConditionEnum.AiQCObject.getEnumByKey(fieldCode);
