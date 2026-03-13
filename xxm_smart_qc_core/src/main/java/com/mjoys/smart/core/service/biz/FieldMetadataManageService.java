@@ -118,10 +118,12 @@ public class FieldMetadataManageService {
         //获取用户信息(因传过来的是坐席id，但是数据库存的是坐席名称)
         //todo 坐席是一个集合，需要改成批量获取
         if (StringUtils.equals(fieldCode,"cust_receiver")){
-            condition.setValue(Arrays.stream(condition.getValue().split(","))
-                    .map(str->fieldMetadataFeignClient.querySeatById(Integer.parseInt(str)).getUsername())
+            String receiverName = Arrays.stream(condition.getValue().split(","))
+                    .map(str -> fieldMetadataFeignClient.querySeatById(Integer.parseInt(str)).getUsername())
                     .filter(Objects::nonNull)
-                    .collect(Collectors.joining(",")));
+                    .collect(Collectors.joining(","));
+            condition.setValue(receiverName);
+            value=receiverName;
         }
         //对于机构条件特殊处理
         if (StringUtils.equals(fieldCode,"bank_org")){
