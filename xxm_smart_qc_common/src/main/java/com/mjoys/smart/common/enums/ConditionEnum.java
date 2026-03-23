@@ -178,7 +178,8 @@ public class ConditionEnum {
 
         OPERATIONS_MANAGER(8, "运营经理"),
         DIRECT_SEAT(9, "直营坐席"),
-        PLATFORM_OPS_MANAGER(25, "大区经理"),;
+        PLATFORM_OPS_MANAGER(25, "大区经理"),
+        QC_INSPECTOR(10001,"质检员");
 
         private final int id;
         private final String name;
