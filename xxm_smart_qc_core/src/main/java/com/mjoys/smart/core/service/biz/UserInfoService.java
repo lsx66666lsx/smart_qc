@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class UserInfoService {
@@ -19,7 +20,11 @@ public class UserInfoService {
             return null;
         }
 
-        List<String> roleList = user.getRoles();
+        List<Integer> roleList = user.getRoles().stream()
+                .map(String::trim)
+                .filter(role -> !role.isEmpty())
+                .map(Integer::valueOf)
+                .collect(Collectors.toList());
 
         // 如果存在 1、2、8，直接返回 null
         if (roleList.contains(ConditionEnum.UserRoleEnum.SUPER_ADMIN.getId()) ||
