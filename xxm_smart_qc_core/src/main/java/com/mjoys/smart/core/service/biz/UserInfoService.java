@@ -4,6 +4,9 @@ import com.mjoys.smart.common.enums.ConditionEnum;
 import com.mjoys.uac.common.pojo.PreUacUser;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
+import java.util.List;
+
 @Service
 public class UserInfoService {
     /**
@@ -12,11 +15,24 @@ public class UserInfoService {
      * @return
      */
     public Integer getUserPermission(PreUacUser user) {
-        if (user.getRoles().size()==1){
-            if (user.getRoles().get(0).equals(String.valueOf(ConditionEnum.UserRoleEnum.QC_INSPECTOR.getId()))){
-                return user.getId();
-            }
+        if (user == null || user.getRoles() == null || user.getRoles().isEmpty()) {
+            return null;
         }
+
+        List<String> roleList = user.getRoles();
+
+        // 如果存在 1、2、8，直接返回 null
+        if (roleList.contains(ConditionEnum.UserRoleEnum.SUPER_ADMIN.getId()) ||
+                roleList.contains(ConditionEnum.UserRoleEnum.PLATFORM_ADMIN.getId()) ||
+                roleList.contains(ConditionEnum.UserRoleEnum.OPERATIONS_MANAGER.getId())) {
+            return null;
+        }
+
+        // 如果存在 10001，返回 userId
+        if (roleList.contains(ConditionEnum.UserRoleEnum.QC_INSPECTOR.getId())) {
+            return user.getId();
+        }
+
         return null;
     }
 }
