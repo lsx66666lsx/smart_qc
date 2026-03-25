@@ -9,3 +9,8 @@ WHERE ID IN (
              1305,1306,1307,1308,1309,
              1310,1311,1312,1313,1314
     );
+
+UPDATE voice_robot.t_uac_role
+SET STATUS = 1,
+    TIME_MODIFIED = NOW()
+WHERE ID =10001;

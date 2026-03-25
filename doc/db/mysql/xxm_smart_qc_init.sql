@@ -75,18 +75,22 @@ DROP TABLE IF EXISTS t_qc_task;
 CREATE TABLE t_qc_task
 (
     id            INT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    task_number   VARCHAR(50) NOT NULL COMMENT '任务编号',
     task_name     VARCHAR(50) NOT NULL COMMENT '质检任务名称',
     model_id      INT         NOT NULL COMMENT '关联 质检模型表 的主键ID',
     task_des      text     DEFAULT NULL COMMENT '任务说明',
     qc_type       tinyint     NOT NULL COMMENT '质检类型0-AI质检,1-人工质检',
     qc_object     tinyint     NOT NULL COMMENT '质检对象0-人机协同录音,1-人工外呼录音,2-手动上传录音',
-    qc_status     tinyint     NOT NULL COMMENT '质检状态0-未开始,1-进行中,2-已暂停,3-已完成',
+    ai_qc_status     tinyint     NOT NULL COMMENT 'AI质检状态0-未开始,1-进行中,2-已暂停,3-已完成',
+    crm_qc_status     tinyint     NOT NULL COMMENT '人工质检状态0-未开始，1-进行中，2-已暂停,3-已完成',
     is_additional tinyint     NOT NULL COMMENT '是否追加数据',
     call_range    text     DEFAULT NULL COMMENT '已接通通话范围',
     user_id       INT         NOT NULL COMMENT '用户id(审核员)',
     created_by    varchar(64) NOT NULL COMMENT '创建人',
     create_time   DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time   DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    ai_qc_finish_time DATETIME DEFAULT NULL COMMENT 'AI质检完成时间',
+    crm_qc_finish_time DATETIME DEFAULT NULL COMMENT '人工质检完成时间',
     UNIQUE KEY idx_task_name (task_name)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4 COMMENT ='质检任务表';
@@ -105,10 +109,13 @@ create table t_qc_task_detail
     is_manual_modified   tinyint      Default NULL COMMENT '人工是否修改0-未修改，1-已修改（NULL表示只有人工质检）',
     qc_type              tinyint     NOT NULL COMMENT '质检类型0-AI质检,1-人工质检',
     qc_object            tinyint     NOT NULL COMMENT '质检对象0-人机协同录音,1-人工外呼录音,2-手动上传录音',
-    qc_comment           text         default null COMMENT '质检总结',
+    ai_qc_comment        text        DEFAULT NULL COMMENT 'AI质检总结',
+    crm_qc_comment       text        DEFAULT NULL COMMENT '人工质检总结',
     created_by           varchar(64) NOT NULL COMMENT '创建人',
     create_time          DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time          DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '记录更新时间',
+    ai_qc_finish_time    DATETIME     DEFAULT NULL COMMENT 'AI质检完成时间',
+    crm_qc_finish_time   DATETIME     DEFAULT NULL COMMENT '人工质检完成时间',
     KEY idx_qc_task_id (task_id)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4 COMMENT ='质检任务详情表';
@@ -124,9 +131,9 @@ CREATE TABLE t_qc_task_detail_result
     rule_id        INT      Default NULL COMMENT '规则id',
     rule_code      VARCHAR(10) NOT NULL COMMENT '质检规则编号(例如A1,A2)',
     rule_desc      TEXT     DEFAULT NULL COMMENT '质检规则说明',
-    exc_record     TEXT        NOT NULL COMMENT '异常对话',
+    exc_record     TEXT     DEFAULT NULL COMMENT '异常对话',
     comment        text     Default NULL COMMENT '质检备注',
-    created_by     varchar(64) NOT NULL COMMENT '创建人',
+    speaker        tinyint NOT NULL COMMENT '说话方0-机器人 1-客户',
     create_time    DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time    DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '记录更新时间',
     KEY idx_qc_task_id (task_id),

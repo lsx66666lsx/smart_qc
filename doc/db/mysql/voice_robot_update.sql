@@ -2,7 +2,7 @@ use voice_robot;
 
 -- 添加质检员角色信息
 INSERT INTO voice_robot.t_uac_role (ID,NAME, CODE, STATUS, APPID,TIME_CREATE,TIME_MODIFIED, account_id, type)
-VALUES (10001,'质检员', 'QC_INSPECTOR', 1, 1, now(),now(),0, 0);
+VALUES (10001,'质检员', 'QC_INSPECTOR', -1, 1, now(),now(),0, 0);
 
 -- 角色菜单权限
 INSERT INTO voice_robot.t_uac_role_page_function (ROLEID, PAGE_FUNCTIONID, APPID, TIME_CREATE, TIME_MODIFIED) VALUES (1, 1295, 1, NOW(), NOW());
