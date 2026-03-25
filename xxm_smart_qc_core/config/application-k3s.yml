@@ -16,7 +16,7 @@ feign:
 #MYSQL
 spring:
   datasource:
-    url: jdbc:mysql://${MJOYS_DB_HOST:mysql.mjoys}:${MJOYS_DB_PORT:3306}/xxm_smart_qc?allowMultiQueries=true&useLocalSessionState=true&useOldAliasMetadataBehavior=true&useSSL=false&useTimezone=true&useLegacyDatetimeCode=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8
+    url: jdbc:mysql://${MJOYS_DB_HOST:mysql.mjoys}:${MJOYS_DB_PORT:3306}/voice_robot?allowMultiQueries=true&useLocalSessionState=true&useOldAliasMetadataBehavior=true&useSSL=false&useTimezone=true&useLegacyDatetimeCode=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8
     username: ${MJOYS_DB_USER:root}
     password: ${MJOYS_DB_PASS:ebca0721319501a85a13916623d9f225}
     type: com.alibaba.druid.pool.DruidDataSource
@@ -68,7 +68,7 @@ mybatis-plus:
 dify:
   addr: ${MJOYS_DIFY_ADDR:http://dify.mjoys}
 asr:
-  addr: ${MJOYS_ASR_ADDR:http://asr.mjoys:10095}
+  addr: ${MJOYS_ASR_ADDR:xxm-asr-server-http.mjoys:10095}
 assess_control:
   token_enabled: false
 

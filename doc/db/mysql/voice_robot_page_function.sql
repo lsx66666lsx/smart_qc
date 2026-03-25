@@ -10,6 +10,7 @@ WHERE ID IN (
              1310,1311,1312,1313,1314
     );
 
+-- 更新质检员角色的状态
 UPDATE voice_robot.t_uac_role
 SET STATUS = 1,
     TIME_MODIFIED = NOW()
