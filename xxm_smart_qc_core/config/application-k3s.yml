@@ -16,9 +16,9 @@ feign:
 #MYSQL
 spring:
   datasource:
-    url: jdbc:mysql://mysql.mjoys:3306/xxm_smart_qc?allowMultiQueries=true&useLocalSessionState=true&useOldAliasMetadataBehavior=true&useSSL=false&useTimezone=true&useLegacyDatetimeCode=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8
-    username: root
-    password: ebca0721319501a85a13916623d9f225
+    url: jdbc:mysql://${MJOYS_DB_HOST:mysql.mjoys}:${MJOYS_DB_PORT:3306}/xxm_smart_qc?allowMultiQueries=true&useLocalSessionState=true&useOldAliasMetadataBehavior=true&useSSL=false&useTimezone=true&useLegacyDatetimeCode=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8
+    username: ${MJOYS_DB_USER:root}
+    password: ${MJOYS_DB_PASS:ebca0721319501a85a13916623d9f225}
     type: com.alibaba.druid.pool.DruidDataSource
     driverClassName: com.mysql.cj.jdbc.Driver
     initialSize: 5
@@ -41,10 +41,16 @@ spring:
   #Redis
   data:
     redis:
-      mode: standalone
-      host: redis.mjoys
-      port: 6379
+      mode: ${MJOYS_REDIS_TYPE:standalone}
+      host: ${MJOYS_REDIS_HOST:redis.mjoys}
+      port: ${MJOYS_REDIS_PORT:6379}
+      username: ${MJOYS_REDIS_USER:}
       password: ebca0721319501a85a13916623d9f225
+      sentinel:
+        master: mjoys_master
+        nodes: ${MJOYS_REDIS_NODES:192.168.1.113:26379,192.168.1.2:26379,192.168.1.3:26379}
+      cluster:
+        nodes: ${MJOYS_REDIS_NODES:192.168.1.116:6379,192.168.1.116:6380}
       lettuce:
         pool:
           max-active: 10
@@ -53,7 +59,7 @@ spring:
           min-idle: 1
   pulsar:
     client:
-      service-url: pulsar://pulsar.mjoys:6650
+      service-url: pulsar://${MJOYS_MQ_HOST:pulsar.mjoys}:${MJOYS_MQ_PORT:6650}
 
 mybatis-plus:
   mapper-locations: classpath*:mapper/*Mapper.xml
