@@ -1,12 +1,6 @@
-CREATE DATABASE IF NOT EXISTS xxm_smart_qc CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-
-SET NAMES utf8mb4;
-SET FOREIGN_KEY_CHECKS = 0;
-
-use xxm_smart_qc;
 -- 质检模型表
-DROP TABLE IF EXISTS t_qc_model;
-CREATE TABLE t_qc_model
+DROP TABLE IF EXISTS voice_robot.t_qc_model;
+CREATE TABLE voice_robot.t_qc_model
 (
     id          INT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
     model_name  VARCHAR(10) NOT NULL COMMENT '模型名称',
@@ -21,7 +15,7 @@ CREATE TABLE t_qc_model
     UNIQUE KEY idx_model_name_status (model_name,is_deleted)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='质检模型表';
 
-INSERT INTO t_qc_model
+INSERT INTO voice_robot.t_qc_model
 (id, model_name, model_desc, model_type, api_key, is_deleted, created_by, create_time, update_by, update_time)
 VALUES
     (1, '合规质检', '对坐席的合规性、服务质量、产品介绍等方面对客服的综合服务的合规性检测', 0, 'app-Czjt0cWZyZiScBpxpscN54PI', 0, 'admin', NOW(), 'admin', NOW()),
@@ -30,8 +24,8 @@ VALUES
     (4, '合规质检（人工）', '人工质检', 1, NULL, 0, 'admin', NOW(), 'admin', NOW());
 
 -- 质检规则表
-DROP TABLE IF EXISTS t_qc_rule;
-CREATE TABLE t_qc_rule
+DROP TABLE IF EXISTS voice_robot.t_qc_rule;
+CREATE TABLE voice_robot.t_qc_rule
 (
     id          INT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
     model_id    INT         NOT NULL COMMENT '关联 质检模型表 的主键ID',
@@ -48,7 +42,7 @@ CREATE TABLE t_qc_rule
     UNIQUE KEY idx_model_rule_name (model_id, rule_name, is_deleted)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='质检规则表';
 
-INSERT INTO t_qc_rule
+INSERT INTO voice_robot.t_qc_rule
 (id, model_id, rule_code, rule_name, rule_desc, rule_tags, is_deleted, created_by, create_time, update_by, update_time)
 VALUES
     (1, 1, 'B1', '合规性质检', '触发条件：出现银保监规定的消保禁用词（如"必须"、"绝对保证"、"最终解释权"等)', 'test2', 1, 'admin', NOW(), 'admin', NOW()),
@@ -71,8 +65,8 @@ VALUES
     (18, 4, 'A2', '提醒不完整', '相关提醒不完整，遗漏、错误；', NULL, 0, 'admin', NOW(), 'admin', NOW());
 
 -- 质检任务表
-DROP TABLE IF EXISTS t_qc_task;
-CREATE TABLE t_qc_task
+DROP TABLE IF EXISTS voice_robot.t_qc_task;
+CREATE TABLE voice_robot.t_qc_task
 (
     id            INT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
     task_number   VARCHAR(50) NOT NULL COMMENT '任务编号',
@@ -96,8 +90,8 @@ CREATE TABLE t_qc_task
   DEFAULT CHARSET = utf8mb4 COMMENT ='质检任务表';
 
 -- 质检任务详情表
-DROP TABLE IF EXISTS t_qc_task_detail;
-create table t_qc_task_detail
+DROP TABLE IF EXISTS voice_robot.t_qc_task_detail;
+create table voice_robot.t_qc_task_detail
 (
     id                   bigint PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
     task_id              INT         NOT NULL COMMENT '任务ID-关联质检任务表的主键ID',
@@ -121,8 +115,8 @@ create table t_qc_task_detail
   DEFAULT CHARSET = utf8mb4 COMMENT ='质检任务详情表';
 
 -- 质检任务详情结果表
-DROP TABLE IF EXISTS t_qc_task_detail_result;
-CREATE TABLE t_qc_task_detail_result
+DROP TABLE IF EXISTS voice_robot.t_qc_task_detail_result;
+CREATE TABLE voice_robot.t_qc_task_detail_result
 (
     id             bigint PRIMARY KEY AUTO_INCREMENT COMMENT '主键id',
     task_id        INT         NOT NULL COMMENT '任务ID-关联质检任务表的主键ID',
@@ -142,8 +136,8 @@ CREATE TABLE t_qc_task_detail_result
   DEFAULT CHARSET = utf8mb4 COMMENT ='质检任务详情结果表';
 
 -- 录音分析表
-DROP TABLE IF EXISTS t_qc_record_analy;
-CREATE TABLE t_qc_record_analy
+DROP TABLE IF EXISTS voice_robot.t_qc_record_analy;
+CREATE TABLE voice_robot.t_qc_record_analy
 (
     id             INT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
     task_id        INT    NOT NULL COMMENT '任务ID-关联质检任务表的主键ID',
@@ -157,8 +151,8 @@ CREATE TABLE t_qc_record_analy
   DEFAULT CHARSET = utf8mb4 COMMENT ='录音分析表';
 
 -- 字段表
-DROP TABLE IF EXISTS t_qc_field_metadata;
-CREATE TABLE t_qc_field_metadata
+DROP TABLE IF EXISTS voice_robot.t_qc_field_metadata;
+CREATE TABLE voice_robot.t_qc_field_metadata
 (
     id                int PRIMARY KEY AUTO_INCREMENT COMMENT '字段ID',
     qc_object         tinyint      NOT NULL     COMMENT '质检对象：0-AI转人工，1-人工外呼',
@@ -174,29 +168,29 @@ CREATE TABLE t_qc_field_metadata
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci COMMENT ='字段表';
 
-INSERT INTO t_qc_field_metadata (qc_object, field_code, field_label_cn, field_type,
-                                   is_operable, allowed_operators, description)
+INSERT INTO voice_robot.t_qc_field_metadata (id,qc_object, field_code, field_label_cn, field_type,
+                                             is_operable, allowed_operators, description)
 VALUES
 -- AI转人工(qc_object=0)相关的字段
-(0, 'business_id', '场景id', 2, 1, 'not_contains,contains', '场景'),
-(0, 'show_name', 'AI外呼批次名称', 1, 1, 'equals', 'AI外呼批次'),
-(0, 'bank_org', '机构编号', 2, 1, 'not_contains,contains', '机构编号'),
-(0, 'cust_receiver', '坐席名称', 1, 1, 'not_contains,contains', 'AI转人工的坐席名称'),
-(0, 'call_type', '通话类型', 2, 1, 'not_contains,contains', '通话类型2-AI转人工,3人工外呼'),
-(0, 'call_time', '通话时长', 2, 1, 'greater_than,less_than', '通话时长'),
-(0, 'round_count', '对话轮次', 2, 1, 'greater_than,less_than', '外呼对话轮次'),
-(0, 'dail_time', '拨打时间', 3, 1, 'greater_than,less_than', '拨打时间'),
+(1,0, 'business_id', '场景', 2, 1, 'not_contains,contains', '场景'),
+(2,0, 'show_name', 'AI外呼批次名称', 1, 1, 'equals', 'AI外呼批次'),
+(3,0, 'bank_org', '机构编号', 2, 1, 'not_contains,contains', '机构编号'),
+(4,0, 'cust_receiver', '坐席名称', 1, 1, 'not_contains,contains', 'AI转人工的坐席名称'),
+(5,0, 'call_type', '通话类型', 2, 1, 'not_contains,contains', '通话类型2-AI转人工,3人工外呼'),
+(6,0, 'call_time', '通话时长', 2, 1, 'greater_than,less_than', '通话时长'),
+(7,0, 'round_count', '对话轮次', 2, 1, 'greater_than,less_than', '外呼对话轮次'),
+(8,0, 'dail_time', '拨打时间', 3, 1, 'greater_than,less_than', '拨打时间'),
 -- 人工外呼(qc_object=1)相关的字段
-(1, 'biz_id', '场景id', 2, 1, 'not_contains,contains', '场景'),
-(1, 'cust_data_batch', '人工外呼批次名称', 1, 1, 'equals', '人工外呼批次名称'),
-(1, 'org_code', '机构编号', 2, 1, 'not_contains,contains', '机构编号'),
-(1, 'cust_receiver', '坐席名称', 1, 1, 'not_contains,contains', '坐席名称'),
-(1, 'call_duration', '拨打时长', 2, 1, 'greater_than,less_than', '拨打时长'),
-(1, 'call_time', '拨打时间', 3, 1, 'greater_than,less_than', '拨打时长');
+(9,1, 'biz_id', '场景', 2, 1, 'not_contains,contains', '场景'),
+(10,1, 'cust_data_batch', '人工外呼批次名称', 1, 1, 'equals', '人工外呼批次名称'),
+(11,1, 'org_code', '机构编号', 2, 1, 'not_contains,contains', '机构编号'),
+(12,1, 'cust_receiver', '坐席名称', 1, 1, 'not_contains,contains', '坐席名称'),
+(13,1, 'call_duration', '拨打时长', 2, 1, 'greater_than,less_than', '拨打时长'),
+(14,1, 'call_time', '拨打时间', 3, 1, 'greater_than,less_than', '拨打时长');
 
 -- 质检任务规则组表
-DROP TABLE IF EXISTS t_qc_task_condition_group;
-CREATE TABLE t_qc_task_condition_group
+DROP TABLE IF EXISTS voice_robot.t_qc_task_condition_group;
+CREATE TABLE voice_robot.t_qc_task_condition_group
 (
     id          int PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
     task_id     int NOT NULL COMMENT '关联质检任务表的ID',
@@ -209,8 +203,8 @@ CREATE TABLE t_qc_task_condition_group
   COLLATE = utf8mb4_unicode_ci COMMENT ='质检任务规则组表';
 
 -- 质检任务规则表
-DROP TABLE IF EXISTS t_qc_task_condition;
-CREATE TABLE t_qc_task_condition
+DROP TABLE IF EXISTS voice_robot.t_qc_task_condition;
+CREATE TABLE voice_robot.t_qc_task_condition
 (
     id                 int PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
     condition_group_id int         NOT NULL COMMENT '关联质检任务规则组表的主键ID',
@@ -224,5 +218,4 @@ CREATE TABLE t_qc_task_condition
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci COMMENT ='质检任务规则组表';
-
 
