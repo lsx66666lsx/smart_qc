@@ -66,9 +66,9 @@ mybatis-plus:
   global-config:
     banner: false
 dify:
-  addr: http://192.168.188.246
+  addr: ${MJOYS_DIFY_ADDR:http://dify.mjoys}
 asr:
-  addr: http://192.168.187.73:10095
+  addr: ${MJOYS_ASR_ADDR:http://asr.mjoys:10095}
 assess_control:
   token_enabled: false
 
