@@ -2,10 +2,13 @@ package com.mjoys.smart.core.dto.Msg;
 
 import cn.hutool.json.JSONObject;
 import com.alibaba.fastjson2.annotation.JSONField;
+import com.bes.enterprise.webtier.LifecycleState;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
 import java.util.Date;
+import java.util.List;
+
 //接收人工外呼数据
 @Data
 @Accessors(chain = true)
@@ -14,7 +17,7 @@ public class CallLogMsg {
     private Integer accountId;
     private String logId;
 
-    private CallLogMsg.CallLog data;
+    private List<CallLog> data;
 
     @Data
     @Accessors(chain = true)
