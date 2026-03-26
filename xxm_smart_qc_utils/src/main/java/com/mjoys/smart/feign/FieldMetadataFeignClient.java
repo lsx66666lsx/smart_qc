@@ -69,6 +69,10 @@ public interface FieldMetadataFeignClient {
     @PostMapping("/manage/v1/qcSmart/queryNewAiDialResult")
     DialResultVo queryNewAiDialResult(@RequestBody String result);
 
+    //查询新数据的坐席信息（来源：数据追加）未在mange主分支实现
+    @PostMapping("/manage/v1/qcSmart/queryNewCrmDialResult")
+    DialResultVo queryNewCrmDialResult(@RequestBody String result);
+
     //查询人工外呼录音文件的地址-未在mange主分支实现
     @GetMapping("/manage/v1/qcSmart/queryCrmDialRecordFilePath")
     DialFilePathVo queryCrmDialRecordFilePath(@RequestParam("crmDialId") Integer crmDialId);

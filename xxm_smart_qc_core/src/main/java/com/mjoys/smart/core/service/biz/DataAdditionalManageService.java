@@ -62,8 +62,14 @@ public class DataAdditionalManageService {
             //根据任务条件组进行拼接SQL语句
             String result = fieldMetadataManageService.generateWhereSql(conditionGroupByTaskId, qcObject);
             String whereSql = result+"and t1.id="+dialId;
-            //增加话单
-            DialResultVo dialResultVo = fieldMetadataFeignClient.queryNewAiDialResult(whereSql );
+            //增加话单|
+            DialResultVo dialResultVo=null;
+            if (qcObject== BusinessConstants.TaskConstants.AI_QC_Object){
+                dialResultVo = fieldMetadataFeignClient.queryNewAiDialResult(whereSql );
+            }else if (qcObject== BusinessConstants.TaskConstants.MANUAL_QC_Object){
+                dialResultVo = fieldMetadataFeignClient.queryNewCrmDialResult(whereSql );
+
+            }
 
             if (dialResultVo== null|| dialResultVo.getCustReceiver()== null){
                 log.info("该话单{}不符合质检任务{}的条件要求",dialId,task.getTaskName());
