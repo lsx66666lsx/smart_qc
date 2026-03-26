@@ -4,7 +4,7 @@
     <parent>
         <groupId>com.mjoys</groupId>
         <artifactId>xxm_smart_qc</artifactId>
-        <version>1.0.92</version>
+        <version>1.0.93</version>
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
@@ -19,13 +19,13 @@
         <dependency>
             <groupId>com.mjoys</groupId>
             <artifactId>xxm_smart_qc_common</artifactId>
-            <version>1.0.92</version>
+            <version>1.0.93</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>com.mjoys</groupId>
             <artifactId>xxm_smart_qc_utils</artifactId>
-            <version>1.0.92</version>
+            <version>1.0.93</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
