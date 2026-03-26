@@ -43,7 +43,7 @@ public class QcCrmDialDataAdditionalListener{
     public void onMessage(String message) {
         log.info("QcAiDialDataAdditionalListener收到ai相关外呼msg:{}", message);
         CallLogMsg callLogMsg = JSON.parseObject(message, CallLogMsg.class);
-        Integer dialId = callLogMsg.getData().get(0).getCont_id();
+        Integer dialId = callLogMsg.getData().get(0).getId();
         //获取质检对象是人工外呼并且追加数据的质检任务集合
         List<TaskEntity> taskList =taskManageService.getAdditionalTask(BusinessConstants.TaskConstants.MANUAL_QC_Object);
         if (taskList.size()==0){
