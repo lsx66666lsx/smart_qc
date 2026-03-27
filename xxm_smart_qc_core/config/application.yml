@@ -3,9 +3,8 @@ server:
   servlet:
     context-path: /xxm_smart_qc
 spring:
-  config:
-    activate:
-      on-profile: k3s
+  profiles:
+    active: k3s
   # 主配置中定义公共属性
   application:
     name: xxm_smart_qc
