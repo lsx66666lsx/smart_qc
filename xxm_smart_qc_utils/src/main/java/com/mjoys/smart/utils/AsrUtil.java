@@ -61,7 +61,7 @@ public class AsrUtil {
         }
     }
     private final OkHttpClient HTTP_CLIENT = new OkHttpClient.Builder()
-            .connectTimeout(60, TimeUnit.SECONDS)
+            .connectTimeout(5, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
             .writeTimeout(60, TimeUnit.SECONDS)
             .build();
