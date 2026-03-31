@@ -95,7 +95,7 @@ public class BusinessConstants {
         public static final long CHUNK_SIZE = 10 * 1024 * 1024; // 10MB
     }
     public final class ThreadPoolConstants {
-        public static final int BATCH_SIZE = 5;
+        public static final int BATCH_SIZE = 16;
     }
     public final class RedisConstants{
         /**

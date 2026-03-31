@@ -1,13 +1,14 @@
 package com.mjoys.smart.entity.asr;
 
 import com.alibaba.fastjson2.JSON;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
-
+@Slf4j
 public class AsrProcessor {
     // ======================= 分段逻辑 =======================
 
@@ -213,8 +214,8 @@ public class AsrProcessor {
 
     public static String processAudioFile(AsrResult asrResult) {
         if (asrResult == null) {
-            System.out.println("ASR识别失败，程序退出");
-            return null;
+            log.error("ASR识别失败，识别结果为空");
+            throw new RuntimeException("ASR识别失败，识别结果为空");
         }
         List<CallRecord> callRecords = mergeConversationByTimeWithSegments(asrResult, 2000, 1000);
         return JSON.toJSONString(callRecords);

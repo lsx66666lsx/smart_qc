@@ -1,6 +1,7 @@
 package com.mjoys.smart.utils;
 
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mjoys.smart.entity.asr.AsrProcessor;
 import com.mjoys.smart.entity.asr.AsrResult;
@@ -16,6 +17,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.SocketTimeoutException;
 import java.util.concurrent.TimeUnit;
 
 @Component
@@ -27,44 +29,28 @@ public class AsrUtil {
 
     @Autowired
     private ObjectMapper objectMapper;
-    /**
-     * 调用分析服务的核心方法
-     */
-    public String callAnalysisService(String filePath){
 
-//        // 设置请求头
-//        HttpHeaders headers = new HttpHeaders();
-//        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
-//
-//        // 构建请求体：添加文件资源
-//        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-//        body.add("file", new FileSystemResource(filePath)); // 关键参数：文件资源
-//
-//        // 创建请求实体
-//        HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
-//
-//        // 发送POST请求到分析服务
-//        ResponseEntity<String> response = restTemplate.exchange(
-//                addr,
-//                HttpMethod.POST,
-//                requestEntity,
-//                String.class
-//        );
-//        AsrResult asrResult = objectMapper.readValue(response.getBody(), AsrResult.class);
-        AsrResult asrResult = callAsrApi(filePath, addr);
-        String result = AsrProcessor.processAudioFile(asrResult);
-
-        if (!StringUtils.isBlank(result)) {
-            return result;
-        } else {
-            throw new RuntimeException("分析服务返回错误状态: " );
-        }
-    }
     private final OkHttpClient HTTP_CLIENT = new OkHttpClient.Builder()
             .connectTimeout(5, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
             .writeTimeout(60, TimeUnit.SECONDS)
             .build();
+
+    /**
+     * 调用分析服务的核心方法
+     */
+    public String callAnalysisService(String filePath){
+        //1、调用ASR的http接口
+        AsrResult asrResult = callAsrApi(filePath, addr);
+        //2、对调用ASR的http接口的响应结果进行解析处理
+        String result = AsrProcessor.processAudioFile(asrResult);
+
+        if (!StringUtils.isBlank(result)) {
+            return result;
+        } else {
+            throw new RuntimeException("对ASR的http接口响应结果进行解析后，解析结果为空" );
+        }
+    }
 
     // ======================= 核心 HTTP 调用 =======================
 
@@ -72,12 +58,12 @@ public class AsrUtil {
      * 调用 ASR 接口进行语音识别
      */
     public AsrResult callAsrApi(String audioFilePath, String serverUrl) {
-        System.out.println("正在调用ASR接口处理文件: " + audioFilePath);
+//        log.info("正在调用ASR接口处理文件: {}" , audioFilePath);
 
         File file = new File(audioFilePath);
         if (!file.exists()) {
-            System.out.println("音频文件不存在: " + audioFilePath);
-            return null;
+            log.error("音频文件不存在: " + audioFilePath);
+            throw new RuntimeException("音频文件不存在: " + audioFilePath);
         }
 
         MediaType mediaType = MediaType.parse("audio/mpeg"); // 可根据真实情况调整
@@ -97,30 +83,37 @@ public class AsrUtil {
         long startTime = System.currentTimeMillis();
         try (Response response = HTTP_CLIENT.newCall(request).execute()) {
             long endTime = System.currentTimeMillis();
-            System.out.printf("ASR接口响应时间: %.2f秒%n", (endTime - startTime) / 1000.0);
-            System.out.println("HTTP状态码: " + response.code());
+            log.info("ASR 请求完成, fileName={}, status={}, responseTime={}",
+                    file.getName(), response.code(), (endTime - startTime) / 1000.0);
 
             if (response.isSuccessful() && response.body() != null) {
                 String bodyStr = response.body().string();
                 AsrResult result = objectMapper.readValue(bodyStr, AsrResult.class);
-                System.out.println("ASR识别成功!");
+                log.info("ASR识别成功!");
                 return result;
             } else {
                 String msg = response.body() != null ? response.body().string() : "";
-                System.out.println("ASR接口错误: " + response.code() + " - " + msg);
-                return null;
+                log.info("ASR接口错误: {} ,响应结果：{}", response.code() , msg);
+                throw new RuntimeException("ASR识别录音响应成功，接口请求地址："+serverUrl+",但响应状态错误："+ response.code()+"或相应数据为空：{}"+msg);
             }
+        } catch (SocketTimeoutException e) {
+            log.error("ASR request timeout, fileName={}, server={}",
+                    file.getName(), serverUrl, e);
+            throw new RuntimeException("ASR识别录音超时,文件名称："+file.getName()+",接口请求地址"+serverUrl,e);
+        } catch (JsonProcessingException e) {
+
+            log.error("ASR response parse error, fileName={}, server={}, ",
+                    file.getName(), serverUrl,  e);
+            throw new RuntimeException("ASR response JSON parse error, fileName=" + file.getName(), e);
         } catch (IOException e) {
-            String msg = e.getMessage() != null ? e.getMessage() : "";
-            if (msg.contains("timeout")) {
-                System.out.println("ASR接口请求超时");
-            } else {
-                System.out.println("无法连接到ASR服务器或发生IO错误: " + msg);
-            }
-            return null;
+            log.error("ASR request io error, fileName={}, server={}",
+                    file.getName(), serverUrl, e);
+            throw new RuntimeException("ASR识别录音io异常,文件名称："+file.getName()+",接口请求地址"+serverUrl,e);
         } catch (Exception e) {
-            System.out.println("调用ASR接口时发生错误: " + e.getMessage());
-            return null;
+            log.error("ASR request unexpected error, fileName={}, server={}",
+                    file.getName(),serverUrl, e);
+            throw new RuntimeException("ASR识别录音异常,文件名称："+file.getName()+",接口请求地址"+serverUrl,e);
         }
+
     }
 }
