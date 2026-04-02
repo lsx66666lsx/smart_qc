@@ -22,7 +22,7 @@ import java.util.concurrent.*;
 @Configuration
 @Slf4j
 public class ThreadPoolConfig {
-    // 线程池配置
+    // 线程池配置(后续从配置文件读取值)
     private static final int BATCH_SIZE = BusinessConstants.ThreadPoolConstants.BATCH_SIZE;
 
     @Resource
