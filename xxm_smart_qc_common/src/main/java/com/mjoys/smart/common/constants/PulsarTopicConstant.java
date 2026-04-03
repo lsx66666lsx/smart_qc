@@ -16,4 +16,8 @@ public class PulsarTopicConstant {
     //对手动上传录音进行批量录音分析
     public static final String RECORD_BATCH_ANALY_TOPIC = "recordBatchAnalyTopic";
 
+    //对录音文本进行关键字匹配的topic和subscriptionName
+    public static final String RECORD_KEYWORD_MATCH_TOPIC = "recordKeywordMatchTopic";
+    public static final String RECORD_KEYWORD_MATCH_SUBSCRIPTION = "key-word-match-subscription";
+
 }

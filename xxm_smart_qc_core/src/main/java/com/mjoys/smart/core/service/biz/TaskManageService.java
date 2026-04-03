@@ -1,14 +1,12 @@
 package com.mjoys.smart.core.service.biz;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mjoys.smart.common.constants.BusinessConstants;
-import com.mjoys.smart.common.constants.PulsarTopicConstant;
 import com.mjoys.smart.common.exception.BusinessException;
 import com.mjoys.smart.core.config.NumberGeneratorUtil;
 import com.mjoys.smart.core.dto.TaskDTO;
@@ -17,6 +15,7 @@ import com.mjoys.smart.core.dto.WorkbenchQueryDTO;
 import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.core.entity.*;
 import com.mjoys.smart.core.mapper.RecordAnalyMapper;
+import com.mjoys.smart.core.pulsar.send.TaskMessagePublisher;
 import com.mjoys.smart.core.service.db.*;
 import com.mjoys.smart.core.vo.TaskQueryVO;
 import com.mjoys.smart.core.vo.TaskStatisticVO;
@@ -26,7 +25,6 @@ import com.mjoys.smart.entity.DialResultVo;
 import com.mjoys.smart.entity.UacUserSmartVo;
 import com.mjoys.smart.feign.FieldMetadataFeignClient;
 import com.mjoys.smart.utils.FileUtil;
-import com.mjoys.smart.utils.StringHandleUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -97,6 +95,8 @@ public class TaskManageService {
     private RecordAnalyService recordAnalyService;
     @Resource
     private NumberGeneratorUtil numberGeneratorUtil;
+    @Resource
+    private TaskMessagePublisher taskMessagePublisher;
 
     @Lazy
     @Autowired
@@ -327,20 +327,27 @@ public class TaskManageService {
         }
 
         taskDetailService.saveBatch(taskDetailList);
-        //如果是人工质检，直接返回。
-        if (taskEntity.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)){
-            taskEntity.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
-            taskEntity.setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING);
-            taskService.saveOrUpdate(taskEntity);
-            return true;
-        }
         //获取话单id集合（后续用来获取每个话单对应的录音文本）
         List<Integer> dialIdList = dialResultVos.stream().map(dialResultVo -> dialResultVo.getId()).collect(Collectors.toList());
         // 保存任务、任务明细等操作完成后（确保已在 @Transactional 内）
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
             @Override
             public void afterCommit() {
-                qcHandleTaskExecutor.execute(() -> hydrateAndSend(taskEntity,dialIdList,taskDetailList,count));
+                qcHandleTaskExecutor.execute(() -> {
+                    //获取外呼的对话文本
+                    List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = hydrateAndSend(taskEntity, dialIdList, taskDetailList, count);
+                    //如果是人工质检，不需要发消息进行质检
+                    if (taskEntity.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)) {
+                        taskEntity.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
+                        taskEntity.setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING);
+                        taskService.saveOrUpdate(taskEntity);
+                    }else{
+                        //发送消息进行大模型质检
+                        taskMessagePublisher.dialBatchQualityAsyncSend(taskEntity, dialBatchQualityCheckRequests);
+                    }
+                    //发送消息进行关键词匹配
+                    taskMessagePublisher.recordKeyWordAsyncSend(taskEntity, dialBatchQualityCheckRequests);
+                });
             }
         });
         return true;
@@ -369,7 +376,7 @@ public class TaskManageService {
         //拼接录音分析表并保存
         List<RecordAnalyEntity> recordAnalyEntities = recordAnalyManageService.generateRecordAnalyList(taskDetailEntityList, sourceFilePathList);
         recordAnalyService.saveBatch(recordAnalyEntities);
-        this.recordBatchAnalyAsyncSend(taskEntity,recordAnalyEntities);
+        taskMessagePublisher.recordBatchAnalyAsyncSend(taskEntity,recordAnalyEntities);
         return true;
     }
 
@@ -402,7 +409,7 @@ public class TaskManageService {
                 DialBatchQualityCheckRequest dialBatchQualityCheckRequest = new DialBatchQualityCheckRequest().setTaskId(taskEntity.getId())
                         .setTaskDetailId(taskDetailId)
                         .setDialContentVo(dialContentVo)
-                        .setApiKey(apiKey);
+                        .setApiKey(StringUtils.isBlank(apiKey)?"":apiKey);
                 dialBatchQualityCheckRequests.add(dialBatchQualityCheckRequest);
             });
         }
@@ -498,11 +505,12 @@ public class TaskManageService {
         List<Integer> resIdList = taskDetailByQCStatus.stream().map(taskDetailEntity -> taskDetailEntity.getResId()).collect(Collectors.toList());
 
         //rocketmq发送消息的载体
-        List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = new ArrayList<>();
         if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
             redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + taskId).setIfExists(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
             qcHandleTaskExecutor.execute(() -> {
-                hydrateAndSend(task,resIdList,taskDetailByQCStatus,resIdList.size());
+                List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests = hydrateAndSend(task, resIdList, taskDetailByQCStatus, resIdList.size());
+                //发送MQ消息进行
+                taskMessagePublisher.dialBatchQualityAsyncSend(task, dialBatchQualityCheckRequests);
             });
             return true;
         }else if (task.getQcType().equals(BusinessConstants.TaskDetailConstants.MANUAL_QC_TYPE)){
@@ -517,14 +525,14 @@ public class TaskManageService {
         //使用taskDetailList查询质检任务录音
         List<RecordAnalyEntity> recordAnalyList = recordAnalyManageService.getRecordByDetailId(taskDetailList);
         //发送pulsar消息进行ASR分析和智能质检
-        this.recordBatchAnalyAsyncSend(task, recordAnalyList);
+        taskMessagePublisher.recordBatchAnalyAsyncSend(task, recordAnalyList);
         log.info("启动质检任务{}成功", task.getTaskName());
         return true;
     }
     /**
-     * 事务提交后执行的逻辑：拉取对话文本、组装批次、发送pulsar
+     * 事务提交后执行的逻辑：拉取对话文本、组装批次
      */
-    public void hydrateAndSend(TaskEntity taskEntity,List<Integer> dialIdList, List<TaskDetailEntity> taskDetailList,Integer count) {
+    public List<DialBatchQualityCheckRequest> hydrateAndSend(TaskEntity taskEntity,List<Integer> dialIdList, List<TaskDetailEntity> taskDetailList,Integer count) {
         //获取AI质检模型的APIKEY
         ModelEntity modelInfo = modelService.getModelInfo(new ModelEntity().setId(taskEntity.getModelId()));
         //获取任务详情res_id、id集合
@@ -535,45 +543,7 @@ public class TaskManageService {
         Integer pageCount=getPageCount(count);
         //根据taskDetailIds分批获取Ai转人工或者人工外呼的录音文本
         dialBatchQualityCheckRequests = getDialBatchQualityCheckRequests(pageCount, dialIdList, taskEntity, taskDetailMap, modelInfo.getApiKey(),dialBatchQualityCheckRequests);
-
-        //发送MQ消息进行
-        dialBatchQualityAsyncSend(taskEntity, dialBatchQualityCheckRequests);
-    }
-
-    private void dialBatchQualityAsyncSend(TaskEntity task, List<DialBatchQualityCheckRequest> dialBatchQualityCheckRequests) {
-        String compress = StringHandleUtils.compress(JSON.toJSONString(dialBatchQualityCheckRequests));
-
-        pulsarTemplate.sendAsync(PulsarTopicConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC, compress)
-                .thenAccept(messageId -> {
-                    task.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
-                    task.setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING);
-                    taskService.saveOrUpdate(task);
-                    redissonClient.getBucket(BusinessConstants.TaskConstants.TASK_START_STOP + task.getId()).
-                            set(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING,
-                                    BusinessConstants.TaskConstants.TASK_START_STOP_HOUR_TIME,
-                                    TimeUnit.HOURS);
-                    log.info("发送质检任务{}消息成功", task.getTaskName());
-                })
-                .exceptionally(throwable -> {
-                    log.error("发送质检任务{}消息失败", task.getTaskName());
-                    return null;
-                });
-    }
-
-    private void recordBatchAnalyAsyncSend(TaskEntity task, List<RecordAnalyEntity> recordAnalyEntities) {
-        pulsarTemplate.sendAsync(PulsarTopicConstant.RECORD_BATCH_ANALY_TOPIC, JSON.toJSONString(recordAnalyEntities))
-                .thenAccept(messageId -> {
-                    if (task.getQcType().equals(BusinessConstants.TaskConstants.AI_QC_TYPE)){
-                        task.setAiQcStatus(BusinessConstants.TaskConstants.AI_TASK_STATUS_RUNNING);
-                    }
-                    task.setCrmQcStatus(BusinessConstants.TaskConstants.MANUAL_TASK_STATUS_RUNNING);
-                    taskService.saveOrUpdate(task);
-                    log.info("任务{}向{}发送消息成功", task.getId(), PulsarTopicConstant.RECORD_BATCH_ANALY_TOPIC);
-                })
-                .exceptionally(throwable -> {
-                    log.info("任务{}向{}发送消息失败", task.getId(), PulsarTopicConstant.RECORD_BATCH_ANALY_TOPIC);
-                    return null;
-                });
+        return dialBatchQualityCheckRequests;
     }
 
     public TaskStatisticVO getStatistic(TaskEntity task) {
