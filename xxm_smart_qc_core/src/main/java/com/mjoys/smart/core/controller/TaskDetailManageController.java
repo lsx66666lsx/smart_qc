@@ -14,10 +14,12 @@ import com.mjoys.smart.core.dto.request.TaskDetailResultRequest;
 import com.mjoys.smart.core.entity.TaskDetailEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
 import com.mjoys.smart.core.service.biz.RecordAnalyManageService;
+import com.mjoys.smart.core.service.biz.TaskContentKeywordManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailManageService;
 import com.mjoys.smart.core.service.biz.TaskDetailResultManageService;
 import com.mjoys.smart.core.service.biz.TaskManageService;
 import com.mjoys.smart.entity.CallRecordVO;
+import com.mjoys.smart.core.vo.DialKeywordMatchVO;
 import com.mjoys.smart.core.vo.TaskDetailResultResponse;
 import com.mjoys.smart.core.vo.TaskDetailResultVO;
 import com.mjoys.smart.core.vo.TaskDetailVO;
@@ -63,6 +65,8 @@ public class TaskDetailManageController {
     private TaskDetailResultManageService taskDetailResultManageService;
     @Autowired
     private TaskManageService taskManageService;
+    @Autowired
+    private TaskContentKeywordManageService taskContentKeywordManageService;
 
     @Value("${record.file.uploadPath}")
     private String uploadPath;
@@ -259,6 +263,37 @@ public class TaskDetailManageController {
             }
         }
         return MessageBeanT.success(callRecords);
+    }
+
+    /**
+     * 查询某任务详情的外呼关键词匹配结果
+     */
+    /**
+     * 查询某个任务详情下的外呼关键词匹配结果。
+     *
+     * <p>当前接口返回的是独立的关键词匹配数据，不会混到 CallRecordVO 中。</p>
+     * <p>前端如果需要做对话高亮，可以：</p>
+     * <p>1. 先调用 getRecordAnaly 获取原始对话内容；</p>
+     * <p>2. 再调用当前接口获取每一句的关键词命中结果；</p>
+     * <p>3. 按 sentenceIndex 把两份数据合并后展示。</p>
+     */
+    @GetMapping("/getRecordKeywordMatch")
+    public MessageBeanT getRecordKeywordMatch(@RequestParam("id") Long id,
+                                              @CurrentUser PreUacUser user){
+        if(id == null){
+            log.error("任务详情id不能为空");
+            return MessageBeanT.fail("任务详情id不能为空");
+        }
+        TaskDetailEntity taskDetail = taskDetailManageService.getTaskDetailById(id);
+        if(taskDetail == null){
+            log.error("任务详情不存在");
+            return MessageBeanT.fail("任务详情不存在");
+        }
+        List<DialKeywordMatchVO> keywordMatches = taskContentKeywordManageService.getKeywordMatchesByTaskDetailId(id);
+        if(keywordMatches.isEmpty()){
+            return MessageBeanT.noData();
+        }
+        return MessageBeanT.success(keywordMatches);
     }
     /**
      * 查询某任务详情的质检结果
