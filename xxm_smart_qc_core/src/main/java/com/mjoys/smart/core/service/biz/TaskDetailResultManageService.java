@@ -94,11 +94,11 @@ public class TaskDetailResultManageService {
                     taskDetailResultEntity.setTaskId(result.getTaskId())
                             .setTaskDetailId(result.getTaskDetailId())
                             .setQcResultType(BusinessConstants.TaskDetailConstants.AI_QC_TYPE)
-                            .setRuleCode(ruleCheckResult.getRuleId())
+                            .setRuleCode(ruleCheckResult.getRuleCode())
                             .setRuleDesc(ruleCheckResult.getReason())
                             .setExcRecord(ruleCheckResult.getAbnormalDialog())
                             .setSpeaker(Integer.valueOf(ruleCheckResult.getSpeaker()));
-                    triggerQualityRule=triggerQualityRule+ruleCheckResult.getRuleId();
+                    triggerQualityRule=triggerQualityRule+ruleCheckResult.getRuleCode();
                     taskDetailResultEntities.add(taskDetailResultEntity);
                 }
                 taskDetailEntity.setQcAiStatus(BusinessConstants.TaskDetailConstants.AI_QC_STATUS_FINISH)
@@ -155,11 +155,11 @@ public class TaskDetailResultManageService {
                 taskDetailResultEntity.setTaskId(taskId)
                         .setTaskDetailId(taskDetailId)
                         .setQcResultType(BusinessConstants.TaskDetailConstants.AI_QC_TYPE)
-                        .setRuleCode(ruleCheckResult.getRuleId())
+                        .setRuleCode(ruleCheckResult.getRuleCode())
                         .setRuleDesc(ruleCheckResult.getReason())
                         .setExcRecord(ruleCheckResult.getAbnormalDialog())
                         .setSpeaker(Integer.valueOf(ruleCheckResult.getSpeaker()));
-                triggerQualityRule=triggerQualityRule+ruleCheckResult.getRuleId();
+                triggerQualityRule=triggerQualityRule+ruleCheckResult.getRuleCode();
                 resultList.add(taskDetailResultEntity);
             }
         }

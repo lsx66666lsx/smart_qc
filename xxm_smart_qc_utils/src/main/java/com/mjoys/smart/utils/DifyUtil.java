@@ -91,7 +91,7 @@ public class DifyUtil {
                 //对质检结果中存在的ruleId为空的数据进行过滤（待dify解决后，删除即可）
                 List<RuleCheckResult> ruleCheckResults = new ArrayList<>();
                 ruleCheckResultVo.getRuleCheckResults().forEach(ruleCheckResult -> {
-                    if (!StringUtils.isBlank(ruleCheckResult.getRuleId())){
+                    if (!StringUtils.isBlank(ruleCheckResult.getRuleCode())){
                         ruleCheckResults.add(ruleCheckResult);
                     }
                 });

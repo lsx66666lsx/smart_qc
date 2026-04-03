@@ -12,7 +12,7 @@ import lombok.Data;
 public class RuleCheckResult {
     @JSONField(name = "规则编号")
     @JsonProperty("规则编号")
-    private String ruleId;
+    private String ruleCode;
 
     /**
      * 0-机器人、1-客户

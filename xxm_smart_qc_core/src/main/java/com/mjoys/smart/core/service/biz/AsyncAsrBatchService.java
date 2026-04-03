@@ -2,27 +2,16 @@ package com.mjoys.smart.core.service.biz;
 
 import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.config.ContextAwareRunnable;
-import com.mjoys.smart.core.config.CustomRejectedHandler;
-import com.mjoys.smart.core.dto.request.DialBatchQualityCheckRequest;
 import com.mjoys.smart.core.entity.RecordAnalyEntity;
 import com.mjoys.smart.entity.AsrRecordAnalyResponse;
-import com.mjoys.smart.entity.QualityCheckResponse;
-import com.mjoys.smart.entity.RuleCheckResult;
 import com.mjoys.smart.utils.AsrUtil;
-import com.mjoys.smart.utils.DifyUtil;
-import io.netty.util.concurrent.DefaultThreadFactory;
-import jakarta.annotation.PreDestroy;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
