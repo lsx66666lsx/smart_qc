@@ -58,6 +58,12 @@ public class RuleEntity {
     private String ruleTags;
 
     /**
+     * 质检规则关键字，多个关键字可用换行符分隔
+     */
+    @TableField(value = "rule_keywords")
+    private String ruleKeywords;
+
+    /**
      * 是否删除，当值为0时，表示未删除，当值为非0时，表示已经删除
      */
     @TableField(value = "is_deleted")

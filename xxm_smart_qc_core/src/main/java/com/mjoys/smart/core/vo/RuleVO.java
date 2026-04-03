@@ -1,5 +1,6 @@
 package com.mjoys.smart.core.vo;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
 @Data
@@ -28,5 +29,10 @@ public class RuleVO {
      * 规则标签
      */
     private String ruleTags;
+
+    /**
+     * 质检规则关键字，多个关键字可用换行符分隔
+     */
+    private String ruleKeywords;
 
 }
