@@ -5,6 +5,10 @@ import com.alibaba.fastjson2.TypeReference;
 import com.mjoys.smart.core.dto.request.RecordKeywordRequest;
 import com.mjoys.smart.core.entity.TaskContentKeywordEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
+import com.mjoys.smart.core.service.biz.keyword.AggregatedKeywordMatch;
+import com.mjoys.smart.core.service.biz.keyword.CompiledRule;
+import com.mjoys.smart.core.service.biz.keyword.MatchResult;
+import com.mjoys.smart.core.service.biz.keyword.NormalizedText;
 import com.mjoys.smart.core.service.db.TaskContentKeywordService;
 import com.mjoys.smart.core.service.db.TaskService;
 import com.mjoys.smart.core.vo.DialKeywordMatchVO;
@@ -12,8 +16,6 @@ import com.mjoys.smart.core.vo.KeywordRangeVO;
 import com.mjoys.smart.core.vo.RuleVO;
 import com.mjoys.smart.entity.CallRecordVO;
 import jakarta.annotation.Resource;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -463,69 +465,4 @@ public class TaskContentKeywordManageService {
                 || Character.UnicodeBlock.CJK_COMPATIBILITY_IDEOGRAPHS.equals(block);
     }
 
-    /**
-     * 规则的内部匹配结构。
-     *
-     * <p>提前把 ruleCode 和关键词列表绑定好，后续逐句匹配时直接使用。</p>
-     */
-    @Getter
-    @AllArgsConstructor
-    private static class CompiledRule {
-        private final String ruleCode;
-        private final List<String> keywords;
-    }
-
-    /**
-     * 当前规则在当前句子上的匹配结果。
-     *
-     * <p>包含两部分：</p>
-     * <p>1. 命中的关键词</p>
-     * <p>2. 每个关键词命中的原文位置</p>
-     */
-    @Getter
-    @AllArgsConstructor
-    private static class MatchResult {
-        private final List<String> matchedKeywords;
-        private final List<KeywordRangeVO> keywordRanges;
-
-        private boolean matched() {
-            return !matchedKeywords.isEmpty();
-        }
-    }
-
-    /**
-     * 标准化文本对象。
-     *
-     * <p>normalizedText 用于真正执行匹配；</p>
-     * <p>normIndexToRawIndex 用于把命中位置映射回原文。</p>
-     */
-    @Getter
-    @AllArgsConstructor
-    private static class NormalizedText {
-        private final String normalizedText;
-        private final List<Integer> normIndexToRawIndex;
-    }
-
-    /**
-     * 详情查询阶段的临时聚合对象。
-     *
-     * <p>数据库里是一句文本命中一条规则一行，这里先按句子聚合，
-     * 最后再转换成前端真正需要的 DialKeywordMatchVO。</p>
-     */
-    @Getter
-    private static class AggregatedKeywordMatch {
-        private Integer sentenceIndex;
-        private String keywordText;
-        private final Set<String> matchedKeywords = new LinkedHashSet<>();
-        private final Set<String> ruleCodes = new LinkedHashSet<>();
-        private final Map<String, KeywordRangeVO> keywordRangeMap = new LinkedHashMap<>();
-
-        private void setSentenceIndex(Integer sentenceIndex) {
-            this.sentenceIndex = sentenceIndex;
-        }
-
-        private void setKeywordText(String keywordText) {
-            this.keywordText = keywordText;
-        }
-    }
 }
