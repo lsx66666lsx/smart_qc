@@ -12,6 +12,7 @@ import com.mjoys.smart.utils.AsrUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.pulsar.client.api.SubscriptionType;
 import org.apache.pulsar.common.schema.SchemaType;
 import org.springframework.pulsar.annotation.PulsarListener;
 import org.springframework.pulsar.core.PulsarTemplate;
@@ -39,7 +40,7 @@ public class RecordAnalyListener{
     @PulsarListener(
             topics = PulsarTopicConstant.RECORD_ANALY_TOPIC,
             subscriptionName = "record-analy-subscription",
-            subscriptionType = org.apache.pulsar.client.api.SubscriptionType.Shared,
+            subscriptionType = SubscriptionType.Exclusive,
             concurrency = "1",
             schemaType = SchemaType.STRING
     )

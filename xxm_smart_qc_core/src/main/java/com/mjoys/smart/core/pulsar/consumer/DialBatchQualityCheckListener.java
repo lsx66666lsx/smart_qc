@@ -12,6 +12,7 @@ import com.mjoys.smart.core.service.biz.AsyncDifyBatchService;
 import com.mjoys.smart.utils.StringHandleUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.pulsar.client.api.SubscriptionType;
 import org.apache.pulsar.common.schema.SchemaType;
 import org.springframework.pulsar.annotation.PulsarListener;
 import org.springframework.stereotype.Component;
@@ -36,7 +37,7 @@ public class DialBatchQualityCheckListener{
     @PulsarListener(
             topics = PulsarTopicConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
             subscriptionName = "dial-batch-quality-subscription",
-            subscriptionType = org.apache.pulsar.client.api.SubscriptionType.Shared,
+            subscriptionType = SubscriptionType.Exclusive,
             concurrency = "1",
             schemaType = SchemaType.STRING
     )
