@@ -105,6 +105,7 @@ public class RuleManageService{
                 .set(RuleEntity::getRuleName, ruleDTO.getRuleName())
                 .set(RuleEntity::getRuleDesc, ruleDTO.getRuleDesc())
                 .set(RuleEntity::getRuleTags, ruleDTO.getRuleTags())
+                .set(RuleEntity::getRuleKeywords, ruleDTO.getRuleKeywords())
                 .set(RuleEntity::getUpdateBy, user.getUser())
                 .set(RuleEntity::getUpdateTime, LocalDateTime.now());
         return ruleService.update(updateWrapper);
