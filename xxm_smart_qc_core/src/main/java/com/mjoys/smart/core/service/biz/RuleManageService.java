@@ -8,6 +8,7 @@ import com.mjoys.smart.core.dto.RuleDTO;
 import com.mjoys.smart.core.entity.RuleEntity;
 import com.mjoys.smart.core.service.db.RuleService;
 import com.mjoys.smart.core.vo.RuleVO;
+import com.mjoys.smart.utils.StringHandleUtils;
 import com.mjoys.uac.common.pojo.PreUacUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -62,6 +63,7 @@ public class RuleManageService{
         ruleEntity.setCreateTime(LocalDateTime.now());
         ruleEntity.setUpdateBy(user.getUser());
         ruleEntity.setUpdateTime(LocalDateTime.now());
+        ruleEntity.setRuleKeywords(StringHandleUtils.joinByComma(ruleDTO.getRuleKeywords()));
         return ruleService.save(ruleEntity);
     }
 
@@ -105,7 +107,7 @@ public class RuleManageService{
                 .set(RuleEntity::getRuleName, ruleDTO.getRuleName())
                 .set(RuleEntity::getRuleDesc, ruleDTO.getRuleDesc())
                 .set(RuleEntity::getRuleTags, ruleDTO.getRuleTags())
-                .set(RuleEntity::getRuleKeywords, ruleDTO.getRuleKeywords())
+                .set(RuleEntity::getRuleKeywords, StringHandleUtils.joinByComma(ruleDTO.getRuleKeywords()))
                 .set(RuleEntity::getUpdateBy, user.getUser())
                 .set(RuleEntity::getUpdateTime, LocalDateTime.now());
         return ruleService.update(updateWrapper);
@@ -123,6 +125,7 @@ public class RuleManageService{
         return list.stream().map(ruleEntity -> {
             RuleVO ruleVO = new RuleVO();
             BeanUtil.copyProperties(ruleEntity, ruleVO);
+            ruleVO.setRuleKeywords(StringHandleUtils.joinByNewLine(ruleEntity.getRuleKeywords()));
             return ruleVO;
         }).toList();
     }

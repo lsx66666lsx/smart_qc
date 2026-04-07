@@ -266,9 +266,6 @@ public class TaskDetailManageController {
     }
 
     /**
-     * 查询某任务详情的外呼关键词匹配结果
-     */
-    /**
      * 查询某个任务详情下的外呼关键词匹配结果。
      *
      * <p>当前接口返回的是独立的关键词匹配数据，不会混到 CallRecordVO 中。</p>

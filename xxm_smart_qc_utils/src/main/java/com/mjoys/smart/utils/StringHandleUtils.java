@@ -7,6 +7,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Base64;
+import java.util.stream.Collectors;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -105,5 +106,35 @@ public class StringHandleUtils {
         }
 
         return originalPath.substring(startIndex);
+    }
+    /**
+     * 按照换行符分割字符串并去除空行，并使用逗号连接
+     * @param input 输入字符串
+     * @return 分割后的字符串列表
+     */
+    public static String joinByComma(String input) {
+        if (input == null || input.trim().isEmpty()) {
+            return "";
+        }
+
+        return java.util.Arrays.stream(input.split("\\r?\\n"))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.joining(","));
+    }
+    /**
+     * 按照逗号分割字符串并去除空行，并使用换行符连接
+     * @param input 输入字符串
+     * @return 分割后的字符串列表
+     */
+    public static String joinByNewLine(String input) {
+        if (input == null || input.trim().isEmpty()) {
+            return "";
+        }
+
+        return java.util.Arrays.stream(input.split("[,，]"))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.joining("\n"));
     }
 }
