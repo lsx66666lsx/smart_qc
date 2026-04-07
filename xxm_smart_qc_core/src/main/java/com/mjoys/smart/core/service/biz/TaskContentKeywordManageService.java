@@ -2,6 +2,7 @@ package com.mjoys.smart.core.service.biz;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.TypeReference;
+import com.mjoys.smart.common.constants.BusinessConstants;
 import com.mjoys.smart.core.dto.request.RecordKeywordRequest;
 import com.mjoys.smart.core.entity.TaskContentKeywordEntity;
 import com.mjoys.smart.core.entity.TaskEntity;
@@ -42,6 +43,9 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class TaskContentKeywordManageService {
+
+
+
     @Resource
     private TaskContentKeywordService taskContentKeywordService;
 
@@ -55,7 +59,7 @@ public class TaskContentKeywordManageService {
      * 批量执行关键词匹配并写入结果表。
      *
      * <p>处理流程：</p>
-     * <p>1. 先提取本批请求里的 taskDetailId，并删除旧的关键词结果；</p>
+     * <p>1. 先提取本批请求里的 taskDetailId</p>
      * <p>2. 再按 taskId 批量查任务，建立 task -> model 的映射；</p>
      * <p>3. 按 modelId 加载当前模型下的全部规则；</p>
      * <p>4. 逐条请求、逐句文本、逐条规则执行匹配；</p>
@@ -68,13 +72,11 @@ public class TaskContentKeywordManageService {
         if (requests == null || requests.isEmpty()) {
             return;
         }
-
-        List<Long> taskDetailIds = requests.stream()
+        long taskDetailCount = requests.stream()
                 .map(RecordKeywordRequest::getTaskDetailId)
                 .filter(Objects::nonNull)
                 .distinct()
-                .toList();
-        taskContentKeywordService.removeByTaskDetailIds(taskDetailIds);
+                .count();
 
         List<Integer> taskIds = requests.stream()
                 .map(RecordKeywordRequest::getTaskId)
@@ -88,7 +90,9 @@ public class TaskContentKeywordManageService {
         Map<Integer, TaskEntity> taskMap = taskService.getTaskByTaskIdList(taskIds).stream()
                 .collect(Collectors.toMap(TaskEntity::getId, task -> task));
         Map<Integer, List<CompiledRule>> compiledRulesByModelId = new LinkedHashMap<>();
-        List<TaskContentKeywordEntity> entities = new ArrayList<>();
+        // 匹配结果先进入缓冲区，达到阈值后批量入库，避免一次事务中堆积过多对象。
+        List<TaskContentKeywordEntity> entities = new ArrayList<>(BusinessConstants.KeyWordMatchConstants.KEYWORD_RESULT_SAVE_BATCH_SIZE);
+        int matchRecordCount = 0;
 
         for (RecordKeywordRequest request : requests) {
             if (request.getTaskId() == null || request.getTaskDetailId() == null) {
@@ -109,15 +113,29 @@ public class TaskContentKeywordManageService {
                 continue;
             }
 
-            entities.addAll(buildKeywordEntities(request, taskEntity.getModelId(), compiledRules));
+            List<TaskContentKeywordEntity> currentEntities = buildKeywordEntities(request, taskEntity.getModelId(), compiledRules);
+            if (currentEntities.isEmpty()) {
+                continue;
+            }
+            entities.addAll(currentEntities);
+            if (entities.size() >= BusinessConstants.KeyWordMatchConstants.KEYWORD_RESULT_SAVE_BATCH_SIZE) {
+                taskContentKeywordService.saveBatch(entities, BusinessConstants.KeyWordMatchConstants.KEYWORD_RESULT_SAVE_BATCH_SIZE);
+                matchRecordCount += entities.size();
+                entities.clear();
+            }
         }
 
         if (entities.isEmpty()) {
-            log.info("Keyword matching finished with no hits, taskDetailCount={}", taskDetailIds.size());
+            if (matchRecordCount == 0) {
+                log.info("Keyword matching finished with no hits, taskDetailCount={}", taskDetailCount);
+            } else {
+                log.info("Keyword matching finished, taskDetailCount={}, matchRecordCount={}", taskDetailCount, matchRecordCount);
+            }
             return;
         }
-        taskContentKeywordService.saveBatch(entities);
-        log.info("Keyword matching finished, taskDetailCount={}, matchRecordCount={}", taskDetailIds.size(), entities.size());
+        taskContentKeywordService.saveBatch(entities, BusinessConstants.KeyWordMatchConstants.KEYWORD_RESULT_SAVE_BATCH_SIZE);
+        matchRecordCount += entities.size();
+        log.info("Keyword matching finished, taskDetailCount={}, matchRecordCount={}", taskDetailCount, matchRecordCount);
     }
 
     /**

@@ -104,4 +104,12 @@ public class BusinessConstants {
         public static final String TASK_KEY = "task";
         public static final String TASK_DETAIL_KEY = "taskDetail";
     }
+    public final class KeyWordMatchConstants {
+        //关键词匹配结果保存批次大小
+        public static final int KEYWORD_RESULT_SAVE_BATCH_SIZE = 500;
+        /**
+         * 关键词匹配消息按固定条数拆分，避免单条消息过大。
+         */
+        public static final int KEYWORD_MATCH_MESSAGE_SHARD_SIZE = 500;
+    }
 }
