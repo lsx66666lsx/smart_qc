@@ -15,4 +15,5 @@ import java.util.List;
 public class CompiledRule {
     private final String ruleCode;
     private final List<String> keywords;
+    private final List<String> normalizedKeywords;
 }

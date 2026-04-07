@@ -249,7 +249,7 @@ public class TaskContentKeywordManageService {
     private List<CompiledRule> loadCompiledRules(Integer modelId) {
         return ruleManageService.getRulesByModelId(modelId).stream()
                 .map(this::compileRule)
-                .filter(rule -> !rule.getKeywords().isEmpty())
+                .filter(rule -> !rule.getNormalizedKeywords().isEmpty())
                 .toList();
     }
 
@@ -257,7 +257,19 @@ public class TaskContentKeywordManageService {
      * 把规则对象转换成内部匹配结构。
      */
     private CompiledRule compileRule(RuleVO ruleVO) {
-        return new CompiledRule(ruleVO.getRuleCode(), parseRuleKeywords(ruleVO.getRuleKeywords()));
+        List<String> keywords = parseRuleKeywords(ruleVO.getRuleKeywords());
+        List<String> effectiveKeywords = new ArrayList<>();
+        List<String> normalizedKeywords = new ArrayList<>();
+
+        for (String keyword : keywords) {
+            String normalizedKeyword = normalizeText(keyword);
+            if (StringUtils.isBlank(normalizedKeyword)) {
+                continue;
+            }
+            effectiveKeywords.add(keyword);
+            normalizedKeywords.add(normalizedKeyword);
+        }
+        return new CompiledRule(ruleVO.getRuleCode(), effectiveKeywords, normalizedKeywords);
     }
 
     /**
@@ -295,8 +307,10 @@ public class TaskContentKeywordManageService {
         LinkedHashSet<String> matchedKeywords = new LinkedHashSet<>();
         List<KeywordRangeVO> keywordRanges = new ArrayList<>();
 
-        for (String keyword : compiledRule.getKeywords()) {
-            List<KeywordRangeVO> ranges = findKeywordRanges(normalizedText, keyword);
+        for (int index = 0; index < compiledRule.getKeywords().size(); index++) {
+            String keyword = compiledRule.getKeywords().get(index);
+            String normalizedKeyword = compiledRule.getNormalizedKeywords().get(index);
+            List<KeywordRangeVO> ranges = findKeywordRanges(normalizedText, keyword, normalizedKeyword);
             if (ranges.isEmpty()) {
                 continue;
             }
@@ -316,8 +330,9 @@ public class TaskContentKeywordManageService {
      *
      * <p>因此每次命中后只向后移动 1 位，而不是直接跳过整个关键词长度。</p>
      */
-    private List<KeywordRangeVO> findKeywordRanges(NormalizedText normalizedText, String keyword) {
-        String normalizedKeyword = normalizeText(keyword);
+    private List<KeywordRangeVO> findKeywordRanges(NormalizedText normalizedText,
+                                                   String keyword,
+                                                   String normalizedKeyword) {
         if (StringUtils.isBlank(normalizedKeyword) || StringUtils.isBlank(normalizedText.getNormalizedText())) {
             return Collections.emptyList();
         }
