@@ -45,7 +45,7 @@ public class RecordBatchAnalyListener{
     @PulsarListener(
             topics = PulsarTopicConstant.RECORD_BATCH_ANALY_TOPIC,
             subscriptionName = "record-batch-analy-subscription",
-            subscriptionType = SubscriptionType.Exclusive,
+            subscriptionType = SubscriptionType.Shared,
             concurrency = "1",
             schemaType = SchemaType.STRING
     )

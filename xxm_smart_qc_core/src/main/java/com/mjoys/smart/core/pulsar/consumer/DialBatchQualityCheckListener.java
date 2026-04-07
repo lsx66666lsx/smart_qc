@@ -37,7 +37,7 @@ public class DialBatchQualityCheckListener{
     @PulsarListener(
             topics = PulsarTopicConstant.DIAL_BATCH_QUALITY_CHECK_TOPIC,
             subscriptionName = "dial-batch-quality-subscription",
-            subscriptionType = SubscriptionType.Exclusive,
+            subscriptionType = SubscriptionType.Shared,
             concurrency = "1",
             schemaType = SchemaType.STRING
     )

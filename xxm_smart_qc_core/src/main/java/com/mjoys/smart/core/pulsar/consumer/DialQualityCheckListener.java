@@ -48,7 +48,7 @@ public class DialQualityCheckListener{
     @PulsarListener(
             topics = PulsarTopicConstant.DIAL_QUALITY_CHECK_TOPIC,
             subscriptionName = "dialquality-subscription",
-            subscriptionType = SubscriptionType.Exclusive,
+            subscriptionType = SubscriptionType.Shared,
             concurrency = "1",
             schemaType = SchemaType.STRING
     )

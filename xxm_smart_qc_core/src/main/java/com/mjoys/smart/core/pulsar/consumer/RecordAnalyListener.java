@@ -40,7 +40,7 @@ public class RecordAnalyListener{
     @PulsarListener(
             topics = PulsarTopicConstant.RECORD_ANALY_TOPIC,
             subscriptionName = "record-analy-subscription",
-            subscriptionType = SubscriptionType.Exclusive,
+            subscriptionType = SubscriptionType.Shared,
             concurrency = "1",
             schemaType = SchemaType.STRING
     )
